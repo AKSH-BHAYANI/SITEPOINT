@@ -1,0 +1,69 @@
+import 'dotenv/config';
+import express from 'express';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { createServer as createViteServer } from 'vite';
+import { healthRouter } from './server/routes/health.ts';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+async function startServer() {
+  const app = express();
+  const PORT = parseInt(process.env.PORT || '3000', 10);
+  const isProduction = process.env.NODE_ENV === 'production';
+
+  // Core middleware
+  app.use(express.json());
+
+  // Security headers & basic request handling
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    next();
+  });
+
+  // API Routes
+  app.use('/api', healthRouter);
+
+  // Frontend integration: Vite middleware in dev, static build in production
+  if (!isProduction) {
+    const vite = await createViteServer({
+      server: {
+        middlewareMode: true,
+        host: '0.0.0.0',
+        port: PORT,
+      },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distPath = path.resolve(__dirname, 'dist');
+    app.use(express.static(distPath));
+    app.get('*', (_req, res) => {
+      res.sendFile(path.resolve(distPath, 'index.html'));
+    });
+  }
+
+  const server = app.listen(PORT, '0.0.0.0', () => {
+    console.log(`[SITEPOINT] Server running on http://0.0.0.0:${PORT} (env: ${process.env.NODE_ENV || 'development'})`);
+    console.log(`[SITEPOINT] Health endpoint ready at http://0.0.0.0:${PORT}/api/health`);
+  });
+
+  // Graceful shutdown
+  const handleShutdown = (signal: string) => {
+    console.log(`[SITEPOINT] Received ${signal}, closing server...`);
+    server.close(() => {
+      console.log('[SITEPOINT] Server closed gracefully.');
+      process.exit(0);
+    });
+  };
+
+  process.on('SIGTERM', () => handleShutdown('SIGTERM'));
+  process.on('SIGINT', () => handleShutdown('SIGINT'));
+}
+
+startServer().catch((error) => {
+  console.error('[SITEPOINT] Failed to start server:', error);
+  process.exit(1);
+});

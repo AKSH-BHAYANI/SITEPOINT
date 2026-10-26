@@ -1,0 +1,6 @@
+{
+  "name": "SITEPOINT 2.0",
+  "description": "Construction site management SaaS - Phase 1 Foundation Setup",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
