@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Activity, RefreshCw, CheckCircle2, AlertCircle, Clock, Server, Cpu, HardDrive } from 'lucide-react';
+import { Activity, RefreshCw, CheckCircle2, AlertCircle, Clock, Server, Cpu, HardDrive, Database } from 'lucide-react';
 import { HealthResponse } from '../types/health.ts';
 
 export const HealthChecker: React.FC = () => {
@@ -127,7 +127,7 @@ export const HealthChecker: React.FC = () => {
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
                 <div className="flex items-center space-x-2">
                   <Server className="w-3.5 h-3.5 text-slate-400" />
                   <span className="text-slate-400">Service:</span>
@@ -136,12 +136,19 @@ export const HealthChecker: React.FC = () => {
                 <div className="flex items-center space-x-2">
                   <Cpu className="w-3.5 h-3.5 text-slate-400" />
                   <span className="text-slate-400">Runtime:</span>
-                  <span className="text-slate-100">{data.system.nodeVersion} ({data.system.platform})</span>
+                  <span className="text-slate-100">{data.system.nodeVersion}</span>
                 </div>
                 <div className="flex items-center space-x-2">
                   <HardDrive className="w-3.5 h-3.5 text-slate-400" />
                   <span className="text-slate-400">Heap:</span>
                   <span className="text-slate-100">{data.system.memoryUsedMb} MB</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Database className="w-3.5 h-3.5 text-amber-400" />
+                  <span className="text-slate-400">Database:</span>
+                  <span className="text-slate-100">
+                    {data.database?.configured ? 'Connected' : 'Phase 2A Ready'}
+                  </span>
                 </div>
               </div>
             </div>

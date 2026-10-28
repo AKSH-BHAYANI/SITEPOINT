@@ -16,7 +16,7 @@ This repository represents the completed **Phase 1: Foundation Setup**, establis
 | **Bundler / Dev** | Vite 8 + Tailwind CSS v4 | High-performance bundling and modern styling |
 | **Backend** | Node.js + Express + TypeScript | Modular API server (`/server/routes`) |
 | **Server Runner** | `server.ts` via `tsx` | Unified development and production entry point |
-| **Database & Auth** | Supabase *(Prepared for Phase 2)* | Configuration and client/server secret boundary prepared |
+| **Database & Auth** | Supabase (PostgreSQL) | Phase 2A client isolation, migrations, RLS architecture |
 | **Version Control** | GitHub | Comprehensive `.gitignore` protecting secrets |
 | **Deployment Target**| Render | Web Service deployment ready |
 

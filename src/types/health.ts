@@ -11,4 +11,10 @@ export interface HealthResponse {
     platform: string;
     memoryUsedMb: number;
   };
+  database?: {
+    provider: string;
+    configured: boolean;
+    phase?: string;
+    schema?: string;
+  };
 }

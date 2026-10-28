@@ -3,10 +3,10 @@ import { CheckCircle2, Terminal, ShieldCheck, PlayCircle } from 'lucide-react';
 
 export const PhaseRoadmap: React.FC = () => {
   const deliverables = [
-    { name: 'Decoupled Workspace', desc: 'Independent /src (React) and /server (Express) with unified TypeScript' },
-    { name: 'Backend Health Check', desc: 'GET /api/health responding with runtime status, memory, and uptime' },
-    { name: 'Zero-Secret Isolation', desc: '.env.example template configured; private service keys kept off frontend' },
-    { name: 'Production Build & Host', desc: 'Render Web Service deployment blueprint (render.yaml) and npm start script' },
+    { name: 'Multi-Tenant Schema', desc: 'Companies, user profiles, and company members with Boss, PM, and SE roles' },
+    { name: 'Hashed Token Security', desc: 'SHA-256 hashed single-use tokens for member invitations and recovery' },
+    { name: 'Strict RLS Policies', desc: 'Security-definer isolation, Boss authorization, and privilege escalation guards' },
+    { name: 'Security Audit Trail', desc: 'Immutable security_audit_logs table tracking administrative and role actions' },
   ];
 
   const scripts = [
@@ -25,7 +25,7 @@ export const PhaseRoadmap: React.FC = () => {
             <div className="w-6 h-6 rounded bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
               <CheckCircle2 className="w-3.5 h-3.5" />
             </div>
-            <h3 className="text-xs font-bold text-slate-900">Phase 1 Deliverables Checklist</h3>
+            <h3 className="text-xs font-bold text-slate-900">Phase 2B Deliverables Checklist</h3>
           </div>
           <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
             ALL VERIFIED

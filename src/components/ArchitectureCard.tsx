@@ -38,14 +38,14 @@ export const ArchitectureCard: React.FC = () => {
     },
     {
       category: 'Database & Auth',
-      role: 'Data Persistence & Security',
+      role: 'PostgreSQL & Security Foundation',
       icon: <Database className="w-4 h-4 text-amber-600" />,
       iconBg: 'bg-amber-50 border-amber-200',
-      status: 'prepared',
+      status: 'active',
       specs: [
-        { label: 'Provider', value: 'Supabase (PostgreSQL)' },
-        { label: 'Secret Isolation', value: 'Zero service keys on client' },
-        { label: 'Environment', value: '.env.example template ready' },
+        { label: 'Client SDK', value: '@supabase/supabase-js (Isolated)' },
+        { label: 'Migrations', value: '00001 (Init) & 00002 (Auth & Org)' },
+        { label: 'Security Model', value: 'Strict RLS & Hashed Tokens (SHA-256)' },
       ],
     },
     {
