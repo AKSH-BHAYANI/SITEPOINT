@@ -8,10 +8,13 @@ import {
   RefreshCw, 
   Lock,
   HardHat,
-  ClipboardList
+  ClipboardList,
+  Building,
+  UserPlus
 } from 'lucide-react';
 import { AuthSessionState } from '../types/auth.ts';
 import { InvitationsManager } from './InvitationsManager.tsx';
+import { SitesManager } from './SitesManager.tsx';
 
 interface AuthenticatedWorkspaceProps {
   authSession: AuthSessionState;
@@ -25,6 +28,7 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
   onSignOut,
 }) => {
   const [refreshing, setRefreshing] = useState(false);
+  const [activeTab, setActiveTab] = useState<'sites' | 'invitations'>('sites');
 
   const handleManualRefresh = async () => {
     setRefreshing(true);
@@ -54,7 +58,7 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
           <div>
             <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-semibold mb-3">
               <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
-              <span>Workspace Active · Phase 2D</span>
+              <span>Workspace Active · Phase 3A Foundation</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-2">
               {company?.name || 'Company Workspace'}
@@ -168,7 +172,15 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
               <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
               <div>
                 <span className="font-semibold text-slate-900">Tenant Isolation & Audit Trails</span>
-                <p className="text-[11px] text-slate-500">All invitation events, acceptances, and revocations are immutably logged with actor IDs.</p>
+                <p className="text-[11px] text-slate-500">All invitation events, site lifecycle changes, and revocations are immutably logged with actor IDs.</p>
+              </div>
+            </div>
+
+            <div className="flex items-start space-x-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
+              <div>
+                <span className="font-semibold text-slate-900">Construction Sites Foundation (Phase 3A)</span>
+                <p className="text-[11px] text-slate-500">Strict unique site codes, immutable tenant assignment, and soft-delete archive protection.</p>
               </div>
             </div>
           </div>
@@ -177,35 +189,83 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
 
       {/* Role-Specific Workspace Section */}
       {isBoss ? (
-        // Boss Workspace: Invitations Management Component
-        <InvitationsManager companySlug={company?.slug || 'company'} />
+        <div className="space-y-4">
+          {/* Boss Navigation Tabs */}
+          <div className="flex items-center space-x-2 border-b border-slate-200 pb-2">
+            <button
+              onClick={() => setActiveTab('sites')}
+              className={`inline-flex items-center space-x-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+                activeTab === 'sites'
+                  ? 'bg-slate-900 text-amber-300 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              }`}
+            >
+              <Building className="w-4 h-4" />
+              <span>Construction Sites</span>
+            </button>
+            <button
+              onClick={() => setActiveTab('invitations')}
+              className={`inline-flex items-center space-x-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+                activeTab === 'invitations'
+                  ? 'bg-slate-900 text-amber-300 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              }`}
+            >
+              <UserPlus className="w-4 h-4" />
+              <span>Team Invitations</span>
+            </button>
+          </div>
+
+          {activeTab === 'sites' ? (
+            <SitesManager 
+              userRole="boss" 
+              companyName={company?.name || 'Company'} 
+            />
+          ) : (
+            <InvitationsManager 
+              companySlug={company?.slug || 'company'} 
+            />
+          )}
+        </div>
       ) : role === 'project_manager' ? (
         // Project Manager Workspace
-        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
-          <div className="flex items-start space-x-3">
-            <div className="w-8 h-8 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-600 flex-shrink-0">
-              <ClipboardList className="w-4 h-4" />
-            </div>
-            <div>
-              <h3 className="text-xs font-bold text-slate-900">Project Coordination Workspace Active</h3>
-              <p className="text-xs text-slate-600 leading-relaxed mt-1">
-                You are enrolled as an active Project Manager in {company?.name}. In Phase 3, project creation, cross-site scheduling, and task management will be available here.
-              </p>
+        <div className="space-y-4">
+          <SitesManager 
+            userRole="project_manager" 
+            companyName={company?.name || 'Company'} 
+          />
+          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
+            <div className="flex items-start space-x-3">
+              <div className="w-8 h-8 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-600 flex-shrink-0">
+                <ClipboardList className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-xs font-bold text-slate-900">Project Coordination Workspace Active</h3>
+                <p className="text-xs text-slate-600 leading-relaxed mt-1">
+                  You are enrolled as an active Project Manager in {company?.name}. In Phase 3B, project creation, site assignments, cross-site scheduling, and task management will be available here.
+                </p>
+              </div>
             </div>
           </div>
         </div>
       ) : (
         // Site Engineer Workspace
-        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
-          <div className="flex items-start space-x-3">
-            <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 flex-shrink-0">
-              <HardHat className="w-4 h-4" />
-            </div>
-            <div>
-              <h3 className="text-xs font-bold text-slate-900">Field Execution Workspace Active</h3>
-              <p className="text-xs text-slate-600 leading-relaxed mt-1">
-                You are enrolled as an active Site Engineer in {company?.name}. In Phase 3, daily shift reporting, site task updates, and snag tracking will be accessible here.
-              </p>
+        <div className="space-y-4">
+          <SitesManager 
+            userRole="site_engineer" 
+            companyName={company?.name || 'Company'} 
+          />
+          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
+            <div className="flex items-start space-x-3">
+              <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 flex-shrink-0">
+                <HardHat className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-xs font-bold text-slate-900">Field Execution Workspace Active</h3>
+                <p className="text-xs text-slate-600 leading-relaxed mt-1">
+                  You are enrolled as an active Site Engineer in {company?.name}. In Phase 3B, daily shift reporting, site task updates, and snag tracking will be accessible here.
+                </p>
+              </div>
             </div>
           </div>
         </div>

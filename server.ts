@@ -6,6 +6,7 @@ import { createServer as createViteServer } from 'vite';
 import { healthRouter } from './server/routes/health.ts';
 import { authRouter } from './server/routes/auth.ts';
 import { invitationsRouter } from './server/routes/invitations.ts';
+import { sitesRouter } from './server/routes/sites.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -29,6 +30,7 @@ async function startServer() {
   app.use('/api', healthRouter);
   app.use('/api', authRouter);
   app.use('/api', invitationsRouter);
+  app.use('/api', sitesRouter);
 
   // Frontend integration: Vite middleware in dev, static build in production
   if (!isProduction) {
