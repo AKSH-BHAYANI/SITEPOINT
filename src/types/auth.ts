@@ -119,3 +119,72 @@ export interface AuthSessionState {
   } | null;
 }
 
+export interface CreateInvitationRequest {
+  assignedRole: 'project_manager' | 'site_engineer';
+  identifierPrefix: string;
+  expiresInDays?: number;
+}
+
+export interface CreateInvitationResponse {
+  success: boolean;
+  message: string;
+  invitation: {
+    id: string;
+    companyId: string;
+    loginIdentifier: string;
+    assignedRole: 'project_manager' | 'site_engineer';
+    status: InvitationStatus;
+    expiresAt: string;
+    createdAt: string;
+  };
+  rawToken: string;
+  inviteLink: string;
+}
+
+export interface ValidateInvitationResponse {
+  valid: boolean;
+  invitation?: {
+    id: string;
+    companyName: string;
+    companySlug: string;
+    assignedRole: 'project_manager' | 'site_engineer';
+    loginIdentifier: string;
+    expiresAt: string;
+    status: InvitationStatus;
+  };
+  error?: string;
+  reason?: 'NOT_FOUND' | 'REVOKED' | 'EXPIRED' | 'ALREADY_ACCEPTED';
+}
+
+export interface AcceptInvitationRequest {
+  token: string;
+  fullName: string;
+  password: string;
+  phoneNumber?: string;
+}
+
+export interface AcceptInvitationResponse {
+  success: boolean;
+  message: string;
+  user: {
+    id: string;
+    loginIdentifier: string;
+    fullName: string;
+  };
+  membership: {
+    companyId: string;
+    role: UserRole;
+    status: MemberStatus;
+  };
+}
+
+export interface InvitationListItem {
+  id: string;
+  loginIdentifier: string;
+  assignedRole: 'project_manager' | 'site_engineer';
+  status: InvitationStatus;
+  expiresAt: string;
+  createdAt: string;
+  acceptedAt?: string | null;
+}
+

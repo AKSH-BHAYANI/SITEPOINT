@@ -5,6 +5,7 @@ import { RegisterBossForm } from './components/RegisterBossForm.tsx';
 import { MasterRecoveryCodeModal } from './components/MasterRecoveryCodeModal.tsx';
 import { AuthenticatedWorkspace } from './components/AuthenticatedWorkspace.tsx';
 import { UnconfiguredNotice } from './components/UnconfiguredNotice.tsx';
+import { AcceptInvitationView } from './components/AcceptInvitationView.tsx';
 import { HardHat, ClipboardList, Building2, CheckCircle2, ArrowRight, KeyRound } from 'lucide-react';
 import { AuthSessionState, RegisterBossResponse } from './types/auth.ts';
 import { getSupabaseClient, isSupabaseConfigured } from './lib/supabase.ts';
@@ -15,6 +16,13 @@ export default function App() {
   const [registrationSuccessData, setRegistrationSuccessData] = useState<RegisterBossResponse | null>(null);
   const [pendingPassword, setPendingPassword] = useState<string | null>(null);
   const [sessionLoading, setSessionLoading] = useState<boolean>(true);
+  const [inviteToken, setInviteToken] = useState<string | null>(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('invite') || params.get('token');
+    }
+    return null;
+  });
 
   // Fetch verified profile & company membership from server API
   const fetchAuthMe = useCallback(async (token: string): Promise<AuthSessionState | null> => {
@@ -196,6 +204,26 @@ export default function App() {
             }}
             onSignOut={handleSignOut}
           />
+        ) : inviteToken ? (
+          <AcceptInvitationView
+            token={inviteToken}
+            onSuccess={async (accessToken) => {
+              setInviteToken(null);
+              window.history.replaceState({}, '', '/');
+              if (accessToken) {
+                await handleSignInSuccess(accessToken);
+              }
+            }}
+            onCancel={() => {
+              setInviteToken(null);
+              window.history.replaceState({}, '', '/');
+            }}
+            onSwitchToSignIn={() => {
+              setInviteToken(null);
+              setAuthMode('signin');
+              window.history.replaceState({}, '', '/');
+            }}
+          />
         ) : (
           /* Unauthenticated Views */
           <>
@@ -316,7 +344,7 @@ export default function App() {
             <span>Construction Site Management Platform</span>
           </div>
           <div className="flex items-center space-x-2 text-slate-500 text-[11px]">
-            <span>Phase 2C · Auth Foundation</span>
+            <span>Phase 2D · Invitations & Role Provisioning</span>
           </div>
         </div>
       </footer>

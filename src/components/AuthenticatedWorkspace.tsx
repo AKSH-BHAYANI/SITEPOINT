@@ -5,12 +5,13 @@ import {
   User, 
   KeyRound, 
   CheckCircle2, 
-  Clock, 
-  Users, 
   RefreshCw, 
-  Lock
+  Lock,
+  HardHat,
+  ClipboardList
 } from 'lucide-react';
 import { AuthSessionState } from '../types/auth.ts';
+import { InvitationsManager } from './InvitationsManager.tsx';
 
 interface AuthenticatedWorkspaceProps {
   authSession: AuthSessionState;
@@ -36,6 +37,14 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
 
   const company = authSession.membership?.company;
   const user = authSession.user;
+  const role = authSession.membership?.role;
+  const isBoss = role === 'boss';
+
+  const roleTitle = role === 'boss' 
+    ? 'Company Executive' 
+    : role === 'project_manager' 
+    ? 'Project Manager' 
+    : 'Site Engineer';
 
   return (
     <div className="space-y-6">
@@ -45,13 +54,13 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
           <div>
             <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-semibold mb-3">
               <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
-              <span>Authenticated Session Active · Phase 2C</span>
+              <span>Workspace Active · Phase 2D</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-2">
               {company?.name || 'Company Workspace'}
             </h1>
             <p className="text-slate-300 text-xs sm:text-sm">
-              Organization slug: <span className="font-mono text-amber-300 font-semibold">{company?.slug || 'unknown'}</span> · Logged in as <span className="font-semibold text-white">{user?.fullName}</span>
+              Organization slug: <span className="font-mono text-amber-300 font-semibold">{company?.slug || 'unknown'}</span> · Logged in as <span className="font-semibold text-white">{user?.fullName}</span> ({roleTitle})
             </p>
           </div>
 
@@ -104,9 +113,15 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
             <div className="grid grid-cols-2 gap-2 pt-1">
               <div>
                 <span className="text-slate-400 text-[11px] block">Assigned Role:</span>
-                <span className="inline-flex items-center space-x-1 text-amber-800 font-bold bg-amber-50 px-2 py-0.5 rounded border border-amber-200 text-xs mt-0.5">
-                  <KeyRound className="w-3 h-3 text-amber-600" />
-                  <span className="uppercase">{authSession.membership?.role || 'boss'}</span>
+                <span className={`inline-flex items-center space-x-1 font-bold px-2 py-0.5 rounded border text-xs mt-0.5 ${
+                  role === 'boss'
+                    ? 'text-amber-800 bg-amber-50 border-amber-200'
+                    : role === 'project_manager'
+                    ? 'text-sky-800 bg-sky-50 border-sky-200'
+                    : 'text-emerald-800 bg-emerald-50 border-emerald-200'
+                }`}>
+                  <KeyRound className="w-3 h-3" />
+                  <span className="uppercase">{role || 'member'}</span>
                 </span>
               </div>
               <div>
@@ -128,7 +143,7 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
               <span>Multi-Tenant Security Controls</span>
             </h2>
             <span className="px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold uppercase">
-              Phase 2B/2C
+              Phase 2D Ready
             </span>
           </div>
 
@@ -136,49 +151,65 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
             <div className="flex items-start space-x-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
               <div>
-                <span className="font-semibold text-slate-900">Single Active Boss Constraint</span>
-                <p className="text-[11px] text-slate-500">Database partial unique index enforces exactly one active Boss per organization.</p>
+                <span className="font-semibold text-slate-900">Cryptographic Single-Use Invitations</span>
+                <p className="text-[11px] text-slate-500">256-bit CSPRNG tokens with SHA-256 hash storage and atomic database acceptance.</p>
               </div>
             </div>
 
             <div className="flex items-start space-x-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
               <div>
-                <span className="font-semibold text-slate-900">Creator Immutability Trigger</span>
-                <p className="text-[11px] text-slate-500">Database trigger blocks any modification to company created_by post-provisioning.</p>
+                <span className="font-semibold text-slate-900">Role-Escalation Barrier</span>
+                <p className="text-[11px] text-slate-500">Invitations and RLS policies restrict membership additions strictly to PM and SE roles.</p>
               </div>
             </div>
 
             <div className="flex items-start space-x-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
               <div>
-                <span className="font-semibold text-slate-900">Row-Level Security & Scoping</span>
-                <p className="text-[11px] text-slate-500">Queries are strictly isolated by company_id and auth.uid() across business tables.</p>
+                <span className="font-semibold text-slate-900">Tenant Isolation & Audit Trails</span>
+                <p className="text-[11px] text-slate-500">All invitation events, acceptances, and revocations are immutably logged with actor IDs.</p>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Phase 2D Readiness Notice */}
-      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
-        <div className="flex items-start space-x-3">
-          <div className="w-8 h-8 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-600 flex-shrink-0">
-            <Users className="w-4 h-4" />
-          </div>
-          <div>
-            <div className="flex items-center space-x-2">
-              <h3 className="text-xs font-bold text-slate-900">Organization Initialized — Ready for Phase 2D</h3>
-              <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-mono font-medium">
-                Upcoming Phase
-              </span>
+      {/* Role-Specific Workspace Section */}
+      {isBoss ? (
+        // Boss Workspace: Invitations Management Component
+        <InvitationsManager companySlug={company?.slug || 'company'} />
+      ) : role === 'project_manager' ? (
+        // Project Manager Workspace
+        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
+          <div className="flex items-start space-x-3">
+            <div className="w-8 h-8 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-600 flex-shrink-0">
+              <ClipboardList className="w-4 h-4" />
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed mt-1">
-              Your company organization and initial Boss authority have been established. In Phase 2D, you will be able to issue cryptographic single-use invitation tokens to onboard Project Managers and Site Engineers into {company?.name}.
-            </p>
+            <div>
+              <h3 className="text-xs font-bold text-slate-900">Project Coordination Workspace Active</h3>
+              <p className="text-xs text-slate-600 leading-relaxed mt-1">
+                You are enrolled as an active Project Manager in {company?.name}. In Phase 3, project creation, cross-site scheduling, and task management will be available here.
+              </p>
+            </div>
           </div>
         </div>
-      </div>
+      ) : (
+        // Site Engineer Workspace
+        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
+          <div className="flex items-start space-x-3">
+            <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 flex-shrink-0">
+              <HardHat className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="text-xs font-bold text-slate-900">Field Execution Workspace Active</h3>
+              <p className="text-xs text-slate-600 leading-relaxed mt-1">
+                You are enrolled as an active Site Engineer in {company?.name}. In Phase 3, daily shift reporting, site task updates, and snag tracking will be accessible here.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
