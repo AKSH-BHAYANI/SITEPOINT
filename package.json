@@ -11,7 +11,7 @@
     "clean": "rm -rf dist",
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit",
-    "test": "tsx --test server/test/rollback.test.ts server/test/invitations.test.ts server/test/sites.test.ts"
+    "test": "tsx --test server/test/rollback.test.ts server/test/invitations.test.ts server/test/sites.test.ts server/test/tasks.test.ts server/test/task-site-sync.test.ts server/test/task-evidence.test.ts server/test/materials.test.ts server/test/materials-logistics.test.ts server/test/materials-logistics-ui.test.ts server/test/e2e-materials-integration.test.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -22,11 +22,14 @@
     "express": "^4.21.2",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",
+    "multer": "^2.5.0",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
     "vite": "^8.3.0"
   },
   "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/multer": "^2.3.0",
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
@@ -34,7 +37,6 @@
     "esbuild": "^0.25.0",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
-    "typescript": "^7.0.2",
-    "@types/express": "^4.17.21"
+    "typescript": "^7.0.2"
   }
 }

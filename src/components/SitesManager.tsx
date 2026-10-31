@@ -11,22 +11,36 @@ import {
   CheckCircle2, 
   X, 
   RefreshCw,
-  FileText,
   Shield,
-  FolderArchive
+  FolderArchive,
+  Users,
+  UserCheck,
+  UserX,
+  HardHat,
+  Briefcase,
+  ClipboardList
 } from 'lucide-react';
-import { Site, SiteStatus, CreateSiteRequest, UpdateSiteRequest } from '../types/site.ts';
+import { 
+  Site, 
+  SiteStatus, 
+  CreateSiteRequest, 
+  UpdateSiteRequest,
+  SiteAssignment,
+  AssignableMember
+} from '../types/site.ts';
 import { UserRole } from '../types/auth.ts';
 import { getSupabaseClient } from '../lib/supabase.ts';
 
 interface SitesManagerProps {
   userRole?: UserRole;
   companyName?: string;
+  onViewTasks?: (siteId: string) => void;
 }
 
 export const SitesManager: React.FC<SitesManagerProps> = ({ 
   userRole = 'boss',
-  companyName = 'Company'
+  companyName = 'Company',
+  onViewTasks
 }) => {
   const [sites, setSites] = useState<Site[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -41,6 +55,18 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
   const [isCreateOpen, setIsCreateOpen] = useState<boolean>(false);
   const [editingSite, setEditingSite] = useState<Site | null>(null);
   const [archivingSite, setArchivingSite] = useState<Site | null>(null);
+
+  // Phase 3B Crew Assignment Modal State
+  const [managingCrewSite, setManagingCrewSite] = useState<Site | null>(null);
+  const [crewAssignments, setCrewAssignments] = useState<SiteAssignment[]>([]);
+  const [assignableMembers, setAssignableMembers] = useState<AssignableMember[]>([]);
+  const [loadingCrew, setLoadingCrew] = useState<boolean>(false);
+  const [crewError, setCrewError] = useState<string | null>(null);
+  const [crewSuccess, setCrewSuccess] = useState<string | null>(null);
+  const [selectedMemberId, setSelectedMemberId] = useState<string>('');
+  const [assignSubmitting, setAssignSubmitting] = useState<boolean>(false);
+  const [unassigningId, setUnassigningId] = useState<string | null>(null);
+  const [showCrewHistory, setShowCrewHistory] = useState<boolean>(false);
 
   // Form states
   const [createForm, setCreateForm] = useState<CreateSiteRequest>({
@@ -153,7 +179,7 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
         throw new Error(data.error || 'Failed to create construction site.');
       }
 
-      setSuccessMessage(`Site "${data.site.name}" (${data.site.code}) successfully created.`);
+      setSuccessMessage(`Site "${data.site.name}" created successfully.`);
       setIsCreateOpen(false);
       setCreateForm({ name: '', code: '', location: '', description: '' });
       await fetchSites();
@@ -165,7 +191,7 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
     }
   };
 
-  // Open Edit Modal
+  // Handle Edit Open
   const openEditModal = (site: Site) => {
     setEditingSite(site);
     setEditForm({
@@ -180,7 +206,6 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
   const handleEditSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingSite) return;
-
     setEditSubmitting(true);
     setEditError(null);
 
@@ -213,10 +238,9 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
     }
   };
 
-  // Handle Archive
+  // Handle Archive Confirm
   const handleArchiveConfirm = async () => {
     if (!archivingSite) return;
-
     setArchiveSubmitting(true);
     setArchiveError(null);
 
@@ -236,7 +260,7 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
         throw new Error(data.error || 'Failed to archive construction site.');
       }
 
-      setSuccessMessage(`Site "${archivingSite.name}" (${archivingSite.code}) has been archived.`);
+      setSuccessMessage(`Site "${data.site.name}" has been safely archived.`);
       setArchivingSite(null);
       await fetchSites();
       setTimeout(() => setSuccessMessage(null), 5000);
@@ -247,159 +271,254 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
     }
   };
 
-  // Non-Boss Fail-Closed View
-  if (!isBoss) {
-    return (
-      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-          <div className="flex items-center space-x-2">
-            <Building className="w-5 h-5 text-amber-500" />
-            <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wide">
-              Construction Sites Directory
-            </h2>
-          </div>
-          <span className="px-2.5 py-0.5 rounded bg-slate-100 text-slate-700 text-xs font-semibold">
-            Phase 3A
-          </span>
-        </div>
+  // =========================================================================
+  // Phase 3B: Crew & Assignments Management
+  // =========================================================================
 
-        <div className="rounded-lg border border-amber-200 bg-amber-50/50 p-5 space-y-3">
-          <div className="flex items-start space-x-3">
-            <Shield className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-            <div className="text-xs text-slate-700 space-y-1">
-              <p className="font-bold text-slate-900">
-                Site Assignments Active in Phase 3B
-              </p>
-              <p className="leading-relaxed">
-                You are enrolled in <span className="font-semibold text-slate-900">{companyName}</span> as a{' '}
-                <span className="font-semibold uppercase text-amber-900">{userRole.replace('_', ' ')}</span>.
-                Under Phase 3A security architecture, site creation and directory management are reserved for the Company Executive.
-              </p>
-              <p className="text-slate-500 pt-1">
-                Once Phase 3B is activated, your individual project site assignments and daily logs will appear directly in this panel.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const openCrewModal = async (site: Site) => {
+    setManagingCrewSite(site);
+    setCrewError(null);
+    setCrewSuccess(null);
+    setSelectedMemberId('');
+    setShowCrewHistory(false);
+    await loadCrewData(site.id);
+  };
+
+  const loadCrewData = async (siteId: string) => {
+    setLoadingCrew(true);
+    try {
+      const token = await getAuthToken();
+      if (!token) throw new Error('Authentication session lost.');
+
+      // 1. Fetch assignments for this site
+      const assignRes = await fetch(`/api/sites/${siteId}/assignments`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const assignData = await assignRes.json();
+      if (!assignRes.ok) {
+        throw new Error(assignData.error || 'Failed to fetch site crew.');
+      }
+      setCrewAssignments(assignData.assignments || []);
+
+      // 2. If Boss, fetch assignable company members
+      if (isBoss) {
+        const membersRes = await fetch('/api/company/assignable-members', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const membersData = await membersRes.json();
+        if (membersRes.ok) {
+          setAssignableMembers(membersData.members || []);
+        }
+      }
+    } catch (err: any) {
+      setCrewError(err.message || 'Failed to load site crew.');
+    } finally {
+      setLoadingCrew(false);
+    }
+  };
+
+  const handleAssignSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!managingCrewSite || !selectedMemberId) return;
+
+    setAssignSubmitting(true);
+    setCrewError(null);
+    setCrewSuccess(null);
+
+    try {
+      const token = await getAuthToken();
+      if (!token) throw new Error('Authentication session lost.');
+
+      const res = await fetch(`/api/sites/${managingCrewSite.id}/assignments`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ userId: selectedMemberId }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to assign member to site.');
+      }
+
+      setCrewSuccess(data.message || 'Personnel assigned to site successfully.');
+      setSelectedMemberId('');
+      await loadCrewData(managingCrewSite.id);
+    } catch (err: any) {
+      setCrewError(err.message || 'Failed to assign personnel.');
+    } finally {
+      setAssignSubmitting(false);
+    }
+  };
+
+  const handleUnassignSubmit = async (assignmentId: string) => {
+    if (!managingCrewSite) return;
+
+    setUnassigningId(assignmentId);
+    setCrewError(null);
+    setCrewSuccess(null);
+
+    try {
+      const token = await getAuthToken();
+      if (!token) throw new Error('Authentication session lost.');
+
+      const res = await fetch(`/api/sites/${managingCrewSite.id}/assignments/${assignmentId}/unassign`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to unassign personnel.');
+      }
+
+      setCrewSuccess('Personnel soft-unassigned; assignment history preserved.');
+      await loadCrewData(managingCrewSite.id);
+    } catch (err: any) {
+      setCrewError(err.message || 'Failed to unassign personnel.');
+    } finally {
+      setUnassigningId(null);
+    }
+  };
+
+  // Crew filtering
+  const activeCrew = useMemo(() => {
+    return crewAssignments.filter((a) => a.status === 'active');
+  }, [crewAssignments]);
+
+  const pastCrew = useMemo(() => {
+    return crewAssignments.filter((a) => a.status === 'inactive');
+  }, [crewAssignments]);
+
+  const unassignedMembers = useMemo(() => {
+    const activeUserIds = new Set(activeCrew.map((a) => a.userId));
+    return assignableMembers.filter((m) => !activeUserIds.has(m.userId));
+  }, [assignableMembers, activeCrew]);
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-6">
+    <div className="space-y-5">
       {/* Header & Primary Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+      <div className="bg-white border border-slate-200/90 rounded-xl p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center space-x-2">
             <Building className="w-5 h-5 text-amber-500" />
-            <h2 className="text-base font-bold text-slate-900">Construction Sites</h2>
-            <span className="px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">
-              Phase 3A
-            </span>
+            <h2 className="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">
+              {isBoss ? 'Construction Sites Directory' : 'Assigned Construction Sites'}
+            </h2>
           </div>
-          <p className="text-xs text-slate-500 mt-1">
-            Manage company project locations, site identifiers, and operational lifecycle.
+          <p className="text-xs text-slate-500 mt-1 max-w-xl leading-relaxed">
+            {isBoss 
+              ? 'Manage company construction projects, site crew assignments, and operational lifecycle.' 
+              : `Active construction sites assigned to your ${userRole.replace('_', ' ')} profile.`}
           </p>
         </div>
 
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center space-x-2 shrink-0">
           <button
             onClick={fetchSites}
             disabled={loading}
             title="Refresh sites list"
-            className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors disabled:opacity-50"
+            className="p-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition-colors disabled:opacity-50 shadow-2xs cursor-pointer"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-amber-500' : ''}`} />
           </button>
-          <button
-            onClick={() => setIsCreateOpen(true)}
-            className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors shadow-xs"
-          >
-            <Plus className="w-4 h-4" />
-            <span>New Site</span>
-          </button>
+          {isBoss && (
+            <button
+              onClick={() => setIsCreateOpen(true)}
+              className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors shadow-xs cursor-pointer"
+            >
+              <Plus className="w-4 h-4 stroke-[2.5]" />
+              <span>New Site</span>
+            </button>
+          )}
         </div>
       </div>
 
       {/* Success Notification */}
       {successMessage && (
-        <div className="flex items-center space-x-2 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+        <div className="flex items-center space-x-2 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs shadow-2xs">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
           <span className="font-medium">{successMessage}</span>
         </div>
       )}
 
       {/* Global Error Notification */}
       {error && (
-        <div className="flex items-center space-x-2 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs">
+        <div className="flex items-center space-x-2 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs shadow-2xs">
           <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0" />
-          <span>{error}</span>
+          <span className="font-medium">{error}</span>
         </div>
       )}
 
-      {/* Summary KPI Badges */}
-      <div className="grid grid-cols-3 gap-3">
-        <div className="p-3 rounded-lg border border-slate-200 bg-slate-50">
-          <span className="text-[11px] font-medium text-slate-500 block uppercase">Total Sites</span>
-          <span className="text-lg font-extrabold text-slate-900">{stats.total}</span>
+      {/* Summary KPI Badges (Boss Only) */}
+      {isBoss && (
+        <div className="grid grid-cols-3 gap-3">
+          <div className="p-3 rounded-xl border border-slate-200/90 bg-white shadow-2xs">
+            <span className="text-[10px] font-bold text-slate-500 block uppercase tracking-wider">Total Sites</span>
+            <span className="text-xl font-extrabold text-slate-900 mt-0.5 block">{stats.total}</span>
+          </div>
+          <div className="p-3 rounded-xl border border-emerald-200 bg-emerald-50/50 shadow-2xs">
+            <span className="text-[10px] font-bold text-emerald-700 block uppercase tracking-wider">Active Sites</span>
+            <span className="text-xl font-extrabold text-emerald-800 mt-0.5 block">{stats.active}</span>
+          </div>
+          <div className="p-3 rounded-xl border border-slate-200/90 bg-white shadow-2xs">
+            <span className="text-[10px] font-bold text-slate-500 block uppercase tracking-wider">Archived</span>
+            <span className="text-xl font-extrabold text-slate-700 mt-0.5 block">{stats.archived}</span>
+          </div>
         </div>
-        <div className="p-3 rounded-lg border border-emerald-200 bg-emerald-50/50">
-          <span className="text-[11px] font-medium text-emerald-700 block uppercase">Active Sites</span>
-          <span className="text-lg font-extrabold text-emerald-800">{stats.active}</span>
-        </div>
-        <div className="p-3 rounded-lg border border-slate-200 bg-slate-50">
-          <span className="text-[11px] font-medium text-slate-500 block uppercase">Archived</span>
-          <span className="text-lg font-extrabold text-slate-700">{stats.archived}</span>
-        </div>
-      </div>
+      )}
 
-      {/* Search & Filters */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      {/* Search & Filters Toolbar */}
+      <div className="bg-white border border-slate-200/90 rounded-xl p-3 sm:p-4 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         {/* Search */}
         <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
           <input
             type="text"
             placeholder="Search by site name, code, or location..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
+            className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-200 hover:border-slate-300 bg-slate-50 focus:bg-white focus:outline-hidden focus:ring-1 focus:ring-amber-500 focus:border-amber-500 transition-colors"
           />
         </div>
 
-        {/* Status Tab Filter */}
-        <div className="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 self-start sm:self-auto">
-          <button
-            onClick={() => setStatusFilter('all')}
-            className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${
-              statusFilter === 'all'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            All ({stats.total})
-          </button>
-          <button
-            onClick={() => setStatusFilter('active')}
-            className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${
-              statusFilter === 'active'
-                ? 'bg-white text-emerald-800 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Active ({stats.active})
-          </button>
-          <button
-            onClick={() => setStatusFilter('archived')}
-            className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${
-              statusFilter === 'archived'
-                ? 'bg-white text-slate-800 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Archived ({stats.archived})
-          </button>
-        </div>
+        {/* Status Tab Filter (Boss Only) */}
+        {isBoss && (
+          <div className="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 self-start sm:self-auto shrink-0">
+            <button
+              onClick={() => setStatusFilter('all')}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                statusFilter === 'all'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              All ({stats.total})
+            </button>
+            <button
+              onClick={() => setStatusFilter('active')}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                statusFilter === 'active'
+                  ? 'bg-white text-emerald-800 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Active ({stats.active})
+            </button>
+            <button
+              onClick={() => setStatusFilter('archived')}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                statusFilter === 'archived'
+                  ? 'bg-white text-slate-800 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Archived ({stats.archived})
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Sites List */}
@@ -414,14 +533,20 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
             <Building className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-xs font-bold text-slate-800">No Construction Sites Found</h3>
+            <h3 className="text-xs font-bold text-slate-800">
+              {isBoss ? 'No Construction Sites Found' : 'No Active Site Assignments Found'}
+            </h3>
             <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1">
-              {searchQuery || statusFilter !== 'all'
-                ? 'No sites match the specified filter or query criteria.'
-                : 'Get started by creating your company’s first construction site.'}
+              {isBoss ? (
+                searchQuery || statusFilter !== 'all'
+                  ? 'No sites match the specified filter or query criteria.'
+                  : 'Get started by creating your company’s first construction site.'
+              ) : (
+                'You are not currently assigned to any active construction sites. Your Company Executive will assign you to project sites.'
+              )}
             </p>
           </div>
-          {!searchQuery && statusFilter === 'all' && (
+          {isBoss && !searchQuery && statusFilter === 'all' && (
             <button
               onClick={() => setIsCreateOpen(true)}
               className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs"
@@ -502,9 +627,29 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
                     )}
                   </div>
 
-                  {/* Actions for Boss */}
+                  {/* Actions */}
                   <div className="flex items-center space-x-2 self-end sm:self-start flex-shrink-0">
-                    {!isArchived ? (
+                    {/* Tasks Button */}
+                    {onViewTasks && (
+                      <button
+                        onClick={() => onViewTasks(site.id)}
+                        className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold transition-colors shadow-2xs"
+                      >
+                        <ClipboardList className="w-3.5 h-3.5 text-amber-600" />
+                        <span>Tasks</span>
+                      </button>
+                    )}
+
+                    {/* Crew Button for all roles with site access */}
+                    <button
+                      onClick={() => openCrewModal(site)}
+                      className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg border border-amber-200 bg-amber-50/60 hover:bg-amber-100/70 text-amber-900 text-xs font-semibold transition-colors"
+                    >
+                      <Users className="w-3.5 h-3.5 text-amber-700" />
+                      <span>{isBoss ? 'Manage Crew' : 'View Crew'}</span>
+                    </button>
+
+                    {isBoss && !isArchived && (
                       <>
                         <button
                           onClick={() => openEditModal(site)}
@@ -521,9 +666,11 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
                           <span>Archive</span>
                         </button>
                       </>
-                    ) : (
+                    )}
+
+                    {isBoss && isArchived && (
                       <span className="text-[11px] font-medium text-slate-400 italic">
-                        Record preserved (read-only)
+                        Archived (frozen)
                       </span>
                     )}
                   </div>
@@ -562,59 +709,59 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
               )}
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Site Name <span className="text-rose-500">*</span>
+                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                  Site Name *
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Riverside Tower Phase 1"
+                  placeholder="e.g., Riverside Commercial Complex"
                   value={createForm.name}
                   onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
+                  className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Unique Site Code <span className="text-rose-500">*</span>
+                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                  Site Code * (Unique within company)
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. RIV-01"
+                  placeholder="e.g., RIV-01"
                   value={createForm.code}
                   onChange={(e) => setCreateForm({ ...createForm, code: e.target.value.toUpperCase() })}
-                  className="w-full font-mono uppercase px-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
+                  className="w-full font-mono uppercase px-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
                 />
-                <p className="text-[11px] text-slate-400 mt-1">
-                  Alphanumeric code, dashes, underscores only. Immutable once created.
-                </p>
+                <span className="text-[10px] text-slate-400 mt-0.5 block">
+                  Uppercase letters, numbers, hyphens, and underscores only.
+                </span>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Address / Location (Optional)
+                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                  Location / Address (Optional)
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. 104 Industrial Parkway, Sector 4"
+                  placeholder="e.g., 100 Waterfront Drive, Sector 4"
                   value={createForm.location}
                   onChange={(e) => setCreateForm({ ...createForm, location: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
+                  className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Site Description (Optional)
+                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                  Project Description (Optional)
                 </label>
                 <textarea
-                  rows={3}
-                  placeholder="Scope of work, key structural milestones, or project overview..."
+                  rows={2}
+                  placeholder="Brief description of the construction project and scope..."
                   value={createForm.description}
                   onChange={(e) => setCreateForm({ ...createForm, description: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
+                  className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
                 />
               </div>
 
@@ -655,7 +802,7 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
             <div className="flex items-center justify-between p-4 border-b border-slate-100 bg-slate-50">
               <div className="flex items-center space-x-2">
                 <Edit3 className="w-4 h-4 text-amber-500" />
-                <h3 className="text-sm font-bold text-slate-900">Edit Site Details</h3>
+                <h3 className="text-sm font-bold text-slate-900">Edit Construction Site</h3>
               </div>
               <button
                 onClick={() => setEditingSite(null)}
@@ -673,53 +820,52 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
                 </div>
               )}
 
-              {/* Immutable Site Code Badge */}
-              <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-500">Site Code (Immutable):</span>
-                  <span className="font-mono font-bold text-slate-900 bg-slate-200 px-2 py-0.5 rounded">
-                    {editingSite.code}
-                  </span>
+              {/* Immutable Site Code Notice */}
+              <div className="rounded-lg bg-slate-50 border border-slate-200 p-2.5 text-xs text-slate-600 flex items-center justify-between">
+                <div>
+                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Site Code</span>
+                  <span className="font-mono font-bold text-slate-900">{editingSite.code}</span>
                 </div>
-                <p className="text-[10px] text-slate-400">
-                  Site code and tenant association cannot be changed after creation.
-                </p>
+                <span className="text-[10px] font-semibold text-slate-500 bg-slate-200 px-2 py-0.5 rounded">
+                  Immutable
+                </span>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Site Name <span className="text-rose-500">*</span>
+                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                  Site Name *
                 </label>
                 <input
                   type="text"
                   required
                   value={editForm.name}
                   onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
+                  className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Address / Location (Optional)
+                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                  Location / Address
                 </label>
                 <input
                   type="text"
-                  value={editForm.location || ''}
+                  placeholder="e.g., 100 Waterfront Drive"
+                  value={editForm.location}
                   onChange={(e) => setEditForm({ ...editForm, location: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
+                  className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Description (Optional)
+                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                  Project Description
                 </label>
                 <textarea
-                  rows={3}
-                  value={editForm.description || ''}
+                  rows={2}
+                  value={editForm.description}
                   onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
+                  className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
                 />
               </div>
 
@@ -790,7 +936,7 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
                   <span>Soft-Delete & Audit Integrity</span>
                 </div>
                 <p className="text-[11px] text-amber-800 leading-relaxed">
-                  SITEPOINT never hard-deletes construction sites. Archiving freezes the site from active field execution while preserving all historical logs, audits, and compliance records.
+                  SITEPOINT never hard-deletes construction sites. Archiving freezes the site from active field execution while preserving all historical logs, audits, and compliance records. Assigned Project Managers and Site Engineers will lose access to this site immediately upon archiving.
                 </p>
               </div>
 
@@ -818,6 +964,227 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
                   )}
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* MODAL 4: Site Crew & Assignments Management (Phase 3B) */}
+      {/* ========================================================================= */}
+      {managingCrewSite && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+          <div className="bg-white rounded-xl max-w-lg w-full border border-slate-200 shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] flex flex-col">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between p-4 border-b border-slate-100 bg-slate-50">
+              <div className="flex items-center space-x-2">
+                <Users className="w-4 h-4 text-amber-500" />
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    {isBoss ? 'Site Crew Management' : 'Assigned Site Crew'}
+                  </h3>
+                  <div className="flex items-center space-x-1.5 text-[11px] text-slate-500">
+                    <span className="font-mono text-slate-800 font-bold">{managingCrewSite.code}</span>
+                    <span>·</span>
+                    <span className="truncate max-w-[220px]">{managingCrewSite.name}</span>
+                  </div>
+                </div>
+              </div>
+              <button
+                onClick={() => setManagingCrewSite(null)}
+                className="text-slate-400 hover:text-slate-600 p-1"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="p-4 space-y-4 overflow-y-auto flex-1">
+              {crewSuccess && (
+                <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center space-x-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                  <span>{crewSuccess}</span>
+                </div>
+              )}
+
+              {crewError && (
+                <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center space-x-2">
+                  <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0" />
+                  <span>{crewError}</span>
+                </div>
+              )}
+
+              {/* Assignment Form (Boss Only, Active Sites Only) */}
+              {isBoss && managingCrewSite.status === 'active' && (
+                <div className="p-3.5 rounded-lg border border-amber-200 bg-amber-50/40 space-y-2.5">
+                  <div className="flex items-center space-x-1.5 text-xs font-bold text-amber-900">
+                    <UserCheck className="w-4 h-4 text-amber-600" />
+                    <span>Assign Company Personnel</span>
+                  </div>
+
+                  <form onSubmit={handleAssignSubmit} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                    <select
+                      value={selectedMemberId}
+                      onChange={(e) => setSelectedMemberId(e.target.value)}
+                      className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-amber-200 bg-white focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
+                    >
+                      <option value="">Select active PM or Site Engineer...</option>
+                      {unassignedMembers.map((m) => (
+                        <option key={m.userId} value={m.userId}>
+                          {m.fullName} ({m.loginIdentifier}) — {m.role === 'project_manager' ? 'Project Manager' : 'Site Engineer'}
+                        </option>
+                      ))}
+                    </select>
+
+                    <button
+                      type="submit"
+                      disabled={assignSubmitting || !selectedMemberId}
+                      className="inline-flex items-center justify-center space-x-1 px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs disabled:opacity-50 transition-colors"
+                    >
+                      {assignSubmitting ? (
+                        <>
+                          <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                          <span>Assigning...</span>
+                        </>
+                      ) : (
+                        <span>Assign to Site</span>
+                      )}
+                    </button>
+                  </form>
+                  {unassignedMembers.length === 0 && (
+                    <p className="text-[11px] text-amber-700">
+                      All active PMs and Site Engineers are currently assigned to this site.
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* Active Crew Section */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide">
+                    Active Site Crew ({activeCrew.length})
+                  </h4>
+                  {pastCrew.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowCrewHistory(!showCrewHistory)}
+                      className="text-[11px] font-semibold text-slate-500 hover:text-slate-800 underline"
+                    >
+                      {showCrewHistory ? 'Hide Past Crew' : `View Past Crew (${pastCrew.length})`}
+                    </button>
+                  )}
+                </div>
+
+                {loadingCrew ? (
+                  <div className="p-6 text-center text-xs text-slate-500">
+                    <RefreshCw className="w-4 h-4 animate-spin text-amber-500 mx-auto mb-1.5" />
+                    <span>Loading crew assignments...</span>
+                  </div>
+                ) : activeCrew.length === 0 ? (
+                  <div className="p-4 rounded-lg border border-dashed border-slate-200 text-center text-xs text-slate-500">
+                    No active personnel assigned to this site.
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {activeCrew.map((assignment) => {
+                      const isPM = assignment.assignedRole === 'project_manager';
+
+                      return (
+                        <div
+                          key={assignment.id}
+                          className="flex items-center justify-between p-3 rounded-lg border border-slate-200 bg-white"
+                        >
+                          <div className="flex items-center space-x-3">
+                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+                              isPM 
+                                ? 'bg-sky-50 text-sky-600 border border-sky-200' 
+                                : 'bg-amber-50 text-amber-600 border border-amber-200'
+                            }`}>
+                              {isPM ? <Briefcase className="w-4 h-4" /> : <HardHat className="w-4 h-4" />}
+                            </div>
+                            <div>
+                              <div className="flex items-center space-x-2">
+                                <span className="text-xs font-bold text-slate-900">
+                                  {assignment.userName || 'Personnel Member'}
+                                </span>
+                                <span className="font-mono text-[10px] text-slate-500">
+                                  @{assignment.userLoginIdentifier || 'unknown'}
+                                </span>
+                              </div>
+                              <div className="flex items-center space-x-2 mt-0.5">
+                                <span className={`text-[10px] font-bold uppercase px-1.5 py-0.2 rounded border ${
+                                  isPM 
+                                    ? 'bg-sky-50 text-sky-800 border-sky-200' 
+                                    : 'bg-amber-50 text-amber-800 border-amber-200'
+                                }`}>
+                                  {isPM ? 'Project Manager' : 'Site Engineer'}
+                                </span>
+                                <span className="text-[10px] text-slate-400">
+                                  Assigned {new Date(assignment.createdAt).toLocaleDateString()}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Unassign button (Boss only) */}
+                          {isBoss && (
+                            <button
+                              type="button"
+                              onClick={() => handleUnassignSubmit(assignment.id)}
+                              disabled={unassigningId === assignment.id}
+                              title="Soft-unassign from site"
+                              className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md border border-slate-200 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-slate-600 text-[11px] font-medium transition-colors disabled:opacity-50"
+                            >
+                              <UserX className="w-3.5 h-3.5" />
+                              <span>{unassigningId === assignment.id ? 'Unassigning...' : 'Unassign'}</span>
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Past Crew History (Preserved History) */}
+              {showCrewHistory && pastCrew.length > 0 && (
+                <div className="space-y-2 pt-2 border-t border-slate-100">
+                  <div className="flex items-center space-x-1.5 text-xs font-bold text-slate-600">
+                    <Shield className="w-3.5 h-3.5 text-slate-400" />
+                    <span>Historical / Unassigned Personnel</span>
+                  </div>
+                  <div className="space-y-1.5">
+                    {pastCrew.map((past) => (
+                      <div
+                        key={past.id}
+                        className="flex items-center justify-between p-2.5 rounded-lg border border-slate-100 bg-slate-50 text-xs text-slate-600"
+                      >
+                        <div>
+                          <span className="font-semibold text-slate-800">{past.userName || 'Member'}</span>{' '}
+                          <span className="text-[10px] uppercase font-bold text-slate-500">
+                            ({past.assignedRole.replace('_', ' ')})
+                          </span>
+                        </div>
+                        <div className="text-[10px] text-slate-400">
+                          Unassigned {past.unassignedAt ? new Date(past.unassignedAt).toLocaleDateString() : 'Historical'}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Modal Footer */}
+            <div className="p-3 border-t border-slate-100 bg-slate-50 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setManagingCrewSite(null)}
+                className="px-4 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition-colors"
+              >
+                Close
+              </button>
             </div>
           </div>
         </div>

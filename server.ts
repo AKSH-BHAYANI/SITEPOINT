@@ -7,6 +7,9 @@ import { healthRouter } from './server/routes/health.ts';
 import { authRouter } from './server/routes/auth.ts';
 import { invitationsRouter } from './server/routes/invitations.ts';
 import { sitesRouter } from './server/routes/sites.ts';
+import { tasksRouter } from './server/routes/tasks.ts';
+import { materialsRouter } from './server/routes/materials.ts';
+import { materialsLogisticsRouter } from './server/routes/materials-logistics.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -31,6 +34,9 @@ async function startServer() {
   app.use('/api', authRouter);
   app.use('/api', invitationsRouter);
   app.use('/api', sitesRouter);
+  app.use('/api', tasksRouter);
+  app.use('/api', materialsRouter);
+  app.use('/api', materialsLogisticsRouter);
 
   // Frontend integration: Vite middleware in dev, static build in production
   if (!isProduction) {

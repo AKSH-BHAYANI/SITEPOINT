@@ -172,6 +172,35 @@ export default function App() {
     },
   ];
 
+  // Authenticated Enterprise Workspace Flow
+  if (authSession?.authenticated) {
+    return (
+      <>
+        {!isSupabaseConfigured && <UnconfiguredNotice />}
+        <AuthenticatedWorkspace
+          authSession={authSession}
+          onRefresh={async () => {
+            const supabase = getSupabaseClient();
+            if (supabase) {
+              const { data } = await supabase.auth.getSession();
+              if (data.session?.access_token) {
+                const verified = await fetchAuthMe(data.session.access_token);
+                if (verified) setAuthSession(verified);
+              }
+            }
+          }}
+          onSignOut={handleSignOut}
+        />
+        {registrationSuccessData && (
+          <MasterRecoveryCodeModal
+            registrationData={registrationSuccessData}
+            onAcknowledge={handleAcknowledgeRecoveryCode}
+          />
+        )}
+      </>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-100/70 text-slate-800 flex flex-col font-sans antialiased">
       {/* Product Navigation */}
@@ -188,23 +217,7 @@ export default function App() {
         {/* Unconfigured Alert banner if credentials are not in environment */}
         {!isSupabaseConfigured && <UnconfiguredNotice />}
 
-        {/* Authenticated Workspace View */}
-        {authSession?.authenticated ? (
-          <AuthenticatedWorkspace
-            authSession={authSession}
-            onRefresh={async () => {
-              const supabase = getSupabaseClient();
-              if (supabase) {
-                const { data } = await supabase.auth.getSession();
-                if (data.session?.access_token) {
-                  const verified = await fetchAuthMe(data.session.access_token);
-                  if (verified) setAuthSession(verified);
-                }
-              }
-            }}
-            onSignOut={handleSignOut}
-          />
-        ) : inviteToken ? (
+        {inviteToken ? (
           <AcceptInvitationView
             token={inviteToken}
             onSuccess={async (accessToken) => {

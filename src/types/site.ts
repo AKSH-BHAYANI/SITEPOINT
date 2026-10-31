@@ -4,6 +4,7 @@
  */
 
 export type SiteStatus = 'active' | 'archived';
+export type AssignmentStatus = 'active' | 'inactive';
 
 export interface Site {
   id: string;
@@ -19,6 +20,30 @@ export interface Site {
   archivedAt?: string | null;
 }
 
+export interface SiteAssignment {
+  id: string;
+  companyId: string;
+  siteId: string;
+  userId: string;
+  assignedRole: 'project_manager' | 'site_engineer';
+  assignedBy: string;
+  status: AssignmentStatus;
+  createdAt: string;
+  unassignedAt: string | null;
+  // Enriched presentation fields
+  userName?: string;
+  userLoginIdentifier?: string;
+  siteName?: string;
+  siteCode?: string;
+}
+
+export interface AssignableMember {
+  userId: string;
+  fullName: string;
+  loginIdentifier: string;
+  role: 'project_manager' | 'site_engineer';
+}
+
 export interface CreateSiteRequest {
   name: string;
   code: string;
@@ -32,6 +57,11 @@ export interface UpdateSiteRequest {
   description?: string;
 }
 
+export interface CreateAssignmentRequest {
+  userId: string;
+  assignedRole?: 'project_manager' | 'site_engineer';
+}
+
 export interface SiteResponse {
   success: boolean;
   message?: string;
@@ -41,4 +71,22 @@ export interface SiteResponse {
 export interface SitesListResponse {
   success: boolean;
   sites: Site[];
+  notice?: string;
 }
+
+export interface AssignmentResponse {
+  success: boolean;
+  message?: string;
+  assignment: SiteAssignment;
+}
+
+export interface AssignmentsListResponse {
+  success: boolean;
+  assignments: SiteAssignment[];
+}
+
+export interface AssignableMembersResponse {
+  success: boolean;
+  members: AssignableMember[];
+}
+
