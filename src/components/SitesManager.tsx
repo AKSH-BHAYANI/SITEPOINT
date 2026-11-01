@@ -26,8 +26,7 @@ import {
   CreateSiteRequest, 
   UpdateSiteRequest,
   SiteAssignment,
-  AssignableMember,
-  SiteArchivalBlockers
+  AssignableMember
 } from '../types/site.ts';
 import { UserRole } from '../types/auth.ts';
 import { getSupabaseClient } from '../lib/supabase.ts';
@@ -89,8 +88,6 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
 
   const [archiveSubmitting, setArchiveSubmitting] = useState<boolean>(false);
   const [archiveError, setArchiveError] = useState<string | null>(null);
-  const [archivalBlockers, setArchivalBlockers] = useState<SiteArchivalBlockers | null>(null);
-  const [archivalInstructions, setArchivalInstructions] = useState<string[] | null>(null);
 
   const isBoss = userRole === 'boss';
 
@@ -246,8 +243,6 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
     if (!archivingSite) return;
     setArchiveSubmitting(true);
     setArchiveError(null);
-    setArchivalBlockers(null);
-    setArchivalInstructions(null);
 
     try {
       const token = await getAuthToken();
@@ -262,19 +257,11 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
 
       const data = await res.json();
       if (!res.ok) {
-        if (res.status === 409 && data.code === 'SITE_ARCHIVAL_BLOCKED') {
-          setArchivalBlockers(data.blockers || null);
-          setArchivalInstructions(data.instructions || null);
-          setArchiveError(data.error || 'Cannot archive site with active operational dependencies.');
-          return;
-        }
         throw new Error(data.error || 'Failed to archive construction site.');
       }
 
       setSuccessMessage(`Site "${data.site.name}" has been safely archived.`);
       setArchivingSite(null);
-      setArchivalBlockers(null);
-      setArchivalInstructions(null);
       await fetchSites();
       setTimeout(() => setSuccessMessage(null), 5000);
     } catch (err: any) {
@@ -672,13 +659,8 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
                           <span>Edit</span>
                         </button>
                         <button
-                          onClick={() => {
-                            setArchivingSite(site);
-                            setArchiveError(null);
-                            setArchivalBlockers(null);
-                            setArchivalInstructions(null);
-                          }}
-                          className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-slate-600 text-xs font-medium transition-colors cursor-pointer"
+                          onClick={() => setArchivingSite(site)}
+                          className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-slate-600 text-xs font-medium transition-colors"
                         >
                           <Archive className="w-3.5 h-3.5" />
                           <span>Archive</span>
@@ -935,85 +917,10 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
             </div>
 
             <div className="p-4 space-y-3.5">
-              {archiveError && !archivalBlockers && (
+              {archiveError && (
                 <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start space-x-2">
                   <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0 mt-0.5" />
                   <span>{archiveError}</span>
-                </div>
-              )}
-
-              {/* R-01 Structured Blocker Alert */}
-              {archivalBlockers && (
-                <div className="rounded-xl bg-rose-50 border border-rose-200 p-3.5 space-y-3">
-                  <div className="flex items-center space-x-2 text-rose-900 font-bold text-xs">
-                    <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-                    <span>Archival Blocked — Active Dependencies Detected</span>
-                  </div>
-
-                  <p className="text-[11px] text-rose-800 leading-relaxed">
-                    This construction site cannot be archived because active resources or unresolved logistics cycles remain tied to it.
-                  </p>
-
-                  <div className="space-y-1.5 pt-1">
-                    {archivalBlockers.pending_transfers && (
-                      <div className="bg-white/80 border border-rose-200 rounded-lg p-2 text-xs flex items-start justify-between gap-2">
-                        <div>
-                          <span className="font-bold text-rose-900 block">In-Transit Material Transfers</span>
-                          <span className="text-[11px] text-rose-700">{archivalBlockers.pending_transfers.message}</span>
-                        </div>
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-rose-100 text-rose-800 shrink-0">
-                          {archivalBlockers.pending_transfers.count} active
-                        </span>
-                      </div>
-                    )}
-
-                    {archivalBlockers.remaining_inventory && (
-                      <div className="bg-white/80 border border-rose-200 rounded-lg p-2 text-xs flex items-start justify-between gap-2">
-                        <div>
-                          <span className="font-bold text-rose-900 block">Remaining Material Stock</span>
-                          <span className="text-[11px] text-rose-700">{archivalBlockers.remaining_inventory.message}</span>
-                        </div>
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-rose-100 text-rose-800 shrink-0">
-                          {archivalBlockers.remaining_inventory.count} items
-                        </span>
-                      </div>
-                    )}
-
-                    {archivalBlockers.assigned_workers && (
-                      <div className="bg-white/80 border border-rose-200 rounded-lg p-2 text-xs flex items-start justify-between gap-2">
-                        <div>
-                          <span className="font-bold text-rose-900 block">Assigned Craft Workers</span>
-                          <span className="text-[11px] text-rose-700">{archivalBlockers.assigned_workers.message}</span>
-                        </div>
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-rose-100 text-rose-800 shrink-0">
-                          {archivalBlockers.assigned_workers.count} workers
-                        </span>
-                      </div>
-                    )}
-
-                    {archivalBlockers.assigned_equipment && (
-                      <div className="bg-white/80 border border-rose-200 rounded-lg p-2 text-xs flex items-start justify-between gap-2">
-                        <div>
-                          <span className="font-bold text-rose-900 block">Deployed Equipment Assets</span>
-                          <span className="text-[11px] text-rose-700">{archivalBlockers.assigned_equipment.message}</span>
-                        </div>
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-rose-100 text-rose-800 shrink-0">
-                          {archivalBlockers.assigned_equipment.count} assets
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  {archivalInstructions && archivalInstructions.length > 0 && (
-                    <div className="pt-2 border-t border-rose-200/80">
-                      <span className="text-[11px] font-bold text-rose-900 block mb-1">Required Action Steps:</span>
-                      <ul className="list-disc list-inside space-y-0.5 text-[11px] text-rose-800">
-                        {archivalInstructions.map((inst, idx) => (
-                          <li key={idx}>{inst}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
                 </div>
               )}
 
@@ -1036,33 +943,22 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
               <div className="flex items-center justify-end space-x-2 pt-2 border-t border-slate-100">
                 <button
                   type="button"
-                  onClick={() => {
-                    setArchivingSite(null);
-                    setArchivalBlockers(null);
-                    setArchivalInstructions(null);
-                    setArchiveError(null);
-                  }}
-                  className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-medium cursor-pointer"
+                  onClick={() => setArchivingSite(null)}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-medium"
                 >
-                  {archivalBlockers ? 'Close' : 'Cancel'}
+                  Cancel
                 </button>
                 <button
                   type="button"
                   onClick={handleArchiveConfirm}
-                  disabled={archiveSubmitting || !!archivalBlockers}
-                  className={`inline-flex items-center space-x-1.5 px-4 py-1.5 rounded-lg font-bold text-xs disabled:opacity-50 transition-colors ${
-                    archivalBlockers 
-                      ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
-                      : 'bg-rose-600 hover:bg-rose-500 text-white cursor-pointer'
-                  }`}
+                  disabled={archiveSubmitting}
+                  className="inline-flex items-center space-x-1.5 px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs disabled:opacity-50"
                 >
                   {archiveSubmitting ? (
                     <>
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                       <span>Archiving...</span>
                     </>
-                  ) : archivalBlockers ? (
-                    <span>Resolve Blockers First</span>
                   ) : (
                     <span>Confirm Archive</span>
                   )}

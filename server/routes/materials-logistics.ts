@@ -18,7 +18,7 @@
  *    - Every state change executes via tested, concurrency-safe PostgreSQL SECURITY DEFINER RPCs.
  */
 
-import { Router, Request, Response } from 'express';
+import { Router, type Request, type Response } from 'express';
 import { 
   verifyActiveSession, 
   writeAuditLog, 
@@ -33,12 +33,6 @@ import {
   MaterialTransferTruckItem,
   MaterialTransferTruckReceiptEvent
 } from '../../src/types/material.ts';
-import { 
-  dispatchNotifications, 
-  getCompanyBosses, 
-  getSiteProjectManagers, 
-  getSiteAssignedCrew 
-} from '../services/notificationService.ts';
 
 export const materialsLogisticsRouter = Router();
 
@@ -407,7 +401,7 @@ materialsLogisticsRouter.post('/materials/requests/:id/submit', async (req: Requ
     // Verify request exists & caller has access
     const { data: existing, error: fetchError } = await serverSupabase
       .from('material_requests')
-      .select('id, site_id, status, company_id, request_number, created_by')
+      .select('id, site_id, status, company_id')
       .eq('id', id)
       .eq('company_id', companyId)
       .maybeSingle();
@@ -448,34 +442,6 @@ materialsLogisticsRouter.post('/materials/requests/:id/submit', async (req: Requ
       { siteId: existing.site_id },
       req
     );
-
-    // Non-blocking notification dispatch to Boss and Site PMs (actor excluded)
-    (async () => {
-      try {
-        const [bossIds, pmIds] = await Promise.all([
-          getCompanyBosses(serverSupabase, companyId),
-          getSiteProjectManagers(serverSupabase, companyId, existing.site_id),
-        ]);
-        const recipientIds = [...bossIds, ...pmIds];
-        const reqNum = existing.request_number || rpcResult?.request_number || 'Req';
-        await dispatchNotifications({
-          serverSupabase,
-          companyId,
-          siteId: existing.site_id,
-          eventType: 'MATERIAL_REQUEST_SUBMITTED',
-          title: `Material Request Submitted: ${reqNum}`,
-          message: `Request ${reqNum} has been submitted for approval.`,
-          entityType: 'material_request',
-          entityId: id,
-          targetRoute: `/materials?tab=requests&id=${id}`,
-          recipientUserIds: recipientIds,
-          actorId: user.id,
-          dedupKeyPrefix: `MATERIAL_REQUEST_SUBMITTED:${id}`,
-        });
-      } catch (notifErr) {
-        console.warn('[SITEPOINT_NOTIFICATION] Failed to dispatch submit notification:', notifErr);
-      }
-    })();
 
     return res.status(200).json({ success: true, request: rpcResult });
   } catch (error: any) {
@@ -535,7 +501,7 @@ materialsLogisticsRouter.post('/materials/requests/:id/approve', async (req: Req
     // Verify request & site
     const { data: existing, error: fetchError } = await serverSupabase
       .from('material_requests')
-      .select('id, site_id, status, company_id, request_number, created_by')
+      .select('id, site_id, status, company_id')
       .eq('id', id)
       .eq('company_id', companyId)
       .maybeSingle();
@@ -577,29 +543,6 @@ materialsLogisticsRouter.post('/materials/requests/:id/approve', async (req: Req
       req
     );
 
-    // Non-blocking notification dispatch to requester (actor excluded)
-    (async () => {
-      try {
-        const reqNum = existing.request_number || rpcResult?.request_number || 'Req';
-        await dispatchNotifications({
-          serverSupabase,
-          companyId,
-          siteId: existing.site_id,
-          eventType: 'MATERIAL_REQUEST_APPROVED',
-          title: `Material Request Approved: ${reqNum}`,
-          message: `Request ${reqNum} was approved.`,
-          entityType: 'material_request',
-          entityId: id,
-          targetRoute: `/materials?tab=requests&id=${id}`,
-          recipientUserIds: [existing.created_by],
-          actorId: user.id,
-          dedupKeyPrefix: `MATERIAL_REQUEST_APPROVED:${id}`,
-        });
-      } catch (notifErr) {
-        console.warn('[SITEPOINT_NOTIFICATION] Failed to dispatch approve notification:', notifErr);
-      }
-    })();
-
     return res.status(200).json({ success: true, request: rpcResult });
   } catch (error: any) {
     return res.status(500).json({ error: `Internal server error: ${error.message || 'Unknown error'}` });
@@ -638,7 +581,7 @@ materialsLogisticsRouter.post('/materials/requests/:id/reject', async (req: Requ
 
     const { data: existing, error: fetchError } = await serverSupabase
       .from('material_requests')
-      .select('id, site_id, status, company_id, request_number, created_by')
+      .select('id, site_id, status, company_id')
       .eq('id', id)
       .eq('company_id', companyId)
       .maybeSingle();
@@ -679,29 +622,6 @@ materialsLogisticsRouter.post('/materials/requests/:id/reject', async (req: Requ
       { siteId: existing.site_id, reason: rejectionReason.trim() },
       req
     );
-
-    // Non-blocking notification dispatch to requester (actor excluded)
-    (async () => {
-      try {
-        const reqNum = existing.request_number || rpcResult?.request_number || 'Req';
-        await dispatchNotifications({
-          serverSupabase,
-          companyId,
-          siteId: existing.site_id,
-          eventType: 'MATERIAL_REQUEST_REJECTED',
-          title: `Material Request Rejected: ${reqNum}`,
-          message: `Request ${reqNum} was rejected: ${rejectionReason.trim()}`,
-          entityType: 'material_request',
-          entityId: id,
-          targetRoute: `/materials?tab=requests&id=${id}`,
-          recipientUserIds: [existing.created_by],
-          actorId: user.id,
-          dedupKeyPrefix: `MATERIAL_REQUEST_REJECTED:${id}`,
-        });
-      } catch (notifErr) {
-        console.warn('[SITEPOINT_NOTIFICATION] Failed to dispatch reject notification:', notifErr);
-      }
-    })();
 
     return res.status(200).json({ success: true, request: rpcResult });
   } catch (error: any) {
@@ -1149,7 +1069,7 @@ materialsLogisticsRouter.post('/materials/transfers/:id/dispatch', async (req: R
     // Check transfer
     const { data: transfer, error: fetchError } = await serverSupabase
       .from('material_transfers')
-      .select('id, source_site_id, destination_site_id, status, company_id, transfer_number, created_by')
+      .select('id, source_site_id, destination_site_id, status, company_id')
       .eq('id', id)
       .eq('company_id', companyId)
       .maybeSingle();
@@ -1196,30 +1116,6 @@ materialsLogisticsRouter.post('/materials/transfers/:id/dispatch', async (req: R
       req
     );
 
-    // Non-blocking notification dispatch to destination PMs & SEs (actor excluded)
-    (async () => {
-      try {
-        const destCrew = await getSiteAssignedCrew(serverSupabase, companyId, transfer.destination_site_id);
-        const tfNum = transfer.transfer_number || rpcResult?.transfer_number || 'Transfer';
-        await dispatchNotifications({
-          serverSupabase,
-          companyId,
-          siteId: transfer.destination_site_id,
-          eventType: 'TRANSFER_DISPATCHED',
-          title: `Material Transfer Dispatched: ${tfNum}`,
-          message: `Transfer ${tfNum} has been dispatched to your site.`,
-          entityType: 'material_transfer',
-          entityId: id,
-          targetRoute: `/materials?tab=transfers&id=${id}`,
-          recipientUserIds: destCrew,
-          actorId: user.id,
-          dedupKeyPrefix: `TRANSFER_DISPATCHED:${id}`,
-        });
-      } catch (notifErr) {
-        console.warn('[SITEPOINT_NOTIFICATION] Failed to dispatch transfer dispatch notification:', notifErr);
-      }
-    })();
-
     return res.status(200).json({ success: true, dispatch: rpcResult });
   } catch (error: any) {
     return res.status(500).json({ error: `Internal server error: ${error.message || 'Unknown error'}` });
@@ -1262,7 +1158,7 @@ materialsLogisticsRouter.post('/materials/transfers/:id/receive', async (req: Re
     // Verify transfer exists
     const { data: transfer, error: fetchError } = await serverSupabase
       .from('material_transfers')
-      .select('id, destination_site_id, source_site_id, status, company_id, transfer_number, created_by')
+      .select('id, destination_site_id, source_site_id, status, company_id')
       .eq('id', id)
       .eq('company_id', companyId)
       .maybeSingle();
@@ -1358,53 +1254,6 @@ materialsLogisticsRouter.post('/materials/transfers/:id/receive', async (req: Re
       { truckId, isFinalForTruck: rpcResult?.is_final_for_truck, transferStatus: rpcResult?.transfer_status },
       req
     );
-
-    // Non-blocking notification dispatch
-    (async () => {
-      try {
-        const tfNum = transfer.transfer_number || rpcResult?.transfer_number || 'Transfer';
-        const hasDiscrepancy = Boolean(hasReturns || formattedReceiptItems.some((it: any) => (it.variance_qty && it.variance_qty > 0) || (it.returned_qty && it.returned_qty > 0)));
-        if (hasDiscrepancy) {
-          const [bossIds, srcPmIds] = await Promise.all([
-            getCompanyBosses(serverSupabase, companyId),
-            getSiteProjectManagers(serverSupabase, companyId, transfer.source_site_id),
-          ]);
-          await dispatchNotifications({
-            serverSupabase,
-            companyId,
-            siteId: transfer.destination_site_id,
-            eventType: 'TRANSFER_DISCREPANCY',
-            title: `Transfer Discrepancy: ${tfNum}`,
-            message: `Shipment received with quantity discrepancy or damage.`,
-            entityType: 'material_transfer',
-            entityId: id,
-            targetRoute: `/materials?tab=transfers&id=${id}`,
-            recipientUserIds: [...bossIds, ...srcPmIds],
-            actorId: user.id,
-            dedupKeyPrefix: `TRANSFER_DISCREPANCY:${id}:${truckId}`,
-          });
-        } else {
-          const srcPmIds = await getSiteProjectManagers(serverSupabase, companyId, transfer.source_site_id);
-          const recipientIds = [...srcPmIds, transfer.created_by];
-          await dispatchNotifications({
-            serverSupabase,
-            companyId,
-            siteId: transfer.source_site_id,
-            eventType: 'TRANSFER_RECEIVED',
-            title: `Transfer Received: ${tfNum}`,
-            message: `Transfer ${tfNum} has been received at destination.`,
-            entityType: 'material_transfer',
-            entityId: id,
-            targetRoute: `/materials?tab=transfers&id=${id}`,
-            recipientUserIds: recipientIds,
-            actorId: user.id,
-            dedupKeyPrefix: `TRANSFER_RECEIVED:${id}:${truckId}`,
-          });
-        }
-      } catch (notifErr) {
-        console.warn('[SITEPOINT_NOTIFICATION] Failed to dispatch receive notification:', notifErr);
-      }
-    })();
 
     return res.status(200).json({ success: true, receipt: rpcResult });
   } catch (error: any) {

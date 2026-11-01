@@ -3,8 +3,6 @@ import { Menu, RefreshCw, LogOut, HardHat, ShieldCheck, Building2 } from 'lucide
 import { UserRole } from '../../types/auth.ts';
 import { Badge } from '../ui/Badge.tsx';
 import { WorkspaceTab } from './Sidebar.tsx';
-import { SiteSelector } from './SiteSelector.tsx';
-import { NotificationBell } from '../notifications/NotificationBell.tsx';
 
 export interface TopBarProps {
   companyName?: string;
@@ -16,7 +14,6 @@ export interface TopBarProps {
   onRefreshSession: () => void;
   refreshing: boolean;
   onSignOut: () => void;
-  onNavigateTab: (tab: WorkspaceTab, targetRoute?: string) => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -29,13 +26,11 @@ export const TopBar: React.FC<TopBarProps> = ({
   onRefreshSession,
   refreshing,
   onSignOut,
-  onNavigateTab,
 }) => {
   const tabTitles: Record<WorkspaceTab, string> = {
     tasks: 'Task Management',
     sites: 'Construction Sites',
     materials: 'Materials & Inventory',
-    resources: 'Workforce & Equipment',
     invitations: 'Team Invitations',
     overview: 'Workspace & Security',
   };
@@ -86,18 +81,10 @@ export const TopBar: React.FC<TopBarProps> = ({
           <span className="text-slate-300">/</span>
           <span className="font-bold text-slate-900">{tabTitles[activeTab]}</span>
         </div>
-
-        {/* Global Site Context Selector */}
-        <div className="pl-1 sm:pl-3">
-          <SiteSelector userRole={userRole} />
-        </div>
       </div>
 
-      {/* Right side: Session Verification, Notifications, Role Badge & User profile */}
-      <div className="flex items-center space-x-2 sm:space-x-2.5">
-        {/* Persistent In-App Notifications Bell */}
-        <NotificationBell onNavigateTab={onNavigateTab} />
-
+      {/* Right side: Session Verification, Role Badge & User profile */}
+      <div className="flex items-center space-x-2.5 sm:space-x-3">
         {/* Session Verification Action */}
         <button
           onClick={onRefreshSession}

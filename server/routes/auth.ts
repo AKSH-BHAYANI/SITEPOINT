@@ -3,7 +3,7 @@
  * Phase: 2C (Secure Authentication Foundation - Reliability Hardened)
  */
 
-import { Router, Request, Response } from 'express';
+import { Router, type Request, type Response } from 'express';
 import crypto from 'crypto';
 import { SupabaseClient } from '@supabase/supabase-js';
 import { getServerSupabaseClient, isServerSupabaseConfigured } from '../lib/supabase.ts';

@@ -11,13 +11,12 @@ import {
   Building2,
   KeyRound,
   Shield,
-  Boxes,
-  Users
+  Boxes
 } from 'lucide-react';
 import { UserRole } from '../../types/auth.ts';
 import { Badge } from '../ui/Badge.tsx';
 
-export type WorkspaceTab = 'tasks' | 'sites' | 'materials' | 'resources' | 'invitations' | 'overview';
+export type WorkspaceTab = 'tasks' | 'sites' | 'materials' | 'invitations' | 'overview';
 
 export interface SidebarProps {
   activeTab: WorkspaceTab;
@@ -80,12 +79,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           label: 'Materials & Inventory',
           shortLabel: 'Materials',
           icon: <Boxes className="w-4 h-4 shrink-0" />,
-        },
-        {
-          id: 'resources' as WorkspaceTab,
-          label: 'Workforce & Equipment',
-          shortLabel: 'Resources',
-          icon: <Users className="w-4 h-4 shrink-0" />,
         },
       ],
     },

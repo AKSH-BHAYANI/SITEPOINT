@@ -6,7 +6,7 @@
  * for backend Express route handlers.
  */
 
-import { Request } from 'express';
+import type { Request } from 'express';
 import { getServerSupabaseClient, isServerSupabaseConfigured } from './supabase.ts';
 
 export type UserRole = 'boss' | 'project_manager' | 'site_engineer';

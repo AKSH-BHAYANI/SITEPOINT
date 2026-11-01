@@ -17,7 +17,7 @@
  *    - Recorded for all catalog creations, updates, and stock movements.
  */
 
-import { Router, Request, Response } from 'express';
+import { Router, type Request, type Response } from 'express';
 import { 
   verifyActiveSession, 
   writeAuditLog, 

@@ -3,7 +3,7 @@
  * Phase: 2D (Secure Invitations System)
  */
 
-import { Router, Request, Response } from 'express';
+import { Router, type Request, type Response } from 'express';
 import crypto from 'crypto';
 import { getServerSupabaseClient, isServerSupabaseConfigured } from '../lib/supabase.ts';
 

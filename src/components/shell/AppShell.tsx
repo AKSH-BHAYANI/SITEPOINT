@@ -96,7 +96,6 @@ export const AppShell: React.FC<AppShellProps> = ({
           onRefreshSession={onRefreshSession}
           refreshing={refreshing}
           onSignOut={onSignOut}
-          onNavigateTab={onSelectTab}
         />
 
         {/* Fluid Workspace Body */}

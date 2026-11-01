@@ -13,13 +13,11 @@ import { InvitationsManager } from './InvitationsManager.tsx';
 import { SitesManager } from './SitesManager.tsx';
 import { TasksManager } from './TasksManager.tsx';
 import { MaterialsManager } from './MaterialsManager.tsx';
-import { ResourceManager } from './resources/ResourceManager.tsx';
 import { AppShell } from './shell/AppShell.tsx';
 import { WorkspaceTab } from './shell/Sidebar.tsx';
 import { PageHeader } from './shell/PageHeader.tsx';
 import { Card, CardHeader, CardTitle, CardContent } from './ui/Card.tsx';
 import { Badge } from './ui/Badge.tsx';
-import { SiteProvider } from '../contexts/SiteContext.tsx';
 
 interface AuthenticatedWorkspaceProps {
   authSession: AuthSessionState;
@@ -64,12 +62,7 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
       : 'emerald';
 
   return (
-    <SiteProvider
-      userRole={role}
-      companyId={company?.id}
-      userId={user?.id}
-    >
-      <AppShell
+    <AppShell
       activeTab={activeTab}
       onSelectTab={setActiveTab}
       companyName={company?.name}
@@ -112,18 +105,7 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
         />
       )}
 
-      {/* 4. Workforce, Attendance & Equipment View */}
-      {activeTab === 'resources' && (
-        <ResourceManager
-          userRole={role}
-          currentUserId={user?.id}
-          initialSiteId={selectedTaskSiteId}
-          onNavigateSites={() => setActiveTab('sites')}
-          onNavigateMaterials={() => setActiveTab('materials')}
-        />
-      )}
-
-      {/* 5. Team Invitations View (Boss Only) */}
+      {/* 4. Team Invitations View (Boss Only) */}
       {isBoss && activeTab === 'invitations' && (
         <InvitationsManager
           companySlug={company?.slug || 'company'}
@@ -278,6 +260,5 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
         </div>
       )}
     </AppShell>
-  </SiteProvider>
-);
+  );
 };
