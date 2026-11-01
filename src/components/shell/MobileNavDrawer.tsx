@@ -8,7 +8,8 @@ import {
   ShieldCheck, 
   Building2, 
   LogOut,
-  Boxes
+  Boxes,
+  Users
 } from 'lucide-react';
 import { UserRole } from '../../types/auth.ts';
 import { Badge } from '../ui/Badge.tsx';
@@ -96,6 +97,11 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
           id: 'materials' as WorkspaceTab,
           label: 'Materials & Inventory',
           icon: <Boxes className="w-4 h-4" />,
+        },
+        {
+          id: 'resources' as WorkspaceTab,
+          label: 'Workforce & Equipment',
+          icon: <Users className="w-4 h-4" />,
         },
       ],
     },

@@ -38,6 +38,11 @@ import {
   TaskStatusHistory, 
   AssignableCrewMember 
 } from '../../src/types/task.ts';
+import { 
+  dispatchNotifications, 
+  getCompanyBosses, 
+  getSiteProjectManagers 
+} from '../services/notificationService.ts';
 
 export const tasksRouter = Router();
 
@@ -541,6 +546,30 @@ tasksRouter.post('/sites/:siteId/tasks', async (req: Request, res: Response) => 
       req
     );
 
+    // Non-blocking notification dispatch to assignee
+    if (finalAssignee) {
+      (async () => {
+        try {
+          await dispatchNotifications({
+            serverSupabase,
+            companyId,
+            siteId,
+            eventType: 'TASK_ASSIGNED',
+            title: `Task Assigned: ${trimmedTitle}`,
+            message: `You were assigned to task "${trimmedTitle}".`,
+            entityType: 'task',
+            entityId: newTask.id,
+            targetRoute: `/tasks?id=${newTask.id}`,
+            recipientUserIds: [finalAssignee],
+            actorId: user.id,
+            dedupKeyPrefix: `TASK_ASSIGNED:${newTask.id}:${finalAssignee}`,
+          });
+        } catch (notifErr) {
+          console.warn('[SITEPOINT_NOTIFICATION] Failed to dispatch task assignment notification:', notifErr);
+        }
+      })();
+    }
+
     const [hydrated] = await hydrateTasks(serverSupabase, [newTask]);
     return res.status(201).json({ success: true, task: hydrated });
   } catch (error: any) {
@@ -812,6 +841,31 @@ tasksRouter.patch('/tasks/:taskId', async (req: Request, res: Response) => {
       req
     );
 
+    // Non-blocking notification dispatch on reassignment
+    if (updates.assigned_to && updates.assigned_to !== existingTask.assigned_to) {
+      (async () => {
+        try {
+          const taskTitle = updatedTask.title || existingTask.title || 'Task';
+          await dispatchNotifications({
+            serverSupabase,
+            companyId,
+            siteId: existingTask.site_id,
+            eventType: 'TASK_ASSIGNED',
+            title: `Task Assigned: ${taskTitle}`,
+            message: `You were assigned to task "${taskTitle}".`,
+            entityType: 'task',
+            entityId: taskId,
+            targetRoute: `/tasks?id=${taskId}`,
+            recipientUserIds: [updates.assigned_to],
+            actorId: user.id,
+            dedupKeyPrefix: `TASK_ASSIGNED:${taskId}:${updates.assigned_to}`,
+          });
+        } catch (notifErr) {
+          console.warn('[SITEPOINT_NOTIFICATION] Failed to dispatch task reassignment notification:', notifErr);
+        }
+      })();
+    }
+
     const [hydrated] = await hydrateTasks(serverSupabase, [updatedTask]);
     return res.status(200).json({ success: true, task: hydrated });
   } catch (error: any) {
@@ -1038,6 +1092,33 @@ tasksRouter.patch(
         );
       } catch (auditErr: any) {
         console.warn('[SITEPOINT] Non-blocking audit log recording failed:', auditErr?.message);
+      }
+
+      // Non-blocking notification dispatch on DONE
+      if (newStatus === 'DONE') {
+        (async () => {
+          try {
+            const taskTitle = existingTask.title || 'Task';
+            const sitePmIds = await getSiteProjectManagers(serverSupabase, companyId, existingTask.site_id);
+            const recipients = [existingTask.created_by, ...sitePmIds];
+            await dispatchNotifications({
+              serverSupabase,
+              companyId,
+              siteId: existingTask.site_id,
+              eventType: 'TASK_COMPLETED',
+              title: `Task Completed: ${taskTitle}`,
+              message: `Task "${taskTitle}" has been marked as completed.`,
+              entityType: 'task',
+              entityId: taskId,
+              targetRoute: `/tasks?id=${taskId}`,
+              recipientUserIds: recipients,
+              actorId: user.id,
+              dedupKeyPrefix: `TASK_COMPLETED:${taskId}:${new Date().toISOString().slice(0, 10)}`,
+            });
+          } catch (notifErr) {
+            console.warn('[SITEPOINT_NOTIFICATION] Failed to dispatch task completed notification:', notifErr);
+          }
+        })();
       }
 
       const [hydratedTask] = await hydrateTasks(serverSupabase, [updatedTask]);

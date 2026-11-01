@@ -44,6 +44,7 @@ import { PageHeader } from './shell/PageHeader.tsx';
 import { Card, CardHeader, CardTitle, CardContent } from './ui/Card.tsx';
 import { Badge } from './ui/Badge.tsx';
 import { Button } from './ui/Button.tsx';
+import { useSiteContext } from '../contexts/SiteContext.tsx';
 
 interface MaterialsManagerProps {
   userRole?: UserRole;
@@ -72,6 +73,15 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
   const [sites, setSites] = useState<Site[]>([]);
   const [loadingSites, setLoadingSites] = useState(true);
   const [selectedSiteId, setSelectedSiteId] = useState<string | null>(initialSiteId || null);
+
+  const { selectedSiteId: globalSiteId, setSelectedSiteId: setGlobalSiteId } = useSiteContext();
+
+  // Synchronize with global site context when changed via TopBar
+  useEffect(() => {
+    if (globalSiteId && globalSiteId !== 'all' && globalSiteId !== selectedSiteId) {
+      setSelectedSiteId(globalSiteId);
+    }
+  }, [globalSiteId, selectedSiteId]);
 
   // Stock state
   const [stock, setStock] = useState<SiteStock[]>([]);

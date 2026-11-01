@@ -90,3 +90,22 @@ export interface AssignableMembersResponse {
   members: AssignableMember[];
 }
 
+export interface ArchivalBlockerDetails {
+  count: number;
+  message: string;
+}
+
+export interface SiteArchivalBlockers {
+  pending_transfers?: ArchivalBlockerDetails;
+  remaining_inventory?: ArchivalBlockerDetails;
+  assigned_workers?: ArchivalBlockerDetails;
+  assigned_equipment?: ArchivalBlockerDetails;
+}
+
+export interface SiteArchivalErrorResponse {
+  error: string;
+  code: 'SITE_ARCHIVAL_BLOCKED';
+  blockers: SiteArchivalBlockers;
+  instructions: string[];
+}
+
