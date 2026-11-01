@@ -40,6 +40,7 @@ import { Site } from '../types/site.ts';
 import { UserRole } from '../types/auth.ts';
 import { getSupabaseClient } from '../lib/supabase.ts';
 import { computeSynchronizedSiteId, resolveAutoSelectedSiteId } from '../lib/task-site-sync.ts';
+import { useSiteContext } from '../contexts/SiteContext.tsx';
 
 interface TasksManagerProps {
   userRole?: UserRole;
@@ -58,6 +59,15 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
   const [sites, setSites] = useState<Site[]>([]);
   const [selectedSiteId, setSelectedSiteId] = useState<string>(initialSiteId || '');
   const [loadingSites, setLoadingSites] = useState<boolean>(true);
+
+  const { selectedSiteId: globalSiteId, setSelectedSiteId: setGlobalSiteId } = useSiteContext();
+
+  // Synchronize with global site context when changed via TopBar
+  useEffect(() => {
+    if (globalSiteId && globalSiteId !== 'all' && globalSiteId !== selectedSiteId) {
+      setSelectedSiteId(globalSiteId);
+    }
+  }, [globalSiteId, selectedSiteId]);
 
   // Track initialSiteId prop changes to synchronize without clobbering user selection
   const prevInitialSiteIdRef = useRef<string | null | undefined>(initialSiteId);

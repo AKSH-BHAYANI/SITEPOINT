@@ -305,7 +305,12 @@ class MockSitesDatabase {
     return { status: 200, site };
   }
 
-  // Simulate POST /api/sites/:id/archive
+  public stock: Map<string, { company_id: string; site_id: string; quantity: number }> = new Map();
+  public transfers: Map<string, { company_id: string; from_site_id?: string; to_site_id?: string; source_site_id?: string; destination_site_id?: string; status: string }> = new Map();
+  public workers: Map<string, { company_id: string; current_site_id: string | null; status: string }> = new Map();
+  public equipment: Map<string, { company_id: string; current_site_id: string | null; operational_status: string }> = new Map();
+
+  // Simulate POST /api/sites/:id/archive (R-01 Safe Site Archival Hardening)
   public archiveSite(userId: string, siteId: string) {
     if (!userId || !this.users.has(userId)) {
       return { status: 401, error: 'Unauthorized' };
@@ -329,6 +334,83 @@ class MockSitesDatabase {
       return { status: 400, error: 'Site is already archived.' };
     }
 
+    // Inspect R-01 Blocker conditions
+    const blockers: Record<string, { count: number; message: string }> = {};
+    const instructions: string[] = [];
+
+    // 1. In-transit material transfers
+    let pendingTransfers = 0;
+    for (const tr of this.transfers.values()) {
+      const isSrc = tr.source_site_id === siteId || tr.from_site_id === siteId;
+      const isDst = tr.destination_site_id === siteId || tr.to_site_id === siteId;
+      const isDispatched = tr.status === 'DISPATCHED' || tr.status === 'PARTIALLY_DISPATCHED';
+      if (tr.company_id === member.company_id && (isSrc || isDst) && isDispatched) {
+        pendingTransfers++;
+      }
+    }
+    if (pendingTransfers > 0) {
+      blockers.pending_transfers = {
+        count: pendingTransfers,
+        message: `There are ${pendingTransfers} in-transit material transfer(s) involving this site. Complete receiving or resolve dispatches first.`,
+      };
+      instructions.push('Receive or resolve all in-transit material dispatches.');
+    }
+
+    // 2. Positive material stock
+    let positiveStock = 0;
+    for (const s of this.stock.values()) {
+      if (s.company_id === member.company_id && s.site_id === siteId && s.quantity > 0) {
+        positiveStock++;
+      }
+    }
+    if (positiveStock > 0) {
+      blockers.remaining_inventory = {
+        count: positiveStock,
+        message: `There are ${positiveStock} material item(s) with remaining positive stock. Transfer or consume all stock balances before archival.`,
+      };
+      instructions.push('Transfer remaining stock to other active sites or record consumption.');
+    }
+
+    // 3. Active workers
+    let activeWorkers = 0;
+    for (const w of this.workers.values()) {
+      if (w.company_id === member.company_id && w.current_site_id === siteId && w.status === 'active') {
+        activeWorkers++;
+      }
+    }
+    if (activeWorkers > 0) {
+      blockers.assigned_workers = {
+        count: activeWorkers,
+        message: `There are ${activeWorkers} active worker(s) assigned to this site. Reassign or unassign workers before archival.`,
+      };
+      instructions.push('Reassign active craft workers to another project site.');
+    }
+
+    // 4. Active equipment
+    let activeEquipment = 0;
+    for (const eq of this.equipment.values()) {
+      if (eq.company_id === member.company_id && eq.current_site_id === siteId && eq.operational_status !== 'decommissioned') {
+        activeEquipment++;
+      }
+    }
+    if (activeEquipment > 0) {
+      blockers.assigned_equipment = {
+        count: activeEquipment,
+        message: `There are ${activeEquipment} equipment asset(s) deployed at this site. Relocate or decommission equipment before archival.`,
+      };
+      instructions.push('Transfer all equipment to new site locations.');
+    }
+
+    if (Object.keys(blockers).length > 0) {
+      return {
+        status: 409,
+        code: 'SITE_ARCHIVAL_BLOCKED',
+        error: 'Cannot archive construction site with active dependencies.',
+        blockers,
+        instructions,
+      };
+    }
+
     site.status = 'archived';
     site.archived_at = new Date().toISOString();
     site.updated_at = new Date().toISOString();
@@ -338,10 +420,66 @@ class MockSitesDatabase {
       actor_id: userId,
       action: 'SITE_ARCHIVED',
       target_id: siteId,
-      metadata: { code: site.code, name: site.name },
+      metadata: { code: site.code, name: site.name, safeguards_verified: true },
     });
 
     return { status: 200, site };
+  }
+
+  // Simulate PATCH /api/company/members/:userId/status (R-03 Hardening)
+  public updateMemberStatus(actorId: string, targetUserId: string, status: 'active' | 'deactivated') {
+    if (!actorId || !this.users.has(actorId)) {
+      return { status: 401, error: 'Unauthorized' };
+    }
+
+    const actor = this.members.get(actorId);
+    if (!actor || actor.status !== 'active') {
+      return { status: 403, error: 'Active membership required' };
+    }
+
+    if (actor.role !== 'boss') {
+      return { status: 403, error: 'Only Company Boss can manage member status.' };
+    }
+
+    const targetMember = this.members.get(targetUserId);
+    if (!targetMember || targetMember.company_id !== actor.company_id) {
+      return { status: 404, error: 'Company member not found.' };
+    }
+
+    if (targetMember.role === 'boss') {
+      return { status: 400, error: 'Cannot deactivate Company Boss.' };
+    }
+
+    targetMember.status = status;
+
+    if (status === 'deactivated') {
+      // Soft-unassign all active assignments
+      for (const assignment of this.assignments.values()) {
+        if (assignment.company_id === actor.company_id && assignment.user_id === targetUserId && assignment.status === 'active') {
+          assignment.status = 'inactive';
+          assignment.unassigned_at = new Date().toISOString();
+        }
+      }
+
+      this.auditLogs.push({
+        company_id: actor.company_id,
+        actor_id: actorId,
+        action: 'MEMBER_DEACTIVATED',
+        target_id: targetUserId,
+        metadata: { status },
+      });
+    } else {
+      // Reactivation: old assignments remain inactive
+      this.auditLogs.push({
+        company_id: actor.company_id,
+        actor_id: actorId,
+        action: 'MEMBER_REACTIVATED',
+        target_id: targetUserId,
+        metadata: { status },
+      });
+    }
+
+    return { status: 200, member: targetMember };
   }
 
   // Simulate GET /api/company/assignable-members
@@ -961,4 +1099,157 @@ test('SITEPOINT Phase 3A & 3B: Construction Site Management & RBAC Foundation', 
     assert.equal(db.checkAssignmentTablePermission('authenticated', 'UPDATE', ['status']), false);
     assert.equal(db.checkAssignmentTablePermission('authenticated', 'DELETE'), false);
   });
+
+  // ============================================================================
+  // R-01 SAFE SITE ARCHIVAL HARDENING TESTS
+  // ============================================================================
+
+  await t.test('27. Archival succeeds when no blockers exist on an active site', () => {
+    const cleanSite = db.createSite('boss_a', { name: 'Clean Site for Archival', code: 'CLN-01' }).site!;
+    const archiveRes = db.archiveSite('boss_a', cleanSite.id);
+    assert.equal(archiveRes.status, 200);
+    assert.equal(archiveRes.site?.status, 'archived');
+    assert.ok(archiveRes.site?.archived_at);
+  });
+
+  await t.test('28. Archival fails with 409 Conflict when positive material stock remains on site', () => {
+    const stockSite = db.createSite('boss_a', { name: 'Stocked Site', code: 'STK-01' }).site!;
+    // Add positive stock
+    db.stock.set('stock-1', { company_id: 'comp_a', site_id: stockSite.id, quantity: 45.5 });
+
+    const res = db.archiveSite('boss_a', stockSite.id);
+    assert.equal(res.status, 409);
+    assert.equal(res.code, 'SITE_ARCHIVAL_BLOCKED');
+    assert.ok(res.blockers?.remaining_inventory);
+    assert.equal(res.blockers?.remaining_inventory.count, 1);
+    assert.match(res.blockers?.remaining_inventory.message, /positive stock/i);
+    assert.ok(res.instructions?.length > 0);
+
+    // Site remains active
+    assert.equal(db.getSiteById('boss_a', stockSite.id).site?.status, 'active');
+  });
+
+  await t.test('29. Archival fails with 409 Conflict when dispatched transfer is in transit', () => {
+    const transferSite = db.createSite('boss_a', { name: 'Transit Source Site', code: 'TRN-01' }).site!;
+    const destSite = db.createSite('boss_a', { name: 'Transit Dest Site', code: 'TRN-02' }).site!;
+
+    // Create dispatched transfer with both canonical schema columns and compatibility aliases
+    db.transfers.set('tr-1', { 
+      company_id: 'comp_a', 
+      source_site_id: transferSite.id, 
+      destination_site_id: destSite.id, 
+      from_site_id: transferSite.id, 
+      to_site_id: destSite.id, 
+      status: 'DISPATCHED' 
+    });
+
+    // Archiving source site blocked
+    const resSrc = db.archiveSite('boss_a', transferSite.id);
+    assert.equal(resSrc.status, 409);
+    assert.ok(resSrc.blockers?.pending_transfers);
+    assert.equal(resSrc.blockers?.pending_transfers.count, 1);
+
+    // Archiving destination site also blocked
+    const resDst = db.archiveSite('boss_a', destSite.id);
+    assert.equal(resDst.status, 409);
+    assert.ok(resDst.blockers?.pending_transfers);
+    assert.equal(resDst.blockers?.pending_transfers.count, 1);
+  });
+
+  await t.test('30. Archival fails with 409 Conflict when active workers are assigned to site', () => {
+    const workerSite = db.createSite('boss_a', { name: 'Workforce Site', code: 'WRK-01' }).site!;
+    db.workers.set('w-1', { company_id: 'comp_a', current_site_id: workerSite.id, status: 'active' });
+
+    const res = db.archiveSite('boss_a', workerSite.id);
+    assert.equal(res.status, 409);
+    assert.ok(res.blockers?.assigned_workers);
+    assert.equal(res.blockers?.assigned_workers.count, 1);
+  });
+
+  await t.test('31. Archival fails with 409 Conflict when active equipment is deployed to site', () => {
+    const eqSite = db.createSite('boss_a', { name: 'Equipment Site', code: 'EQP-01' }).site!;
+    db.equipment.set('eq-1', { company_id: 'comp_a', current_site_id: eqSite.id, operational_status: 'operational' });
+
+    const res = db.archiveSite('boss_a', eqSite.id);
+    assert.equal(res.status, 409);
+    assert.ok(res.blockers?.assigned_equipment);
+    assert.equal(res.blockers?.assigned_equipment.count, 1);
+  });
+
+  await t.test('32. Archival fails with 409 reporting multiple simultaneous blocker categories', () => {
+    const multiSite = db.createSite('boss_a', { name: 'Multi Blocker Site', code: 'MUL-01' }).site!;
+    db.stock.set('stock-m', { company_id: 'comp_a', site_id: multiSite.id, quantity: 100 });
+    db.workers.set('w-m1', { company_id: 'comp_a', current_site_id: multiSite.id, status: 'active' });
+    db.workers.set('w-m2', { company_id: 'comp_a', current_site_id: multiSite.id, status: 'active' });
+    db.equipment.set('eq-m', { company_id: 'comp_a', current_site_id: multiSite.id, operational_status: 'operational' });
+
+    const res = db.archiveSite('boss_a', multiSite.id);
+    assert.equal(res.status, 409);
+    assert.equal(res.code, 'SITE_ARCHIVAL_BLOCKED');
+    assert.equal(res.blockers?.remaining_inventory.count, 1);
+    assert.equal(res.blockers?.assigned_workers.count, 2);
+    assert.equal(res.blockers?.assigned_equipment.count, 1);
+    assert.ok(res.instructions?.length >= 3);
+  });
+
+  await t.test('33. PM and Site Engineer cannot archive sites (403 Forbidden)', () => {
+    const testSite = db.createSite('boss_a', { name: 'Role Guard Site', code: 'RGD-01' }).site!;
+    assert.equal(db.archiveSite('pm_a', testSite.id).status, 403);
+    assert.equal(db.archiveSite('se_a', testSite.id).status, 403);
+  });
+
+  await t.test('34. Cross-company data cannot block archival (tenant boundary isolation)', () => {
+    const compASite = db.createSite('boss_a', { name: 'Isolated Comp A Site', code: 'ISO-01' }).site!;
+
+    // Company B has stock, workers, equipment on their own sites or same site code in comp_b
+    db.stock.set('stock-comp-b', { company_id: 'comp_b', site_id: compASite.id, quantity: 999 });
+    db.workers.set('worker-comp-b', { company_id: 'comp_b', current_site_id: compASite.id, status: 'active' });
+
+    // Archival for Company A should succeed because comp_b rows belong to another tenant
+    const res = db.archiveSite('boss_a', compASite.id);
+    assert.equal(res.status, 200);
+    assert.equal(res.site?.status, 'archived');
+  });
+
+  // ============================================================================
+  // R-03 MEMBER DEACTIVATION CONSISTENCY TESTS
+  // ============================================================================
+
+  await t.test('35. Member deactivation cascades active site assignments to inactive and excludes from active crew', () => {
+    const siteM = db.createSite('boss_a', { name: 'Member Deact Site', code: 'MDS-01' }).site!;
+    const assignM = db.assignPersonnel('boss_a', siteM.id, { userId: 'pm_a' }).assignment!;
+    assert.equal(assignM.status, 'active');
+
+    // Verify pm_a is in active crew
+    const beforeList = db.listSiteAssignments('boss_a', siteM.id, 'active');
+    assert.equal(beforeList.assignments?.some((a) => a.user_id === 'pm_a'), true);
+
+    // Deactivate member
+    const deactRes = db.updateMemberStatus('boss_a', 'pm_a', 'deactivated');
+    assert.equal(deactRes.status, 200);
+    assert.equal(deactRes.member?.status, 'deactivated');
+
+    // Site assignment has become inactive
+    const afterAssignment = db.assignments.get(assignM.id);
+    assert.equal(afterAssignment?.status, 'inactive');
+    assert.ok(afterAssignment?.unassigned_at);
+
+    // Excluded from active crew
+    const afterList = db.listSiteAssignments('boss_a', siteM.id, 'active');
+    assert.equal(afterList.assignments?.some((a) => a.user_id === 'pm_a'), false);
+
+    // Historical assignment preserved in all assignments list
+    const allList = db.listSiteAssignments('boss_a', siteM.id, 'all');
+    assert.equal(allList.assignments?.some((a) => a.user_id === 'pm_a'), true);
+
+    // Reactivate member
+    const reactRes = db.updateMemberStatus('boss_a', 'pm_a', 'active');
+    assert.equal(reactRes.status, 200);
+    assert.equal(reactRes.member?.status, 'active');
+
+    // Reactivation DOES NOT silently restore old site assignment
+    const postReactivationAssignment = db.assignments.get(assignM.id);
+    assert.equal(postReactivationAssignment?.status, 'inactive');
+  });
 });
+

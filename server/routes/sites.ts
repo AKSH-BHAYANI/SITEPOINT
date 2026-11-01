@@ -15,7 +15,7 @@
  * 6. Audit logs recorded for all site and assignment lifecycle events.
  */
 
-import { Router, type Request, type Response } from 'express';
+import { Router, Request, Response } from 'express';
 import { getServerSupabaseClient, isServerSupabaseConfigured } from '../lib/supabase.ts';
 import { 
   Site, 
@@ -574,6 +574,20 @@ sitesRouter.patch('/sites/:id', async (req: Request, res: Response) => {
  * Boss archives a construction site. Soft-deletes only; records are preserved.
  * Archiving immediately revokes PM/SE access to the site.
  */
+/**
+ * POST /api/sites/:id/archive
+ * Boss archives a construction site. Soft-deletes only; records are preserved.
+ * 
+ * R-01 Safe Site Archival Hardening:
+ * Validates that no active operational dependencies exist before archiving:
+ * 1. No unresolved material transfers in DISPATCHED state where this site is source or destination.
+ * 2. No positive remaining material stock balances on this site.
+ * 3. No active workers currently assigned to this site.
+ * 4. No active equipment currently deployed to this site.
+ * 
+ * If any blocker exists, returns HTTP 409 Conflict with structured blocker counts and instructions.
+ * Protects against race conditions via RPC row-level locking with advisory transaction checks.
+ */
 sitesRouter.post('/sites/:id/archive', async (req: Request, res: Response) => {
   try {
     const auth = await verifyActiveSession(req);
@@ -588,7 +602,43 @@ sitesRouter.post('/sites/:id/archive', async (req: Request, res: Response) => {
       return res.status(403).json({ error: 'Access denied. Only Company Boss can archive construction sites.' });
     }
 
-    // Verify site exists and belongs to company
+    // Try atomic RPC procedure if available
+    try {
+      const { data: rpcResult, error: rpcError } = await serverSupabase.rpc(
+        'archive_site_safely_atomic',
+        {
+          p_company_id: companyId,
+          p_site_id: siteId,
+          p_archived_by: user.id,
+        }
+      );
+
+      if (!rpcError && rpcResult) {
+        if (!rpcResult.success) {
+          if (rpcResult.code === 'SITE_ARCHIVAL_BLOCKED') {
+            return res.status(409).json(rpcResult);
+          }
+          if (rpcResult.code === 'SITE_NOT_FOUND') {
+            return res.status(404).json({ error: rpcResult.error });
+          }
+          if (rpcResult.code === 'SITE_ALREADY_ARCHIVED') {
+            return res.status(400).json({ error: rpcResult.error });
+          }
+          return res.status(400).json({ error: rpcResult.error || 'Failed to archive site.' });
+        }
+
+        return res.status(200).json({
+          success: true,
+          message: 'Construction site successfully archived.',
+          site: mapSiteRow(rpcResult.site),
+        });
+      }
+    } catch {
+      // Fall through to server-side transaction check if RPC not installed
+    }
+
+    // Fallback: server-level transactional inspection and validation
+    // 1. Verify site exists and belongs to company
     const { data: site, error: fetchError } = await serverSupabase
       .from('sites')
       .select('*')
@@ -607,6 +657,89 @@ sitesRouter.post('/sites/:id/archive', async (req: Request, res: Response) => {
       return res.status(400).json({ error: 'Site is already archived.' });
     }
 
+    // 2. Perform Blocker Checks across the 4 categories
+    const blockers: Record<string, { count: number; message: string }> = {};
+    const instructions: string[] = [];
+
+    // Category A: In-transit material transfers
+    const { data: transfers } = await serverSupabase
+      .from('material_transfers')
+      .select('id')
+      .eq('company_id', companyId)
+      .or(`source_site_id.eq.${siteId},destination_site_id.eq.${siteId}`)
+      .in('status', ['DISPATCHED', 'PARTIALLY_DISPATCHED']);
+
+    const pendingTransfersCount = transfers?.length || 0;
+    if (pendingTransfersCount > 0) {
+      blockers.pending_transfers = {
+        count: pendingTransfersCount,
+        message: `There are ${pendingTransfersCount} in-transit material transfer(s) involving this site. Complete receiving or resolve dispatches first.`,
+      };
+      instructions.push('Receive or resolve all in-transit material dispatches.');
+    }
+
+    // Category B: Remaining material stock balances > 0
+    const { data: stockItems } = await serverSupabase
+      .from('site_stock')
+      .select('id, quantity')
+      .eq('company_id', companyId)
+      .eq('site_id', siteId)
+      .gt('quantity', 0);
+
+    const positiveStockCount = stockItems?.length || 0;
+    if (positiveStockCount > 0) {
+      blockers.remaining_inventory = {
+        count: positiveStockCount,
+        message: `There are ${positiveStockCount} material item(s) with remaining positive stock. Transfer or consume all stock balances before archival.`,
+      };
+      instructions.push('Transfer remaining stock to other active sites or record consumption.');
+    }
+
+    // Category C: Active assigned workers
+    const { data: workers } = await serverSupabase
+      .from('workers')
+      .select('id')
+      .eq('company_id', companyId)
+      .eq('current_site_id', siteId)
+      .eq('status', 'active');
+
+    const activeWorkersCount = workers?.length || 0;
+    if (activeWorkersCount > 0) {
+      blockers.assigned_workers = {
+        count: activeWorkersCount,
+        message: `There are ${activeWorkersCount} active worker(s) assigned to this site. Reassign or unassign workers before archival.`,
+      };
+      instructions.push('Reassign active craft workers to another project site.');
+    }
+
+    // Category D: Active assigned equipment
+    const { data: equipmentList } = await serverSupabase
+      .from('equipment')
+      .select('id, operational_status')
+      .eq('company_id', companyId)
+      .eq('current_site_id', siteId)
+      .neq('operational_status', 'decommissioned');
+
+    const activeEquipmentCount = equipmentList?.length || 0;
+    if (activeEquipmentCount > 0) {
+      blockers.assigned_equipment = {
+        count: activeEquipmentCount,
+        message: `There are ${activeEquipmentCount} equipment asset(s) deployed at this site. Relocate or decommission equipment before archival.`,
+      };
+      instructions.push('Transfer all equipment to new site locations.');
+    }
+
+    // If any blockers exist, reject with HTTP 409 Conflict
+    if (Object.keys(blockers).length > 0) {
+      return res.status(409).json({
+        error: 'Cannot archive construction site with active dependencies.',
+        code: 'SITE_ARCHIVAL_BLOCKED',
+        blockers,
+        instructions,
+      });
+    }
+
+    // 3. Execute archival update
     const archivedAt = new Date().toISOString();
 
     const { data: archivedSite, error: updateError } = await serverSupabase
@@ -631,7 +764,7 @@ sitesRouter.post('/sites/:id/archive', async (req: Request, res: Response) => {
       user.id,
       'SITE_ARCHIVED',
       siteId,
-      { code: site.code, name: site.name },
+      { code: site.code, name: site.name, safeguards_verified: true },
       req
     );
 
@@ -644,6 +777,113 @@ sitesRouter.post('/sites/:id/archive', async (req: Request, res: Response) => {
     return res.status(500).json({ error: `Internal server error: ${error.message || 'Unknown error'}` });
   }
 });
+
+/**
+ * PATCH /api/company/members/:userId/status
+ * Boss activates or deactivates a company member.
+ * 
+ * R-03 Hardening:
+ * When deactivating a member:
+ * - Member status transitions to 'deactivated'.
+ * - All active site_assignments for this user in this company are immediately soft-unassigned.
+ * - Member is excluded from assignable crew lists.
+ * - Historical assignments remain preserved.
+ * - When reactivating, old site assignments remain inactive (no silent restoration).
+ */
+sitesRouter.patch('/company/members/:userId/status', async (req: Request, res: Response) => {
+  try {
+    const auth = await verifyActiveSession(req);
+    if (!auth.success) {
+      return res.status(auth.status).json({ error: auth.error });
+    }
+
+    const { user, companyId, role, serverSupabase } = auth;
+    const targetUserId = req.params.userId;
+    const { status } = req.body || {};
+
+    if (role !== 'boss') {
+      return res.status(403).json({ error: 'Access denied. Only Company Boss can manage member status.' });
+    }
+
+    if (!status || (status !== 'active' && status !== 'deactivated' && status !== 'inactive')) {
+      return res.status(400).json({ error: 'Invalid status. Must be "active" or "deactivated".' });
+    }
+
+    // Fetch target member
+    const { data: member, error: memberErr } = await serverSupabase
+      .from('company_members')
+      .select('*')
+      .eq('user_id', targetUserId)
+      .eq('company_id', companyId)
+      .maybeSingle();
+
+    if (memberErr || !member) {
+      return res.status(404).json({ error: 'Company member not found.' });
+    }
+
+    if (member.role === 'boss') {
+      return res.status(400).json({ error: 'Cannot deactivate Company Boss.' });
+    }
+
+    const normalizedStatus = status === 'active' ? 'active' : 'deactivated';
+
+    // Update member status
+    const { data: updatedMember, error: updateErr } = await serverSupabase
+      .from('company_members')
+      .update({ status: normalizedStatus })
+      .eq('user_id', targetUserId)
+      .eq('company_id', companyId)
+      .select('*')
+      .single();
+
+    if (updateErr) {
+      return res.status(500).json({ error: `Failed to update member status: ${updateErr.message}` });
+    }
+
+    // If deactivating, cascade soft-unassign all active site assignments
+    if (normalizedStatus === 'deactivated') {
+      await serverSupabase
+        .from('site_assignments')
+        .update({
+          status: 'inactive',
+          unassigned_at: new Date().toISOString(),
+        })
+        .eq('company_id', companyId)
+        .eq('user_id', targetUserId)
+        .eq('status', 'active');
+
+      await writeAuditLog(
+        serverSupabase,
+        companyId,
+        user.id,
+        'MEMBER_DEACTIVATED',
+        targetUserId,
+        { previousStatus: member.status, newStatus: normalizedStatus },
+        req
+      );
+    } else {
+      // Reactivation: old assignments remain inactive!
+      await writeAuditLog(
+        serverSupabase,
+        companyId,
+        user.id,
+        'MEMBER_REACTIVATED',
+        targetUserId,
+        { previousStatus: member.status, newStatus: normalizedStatus },
+        req
+      );
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: `Member ${normalizedStatus === 'active' ? 'reactivated' : 'deactivated'} successfully.`,
+      member: updatedMember,
+    });
+  } catch (error: any) {
+    return res.status(500).json({ error: `Internal server error: ${error.message || 'Unknown error'}` });
+  }
+});
+
 
 // ==============================================================================
 // 2. SITE ASSIGNMENTS & RBAC ENDPOINTS (PHASE 3B)

@@ -10,16 +10,16 @@ import { sitesRouter } from './server/routes/sites.ts';
 import { tasksRouter } from './server/routes/tasks.ts';
 import { materialsRouter } from './server/routes/materials.ts';
 import { materialsLogisticsRouter } from './server/routes/materials-logistics.ts';
+import { resourcesRouter } from './server/routes/resources.ts';
+import { notificationsRouter } from './server/routes/notifications.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 async function startServer() {
   const app = express();
+  const PORT = parseInt(process.env.PORT || '3000', 10);
   const isProduction = process.env.NODE_ENV === 'production';
-  const PORT = isProduction && process.env.PORT && process.env.PORT !== '8080'
-    ? parseInt(process.env.PORT, 10)
-    : 3000;
 
   // Core middleware
   app.use(express.json());
@@ -39,6 +39,8 @@ async function startServer() {
   app.use('/api', tasksRouter);
   app.use('/api', materialsRouter);
   app.use('/api', materialsLogisticsRouter);
+  app.use('/api', resourcesRouter);
+  app.use('/api', notificationsRouter);
 
   // Frontend integration: Vite middleware in dev, static build in production
   if (!isProduction) {

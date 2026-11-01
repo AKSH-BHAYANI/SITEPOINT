@@ -1,4 +1,4 @@
-import { Router, type Request, type Response } from 'express';
+import { Router, Request, Response } from 'express';
 import { isServerSupabaseConfigured } from '../lib/supabase.ts';
 
 export const healthRouter = Router();
