@@ -51,12 +51,12 @@ export const KPICard: React.FC<KPICardProps> = ({
       dotColor: 'bg-[#E07A5F]',
     },
     amber: {
-      cardBg: 'bg-[#FFF9EE]',
-      border: 'border-[#E8DEC8] hover:border-[#B08D57]',
+      cardBg: 'bg-[#F7F5F5]',
+      border: 'border-[#D5E5E5] hover:border-[#DDD3D3]',
       iconBg: 'bg-white',
-      iconColor: 'text-[#9A7338]',
+      iconColor: 'text-[#5D6B6B]',
       valueColor: 'text-[#2C3636]',
-      dotColor: 'bg-[#B08D57]',
+      dotColor: 'bg-[#5D6B6B]',
     },
     aqua: {
       cardBg: 'bg-[#F0F8F8]',

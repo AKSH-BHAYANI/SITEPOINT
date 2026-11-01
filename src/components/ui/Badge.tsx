@@ -27,8 +27,8 @@ export const Badge: React.FC<BadgeProps> = ({
       dot: 'bg-[#5D6B6B]',
     },
     amber: {
-      badge: 'bg-[#FFF9EE] text-[#9A7338] border-[#E8DEC8]',
-      dot: 'bg-[#B08D57]',
+      badge: 'bg-[#F1F7F7] text-[#5D6B6B] border-[#DDD3D3]',
+      dot: 'bg-[#5D6B6B]',
     },
     sky: {
       badge: 'bg-[#E8F4F4] text-[#3D6E70] border-[#B0D7D8]',

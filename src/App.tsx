@@ -1,4 +1,16 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { 
+  Building2, 
+  HardHat, 
+  ClipboardList, 
+  ShieldCheck, 
+  Sparkles, 
+  ArrowRight, 
+  CheckCircle2, 
+  KeyRound,
+  Building
+} from 'lucide-react';
+import { AuthSessionState, RegisterBossResponse, UserRole } from './types/auth.ts';
 import { Header } from './components/Header.tsx';
 import { SignInForm } from './components/SignInForm.tsx';
 import { RegisterBossForm } from './components/RegisterBossForm.tsx';
@@ -6,25 +18,26 @@ import { MasterRecoveryCodeModal } from './components/MasterRecoveryCodeModal.ts
 import { AuthenticatedWorkspace } from './components/AuthenticatedWorkspace.tsx';
 import { UnconfiguredNotice } from './components/UnconfiguredNotice.tsx';
 import { AcceptInvitationView } from './components/AcceptInvitationView.tsx';
-import { HardHat, ClipboardList, Building2, CheckCircle2, ArrowRight, KeyRound, Sparkles } from 'lucide-react';
-import { AuthSessionState, RegisterBossResponse } from './types/auth.ts';
 import { getSupabaseClient, isSupabaseConfigured } from './lib/supabase.ts';
 
-export default function App() {
+export function App() {
   const [authSession, setAuthSession] = useState<AuthSessionState | null>(null);
   const [authMode, setAuthMode] = useState<'overview' | 'signin' | 'register'>('overview');
   const [registrationSuccessData, setRegistrationSuccessData] = useState<RegisterBossResponse | null>(null);
-  const [pendingPassword, setPendingPassword] = useState<string | null>(null);
-  const [sessionLoading, setSessionLoading] = useState<boolean>(true);
-  const [inviteToken, setInviteToken] = useState<string | null>(() => {
+  const [invitationToken, setInvitationToken] = useState<string | null>(null);
+
+  // Check URL parameters for invitation token on initial load
+  useEffect(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
-      return params.get('invite') || params.get('token');
+      const token = params.get('token');
+      if (token) {
+        setInvitationToken(token);
+      }
     }
-    return null;
-  });
+  }, []);
 
-  // Fetch verified profile & company membership from server API
+  // Fetch verified user profile & company membership from backend
   const fetchAuthMe = useCallback(async (token: string): Promise<AuthSessionState | null> => {
     try {
       const res = await fetch('/api/auth/me', {
@@ -37,48 +50,39 @@ export default function App() {
         return null;
       }
 
-      const data: AuthSessionState = await res.json();
-      return data;
+      const data = await res.json();
+      return {
+        authenticated: true,
+        user: data.user,
+        membership: data.membership,
+      };
     } catch (err) {
-      console.warn('[SITEPOINT] Failed to verify session with /api/auth/me:', err);
+      console.warn('[SITEPOINT_AUTH] Failed to verify session with backend /api/auth/me:', err);
       return null;
     }
   }, []);
 
-  // Listen to Supabase Auth state and bootstrap active session
+  // Proactively check existing Supabase session on app initialization
   useEffect(() => {
-    if (!isSupabaseConfigured) {
-      setSessionLoading(false);
-      return;
-    }
-
     const supabase = getSupabaseClient();
-    if (!supabase) {
-      setSessionLoading(false);
-      return;
-    }
+    if (!supabase) return;
 
-    // 1. Initial session check
     supabase.auth.getSession().then(async ({ data: { session } }) => {
       if (session?.access_token) {
-        const verified = await fetchAuthMe(session.access_token);
-        if (verified?.authenticated) {
-          setAuthSession(verified);
+        const verifiedSession = await fetchAuthMe(session.access_token);
+        if (verifiedSession) {
+          setAuthSession(verifiedSession);
         }
       }
-      setSessionLoading(false);
-    }).catch(() => {
-      setSessionLoading(false);
     });
 
-    // 2. Auth state subscription
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session?.access_token) {
-        const verified = await fetchAuthMe(session.access_token);
-        if (verified?.authenticated) {
-          setAuthSession(verified);
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (session?.access_token) {
+        const verifiedSession = await fetchAuthMe(session.access_token);
+        if (verifiedSession) {
+          setAuthSession(verifiedSession);
         }
-      } else if (event === 'SIGNED_OUT') {
+      } else {
         setAuthSession(null);
       }
     });
@@ -88,93 +92,85 @@ export default function App() {
     };
   }, [fetchAuthMe]);
 
-  // Handler: Sign in success from SignInForm
   const handleSignInSuccess = async (accessToken: string) => {
     const verified = await fetchAuthMe(accessToken);
-    if (verified?.authenticated) {
+    if (verified) {
       setAuthSession(verified);
     }
   };
 
-  // Handler: Successful registration from RegisterBossForm
-  const handleRegistrationSuccess = (data: RegisterBossResponse, plaintextPassword: string) => {
-    setRegistrationSuccessData(data);
-    setPendingPassword(plaintextPassword);
-  };
-
-  // Handler: Dismiss recovery modal
-  const handleAcknowledgeRecoveryCode = async () => {
-    const identifier = registrationSuccessData?.user.loginIdentifier;
-    const password = pendingPassword;
-
-    setRegistrationSuccessData(null);
-    setPendingPassword(null);
-
-    if (identifier && password && isSupabaseConfigured) {
-      const supabase = getSupabaseClient();
-      if (supabase) {
-        try {
-          const { data, error } = await supabase.auth.signInWithPassword({
-            email: identifier,
-            password: password,
-          });
-
-          if (!error && data.session) {
-            await handleSignInSuccess(data.session.access_token);
+  const handleRegistrationSuccess = async (regData: RegisterBossResponse, plaintextPassword?: string) => {
+    setRegistrationSuccessData(regData);
+    const supabase = getSupabaseClient();
+    if (supabase && plaintextPassword) {
+      try {
+        const { data: signinData } = await supabase.auth.signInWithPassword({
+          email: regData.user.loginIdentifier.includes('@')
+            ? regData.user.loginIdentifier
+            : `${regData.user.loginIdentifier}@sitepoint.internal`,
+          password: plaintextPassword,
+        });
+        if (signinData?.session?.access_token) {
+          const verified = await fetchAuthMe(signinData.session.access_token);
+          if (verified) {
+            setAuthSession(verified);
             return;
           }
-        } catch (e) {
-          console.warn('[SITEPOINT] Auto sign-in failed after registration, switching to sign-in screen:', e);
         }
+      } catch (e) {
+        console.warn('Auto signin failed post-registration:', e);
       }
     }
-
-    setAuthMode('signin');
+    setAuthSession({
+      authenticated: true,
+      user: regData.user,
+      membership: {
+        role: 'boss',
+        status: 'active',
+        company: regData.company,
+      },
+    });
   };
 
-  // Handler: Sign Out
+  const handleAcknowledgeRecoveryCode = () => {
+    setRegistrationSuccessData(null);
+  };
+
   const handleSignOut = async () => {
-    if (isSupabaseConfigured) {
-      const supabase = getSupabaseClient();
-      if (supabase) {
-        await supabase.auth.signOut();
-      }
+    const supabase = getSupabaseClient();
+    if (supabase) {
+      await supabase.auth.signOut();
     }
     setAuthSession(null);
     setAuthMode('overview');
   };
 
-  // Instant Interactive Role Preview Launcher (Boss, PM, SE)
-  const handleLaunchPreview = (role: 'boss' | 'project_manager' | 'site_engineer') => {
-    const roleName = role === 'boss' 
-      ? 'Arthur Vance (Company Boss)' 
-      : role === 'project_manager' 
-      ? 'Elena Rostova (Project Manager)' 
-      : 'Marcus Reid (Site Engineer)';
+  const handleLaunchPreview = (role: UserRole) => {
+    const roleTitles: Record<UserRole, string> = {
+      boss: 'Kishore Bhayani (Company Boss)',
+      project_manager: 'Marcus Sterling (Project Manager)',
+      site_engineer: 'Sarah Lin (Site Engineer)',
+    };
 
-    const identifier = role === 'boss'
-      ? 'boss@timberline.sitepoint.internal'
-      : role === 'project_manager'
-      ? 'elena@timberline.sitepoint.internal'
-      : 'marcus@timberline.sitepoint.internal';
-
-    setAuthSession({
+    const simulatedSession: AuthSessionState = {
       authenticated: true,
       user: {
-        id: `demo-${role}-user-id`,
-        fullName: roleName,
-        loginIdentifier: identifier,
+        id: `preview-user-${role}`,
+        loginIdentifier: `${role}-preview@sarjan.sitepoint.internal`,
+        fullName: roleTitles[role],
       },
       membership: {
-        company: {
-          id: 'demo-company-id',
-          name: 'Timberline Civil Works',
-          slug: 'timberline',
-        },
-        role,
+        role: role,
         status: 'active',
+        company: {
+          id: 'company-sarjan-uuid',
+          name: 'Sarjan Construction',
+          slug: 'sarjan',
+        },
       },
-    });
+    };
+
+    setAuthSession(simulatedSession);
   };
 
   const pillars = [
@@ -182,24 +178,24 @@ export default function App() {
       title: 'Company Governance',
       role: 'Company Boss',
       roleKey: 'boss' as const,
-      icon: <Building2 className="w-4 h-4 text-[#D9C7A3]" />,
-      iconBg: 'bg-[#3E5A3F] border-[#B08D57]/40',
+      icon: <Building2 className="w-4 h-4 text-[#5D6B6B]" />,
+      iconBg: 'bg-[#E8F4F4] border-[#B0D7D8]',
       description: 'Multi-tenant organization oversight, all-sites visibility, inventory audits, team invitations, and centralized governance.',
     },
     {
       title: 'Project Coordination',
       role: 'Project Managers',
       roleKey: 'project_manager' as const,
-      icon: <ClipboardList className="w-4 h-4 text-[#8CA98C]" />,
-      iconBg: 'bg-[#243625] border-[#8CA98C]/35',
+      icon: <ClipboardList className="w-4 h-4 text-[#5D6B6B]" />,
+      iconBg: 'bg-[#E8F4F4] border-[#B0D7D8]',
       description: 'Cross-site coordination, task assignments, material dispatch authorization, and equipment mobilization across active projects.',
     },
     {
       title: 'Field Execution',
       role: 'Site Engineers',
       roleKey: 'site_engineer' as const,
-      icon: <HardHat className="w-4 h-4 text-[#A3D9A5]" />,
-      iconBg: 'bg-[#3E5A3F]/50 border-[#8CA98C]/40',
+      icon: <HardHat className="w-4 h-4 text-[#5D6B6B]" />,
+      iconBg: 'bg-[#E8F4F4] border-[#B0D7D8]',
       description: 'Standardized daily roll-call attendance, material truck receiving, and verified photographic task completion evidence.',
     },
   ];
@@ -234,7 +230,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0B0F0D] text-[#F5F2EB] flex flex-col font-sans antialiased selection:bg-[#B08D57] selection:text-[#0B0F0D]">
+    <div className="min-h-screen bg-[#F1F7F7] text-[#2C3636] flex flex-col font-sans antialiased selection:bg-[#B0D7D8] selection:text-[#2C3636]">
       {/* Product Navigation */}
       <Header
         authSession={authSession}
@@ -249,24 +245,27 @@ export default function App() {
         {/* Unconfigured Alert banner if credentials are not in environment */}
         {!isSupabaseConfigured && <UnconfiguredNotice />}
 
-        {inviteToken ? (
+        {/* Invitation Acceptance Flow */}
+        {invitationToken ? (
           <AcceptInvitationView
-            token={inviteToken}
-            onSuccess={async (accessToken) => {
-              setInviteToken(null);
-              window.history.replaceState({}, '', '/');
-              if (accessToken) {
-                await handleSignInSuccess(accessToken);
+            token={invitationToken}
+            onSuccess={(token) => {
+              setInvitationToken(null);
+              if (token) {
+                fetchAuthMe(token).then((session) => {
+                  if (session) setAuthSession(session);
+                });
+              } else {
+                setAuthMode('signin');
               }
             }}
             onCancel={() => {
-              setInviteToken(null);
-              window.history.replaceState({}, '', '/');
+              setInvitationToken(null);
+              setAuthMode('overview');
             }}
             onSwitchToSignIn={() => {
-              setInviteToken(null);
+              setInvitationToken(null);
               setAuthMode('signin');
-              window.history.replaceState({}, '', '/');
             }}
           />
         ) : (
@@ -275,24 +274,24 @@ export default function App() {
             {authMode === 'overview' && (
               <>
                 {/* Product Hero Banner */}
-                <section className="bg-[#1F2A1F] text-[#F5F2EB] rounded-2xl p-6 sm:p-8 border border-[#8CA98C]/25 shadow-xl relative overflow-hidden">
+                <section className="bg-white text-[#2C3636] rounded-3xl p-6 sm:p-10 border border-[#D5E5E5] shadow-2xs relative overflow-hidden">
                   <div className="max-w-2xl relative z-10">
-                    <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded bg-[#3E5A3F]/50 border border-[#B08D57]/40 text-[#D9C7A3] text-xs font-semibold mb-4">
-                      <Sparkles className="w-3.5 h-3.5 text-[#B08D57]" />
-                      <span>Forest & Earth Theme · Modern Construction SaaS</span>
+                    <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-[#E8F4F4] border border-[#B0D7D8] text-[#5D6B6B] text-xs font-bold mb-4">
+                      <Sparkles className="w-3.5 h-3.5 text-[#5D6B6B]" />
+                      <span>SITEPOINT 2.0 · Enterprise Construction SaaS</span>
                     </div>
 
-                    <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#F5F2EB] mb-3">
-                      SITEPOINT
+                    <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-[#2C3636] mb-3">
+                      SITEPOINT 2.0
                     </h1>
-                    <p className="text-[#C9D6C9] text-sm sm:text-base leading-relaxed mb-6">
-                      Purpose-built construction management software connecting field engineers, project managers, and company leadership with structured daily workflows, verifiable inventory logistics, and authoritative site oversight.
+                    <p className="text-[#5D6B6B] text-sm sm:text-base leading-relaxed mb-6 font-medium">
+                      Purpose-built construction management platform connecting field engineers, project managers, and company leadership with structured daily workflows, verifiable inventory logistics, and authoritative jobsite oversight.
                     </p>
 
                     <div className="flex flex-wrap items-center gap-3">
                       <button
                         onClick={() => setAuthMode('register')}
-                        className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-lg bg-[#B08D57] hover:bg-[#C4A066] active:bg-[#9B7946] text-[#0B0F0D] font-bold text-xs shadow-md transition-colors cursor-pointer"
+                        className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#5D6B6B] hover:bg-[#4A5757] text-white font-bold text-xs shadow-2xs transition-colors cursor-pointer"
                       >
                         <KeyRound className="w-4 h-4" />
                         <span>Register Company & Boss</span>
@@ -300,37 +299,37 @@ export default function App() {
                       </button>
                       <button
                         onClick={() => setAuthMode('signin')}
-                        className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-lg bg-[#3E5A3F] hover:bg-[#4C6E4D] border border-[#8CA98C]/30 text-[#F5F2EB] font-semibold text-xs transition-colors cursor-pointer"
+                        className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-white hover:bg-[#F1F7F7] border border-[#D5E5E5] text-[#2C3636] font-semibold text-xs transition-colors cursor-pointer"
                       >
                         <span>Sign In to Existing Account</span>
                       </button>
                     </div>
 
                     {/* Instant Interactive Role Dashboard Previews */}
-                    <div className="mt-7 pt-5 border-t border-[#8CA98C]/20">
-                      <span className="text-[11px] font-bold text-[#D9C7A3] uppercase tracking-wider block mb-2.5">
+                    <div className="mt-8 pt-6 border-t border-[#E5EDED]">
+                      <span className="text-[11px] font-bold text-[#5D6B6B] uppercase tracking-wider block mb-3">
                         Explore Live Role Dashboards
                       </span>
                       <div className="flex flex-wrap items-center gap-2.5">
                         <button
                           onClick={() => handleLaunchPreview('boss')}
-                          className="px-3.5 py-2 rounded-lg bg-[#B08D57] hover:bg-[#C4A066] text-[#0B0F0D] font-bold text-xs transition-all shadow-xs cursor-pointer inline-flex items-center space-x-1.5"
+                          className="px-4 py-2 rounded-xl bg-[#5D6B6B] hover:bg-[#4A5757] text-white font-bold text-xs transition-all shadow-2xs cursor-pointer inline-flex items-center space-x-1.5"
                         >
                           <Building2 className="w-3.5 h-3.5" />
                           <span>Boss Dashboard</span>
                         </button>
                         <button
                           onClick={() => handleLaunchPreview('project_manager')}
-                          className="px-3.5 py-2 rounded-lg bg-[#3E5A3F] hover:bg-[#4C6E4D] border border-[#8CA98C]/30 text-[#F5F2EB] font-semibold text-xs transition-all shadow-xs cursor-pointer inline-flex items-center space-x-1.5"
+                          className="px-4 py-2 rounded-xl bg-white hover:bg-[#F1F7F7] border border-[#D5E5E5] text-[#2C3636] font-bold text-xs transition-all shadow-2xs cursor-pointer inline-flex items-center space-x-1.5"
                         >
-                          <ClipboardList className="w-3.5 h-3.5 text-[#D9C7A3]" />
+                          <ClipboardList className="w-3.5 h-3.5 text-[#5D6B6B]" />
                           <span>Project Manager Dashboard</span>
                         </button>
                         <button
                           onClick={() => handleLaunchPreview('site_engineer')}
-                          className="px-3.5 py-2 rounded-lg bg-[#243625] hover:bg-[#344C35] border border-[#8CA98C]/40 text-[#A3D9A5] font-semibold text-xs transition-all shadow-xs cursor-pointer inline-flex items-center space-x-1.5"
+                          className="px-4 py-2 rounded-xl bg-white hover:bg-[#F1F7F7] border border-[#D5E5E5] text-[#2C3636] font-bold text-xs transition-all shadow-2xs cursor-pointer inline-flex items-center space-x-1.5"
                         >
-                          <HardHat className="w-3.5 h-3.5" />
+                          <HardHat className="w-3.5 h-3.5 text-[#5D6B6B]" />
                           <span>Site Engineer Dashboard</span>
                         </button>
                       </div>
@@ -340,7 +339,7 @@ export default function App() {
 
                 {/* Operational Pillars Overview */}
                 <section aria-labelledby="pillars-heading" className="space-y-3">
-                  <h2 id="pillars-heading" className="text-sm font-bold text-[#F5F2EB] tracking-tight">
+                  <h2 id="pillars-heading" className="text-sm font-bold text-[#2C3636] tracking-tight">
                     Role-Based Workflows
                   </h2>
 
@@ -348,26 +347,26 @@ export default function App() {
                     {pillars.map((pillar) => (
                       <div
                         key={pillar.title}
-                        className="bg-[#1F2A1F] border border-[#8CA98C]/25 rounded-xl p-5 shadow-md flex flex-col justify-between"
+                        className="bg-white border border-[#D5E5E5] rounded-2xl p-5 shadow-2xs flex flex-col justify-between"
                       >
                         <div>
                           <div className="flex items-center space-x-2.5 mb-3">
-                            <div className={`w-8 h-8 rounded-lg border flex items-center justify-center ${pillar.iconBg}`}>
+                            <div className={`w-8 h-8 rounded-xl border flex items-center justify-center ${pillar.iconBg}`}>
                               {pillar.icon}
                             </div>
                             <div>
-                              <h3 className="text-xs font-bold text-[#F5F2EB]">{pillar.title}</h3>
-                              <p className="text-[11px] text-[#D9C7A3]">{pillar.role}</p>
+                              <h3 className="text-xs font-bold text-[#2C3636]">{pillar.title}</h3>
+                              <p className="text-[11px] text-[#5D6B6B] font-semibold">{pillar.role}</p>
                             </div>
                           </div>
-                          <p className="text-xs text-[#8CA98C] leading-relaxed">
+                          <p className="text-xs text-[#5D6B6B] leading-relaxed">
                             {pillar.description}
                           </p>
                         </div>
 
                         <button
                           onClick={() => handleLaunchPreview(pillar.roleKey)}
-                          className="mt-4 pt-3 border-t border-[#8CA98C]/20 text-xs font-semibold text-[#D9C7A3] hover:text-[#B08D57] flex items-center justify-between cursor-pointer"
+                          className="mt-4 pt-3 border-t border-[#E5EDED] text-xs font-bold text-[#5D6B6B] hover:text-[#2C3636] flex items-center justify-between cursor-pointer"
                         >
                           <span>Preview {pillar.role} View</span>
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -377,16 +376,16 @@ export default function App() {
                   </div>
                 </section>
 
-                {/* Platform Status Notice */}
-                <section className="bg-[#1F2A1F] border border-[#8CA98C]/25 rounded-xl p-5 shadow-md">
+                {/* Platform Architecture Notice */}
+                <section className="bg-white border border-[#D5E5E5] rounded-2xl p-5 shadow-2xs">
                   <div className="flex items-start space-x-3">
-                    <div className="w-6 h-6 rounded-md bg-[#3E5A3F]/50 border border-[#8CA98C]/40 flex items-center justify-center text-[#A3D9A5] shrink-0 mt-0.5">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
+                    <div className="w-7 h-7 rounded-xl bg-[#E8F4F4] border border-[#B0D7D8] flex items-center justify-center text-[#5D6B6B] shrink-0 mt-0.5">
+                      <CheckCircle2 className="w-4 h-4 text-[#5D6B6B]" />
                     </div>
                     <div>
-                      <h3 className="text-xs font-bold text-[#F5F2EB]">Construction Enterprise Architecture</h3>
-                      <p className="text-xs text-[#8CA98C] leading-relaxed mt-1">
-                        Hardened database migrations with Row-Level Security, single-active-Boss constraints, creator immutability triggers, and persistent in-app notifications with deduplication are active.
+                      <h3 className="text-xs font-bold text-[#2C3636]">Hardened Multi-Tenant Architecture</h3>
+                      <p className="text-xs text-[#5D6B6B] leading-relaxed mt-1">
+                        PostgreSQL database migrations with strict Row-Level Security, single-active-Boss constraints, creator immutability triggers, and persistent in-app notifications with deduplication are active.
                       </p>
                     </div>
                   </div>
@@ -419,19 +418,21 @@ export default function App() {
         />
       )}
 
-      {/* Clean Minimal Product Footer */}
-      <footer className="border-t border-[#8CA98C]/20 bg-[#1A251B] py-4 text-xs text-[#8CA98C]">
+      {/* Clean Product Footer in Strict Pastel Palette */}
+      <footer className="border-t border-[#D5E5E5] bg-white py-4 text-xs text-[#5D6B6B]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
           <div className="flex items-center space-x-2">
-            <span className="font-semibold text-[#F5F2EB]">SITEPOINT</span>
+            <span className="font-extrabold text-[#2C3636]">SITEPOINT 2.0</span>
             <span>·</span>
-            <span className="text-[#8CA98C]">Forest & Earth Edition</span>
+            <span className="text-[#5D6B6B]">Construction Management System</span>
           </div>
-          <div className="flex items-center space-x-2 text-[#8CA98C] text-[11px]">
-            <span>6-Colour Architectural Palette Verified</span>
+          <div className="flex items-center space-x-2 text-[#5D6B6B] text-[11px]">
+            <span>Strict 6-Color Pastel Palette</span>
           </div>
         </div>
       </footer>
     </div>
   );
 }
+
+export default App;

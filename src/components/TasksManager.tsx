@@ -38,7 +38,7 @@ import {
 } from '../types/task.ts';
 import { Site } from '../types/site.ts';
 import { UserRole } from '../types/auth.ts';
-import { getSupabaseClient } from '../lib/supabase.ts';
+import { getSupabaseClient, getValidAuthToken } from '../lib/supabase.ts';
 import { computeSynchronizedSiteId, resolveAutoSelectedSiteId } from '../lib/task-site-sync.ts';
 import { useSiteContext } from '../contexts/SiteContext.tsx';
 
@@ -138,10 +138,7 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
 
   // Get active JWT token
   const getAuthToken = async (): Promise<string | null> => {
-    const supabase = getSupabaseClient();
-    if (!supabase) return null;
-    const { data } = await supabase.auth.getSession();
-    return data.session?.access_token || null;
+    return await getValidAuthToken();
   };
 
   // Find currently selected site
@@ -632,25 +629,25 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
     }
   };
 
-  // Helpers for visual badges
+  // Helpers for visual badges in soft pastel enterprise palette
   const renderPriorityBadge = (priority: TaskPriority) => {
     switch (priority) {
       case 'HIGH':
         return (
-          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#4A181A] text-[#FCA5A5] border border-[#991B1B]/40">
-            <Flame className="w-3 h-3 text-[#EF4444]" />
+          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#FCF1F1] text-[#C84B31] border border-[#F7CBCA]">
+            <Flame className="w-3 h-3 text-[#C84B31]" />
             <span>High</span>
           </span>
         );
       case 'MEDIUM':
         return (
-          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#3E5A3F]/50 text-[#D9C7A3] border border-[#B08D57]/40">
+          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#E8F4F4] text-[#5D6B6B] border border-[#B0D7D8]">
             <span>Medium</span>
           </span>
         );
       case 'LOW':
         return (
-          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#162017] text-[#8CA98C] border border-[#8CA98C]/30">
+          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#F1F7F7] text-[#5D6B6B] border border-[#D5E5E5]">
             <span>Low</span>
           </span>
         );
@@ -661,29 +658,29 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
     switch (status) {
       case 'TODO':
         return (
-          <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded text-[11px] font-semibold bg-[#162017] text-[#8CA98C] border border-[#8CA98C]/30">
-            <Clock className="w-3 h-3 text-[#8CA98C]" />
+          <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F1F7F7] text-[#5D6B6B] border border-[#D5E5E5]">
+            <Clock className="w-3 h-3 text-[#5D6B6B]" />
             <span>TODO</span>
           </span>
         );
       case 'IN_PROGRESS':
         return (
-          <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded text-[11px] font-semibold bg-[#3E5A3F] text-[#D9C7A3] border border-[#B08D57]/40 shadow-2xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#B08D57] animate-pulse" />
+          <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E8F4F4] text-[#5D6B6B] border border-[#B0D7D8] shadow-2xs">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#5D6B6B] animate-pulse" />
             <span>IN PROGRESS</span>
           </span>
         );
       case 'BLOCKED':
         return (
-          <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded text-[11px] font-semibold bg-[#4A181A] text-[#FCA5A5] border border-[#991B1B]/40">
-            <AlertOctagon className="w-3 h-3 text-[#EF4444]" />
+          <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FCF1F1] text-[#C84B31] border border-[#F7CBCA]">
+            <AlertOctagon className="w-3 h-3 text-[#C84B31]" />
             <span>BLOCKED</span>
           </span>
         );
       case 'DONE':
         return (
-          <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded text-[11px] font-semibold bg-[#243625] text-[#A3D9A5] border border-[#8CA98C]/40">
-            <CheckCircle2 className="w-3 h-3 text-[#A3D9A5]" />
+          <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E8F4F4] text-[#2C3636] border border-[#B0D7D8]">
+            <CheckCircle2 className="w-3 h-3 text-[#5D6B6B]" />
             <span>DONE</span>
           </span>
         );
@@ -709,17 +706,17 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 text-[#2C3636]">
       {/* Toast Alert Feedback */}
       {tasksSuccess && (
-        <div className="bg-[#182319] border border-[#A3D9A5]/30 text-[#A3D9A5] px-4 py-2.5 rounded-xl flex items-center justify-between text-xs animate-in fade-in duration-200 shadow-xs">
+        <div className="bg-[#E8F4F4] border border-[#B0D7D8] text-[#2C3636] px-4 py-2.5 rounded-xl flex items-center justify-between text-xs animate-in fade-in duration-200 shadow-2xs">
           <div className="flex items-center space-x-2">
-            <CheckCircle2 className="w-4 h-4 text-[#A3D9A5] shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[#5D6B6B] shrink-0" />
             <span className="font-semibold">{tasksSuccess}</span>
           </div>
           <button 
             onClick={() => setTasksSuccess(null)}
-            className="text-[#8CA98C] hover:text-[#F5F2EB] cursor-pointer p-0.5"
+            className="text-[#5D6B6B] hover:text-[#2C3636] cursor-pointer p-0.5"
             aria-label="Dismiss message"
           >
             <X className="w-4 h-4" />
@@ -728,14 +725,14 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
       )}
 
       {tasksError && (
-        <div className="bg-[#2E1618] border border-[#EF4444]/30 text-[#FCA5A5] px-4 py-2.5 rounded-xl flex items-center justify-between text-xs animate-in fade-in duration-200 shadow-xs">
+        <div className="bg-[#FCF1F1] border border-[#F7CBCA] text-[#C84B31] px-4 py-2.5 rounded-xl flex items-center justify-between text-xs animate-in fade-in duration-200 shadow-2xs">
           <div className="flex items-center space-x-2">
-            <AlertTriangle className="w-4 h-4 text-[#EF4444] shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-[#C84B31] shrink-0" />
             <span className="font-semibold">{tasksError}</span>
           </div>
           <button 
             onClick={() => setTasksError(null)}
-            className="text-[#FCA5A5] hover:text-[#F5F2EB] cursor-pointer p-0.5"
+            className="text-[#C84B31] hover:text-[#2C3636] cursor-pointer p-0.5"
             aria-label="Dismiss error"
           >
             <X className="w-4 h-4" />
@@ -744,28 +741,29 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
       )}
 
       {/* Top Construction Site Switcher & Control Header */}
-      <div className="bg-[#111613] border border-[#8CA98C]/15 rounded-xl p-3 sm:p-4 shadow-xs text-[#F5F2EB]">
+      <div className="bg-white border border-[#D5E5E5] rounded-2xl p-3 sm:p-4 shadow-2xs text-[#2C3636]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           {/* Site Context & Selector */}
           <div className="flex items-center flex-wrap gap-2.5 min-w-0">
-            <div className="flex items-center space-x-1.5 text-xs text-[#8CA98C] shrink-0">
-              <Building className="w-3.5 h-3.5 text-[#B08D57]" />
+            <div className="flex items-center space-x-1.5 text-xs text-[#5D6B6B] shrink-0">
+              <Building className="w-3.5 h-3.5 text-[#5D6B6B]" />
               <span className="font-bold uppercase tracking-wider text-[10px]">Site:</span>
             </div>
 
             {loadingSites ? (
-              <div className="flex items-center space-x-2 text-xs text-[#8CA98C]">
-                <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#B08D57]" />
+              <div className="flex items-center space-x-2 text-xs text-[#5D6B6B]">
+                <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#5D6B6B]" />
                 <span>Loading sites...</span>
               </div>
             ) : sites.length === 0 ? (
-              <span className="text-xs text-[#EF4444]">No accessible sites found.</span>
+              <span className="text-xs text-[#C84B31]">No accessible sites found.</span>
             ) : (
               <div className="relative inline-block">
                 <select
                   value={selectedSiteId}
                   onChange={(e) => setSelectedSiteId(e.target.value)}
-                  className="bg-[#161D18] hover:bg-[#1C251F] border border-[#8CA98C]/20 text-[#F5F2EB] rounded-lg pl-2.5 pr-8 py-1.5 text-xs font-semibold appearance-none focus:outline-hidden focus:border-[#B08D57] cursor-pointer transition-colors"
+                  style={{ WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none', backgroundImage: 'none' }}
+                  className="bg-white hover:bg-[#F1F7F7] border border-[#D5E5E5] text-[#2C3636] rounded-xl pl-3 pr-8 py-1.5 text-xs font-semibold focus:outline-hidden focus:border-[#B0D7D8] cursor-pointer transition-colors shadow-2xs"
                 >
                   {sites.map(s => (
                     <option key={s.id} value={s.id}>
@@ -773,22 +771,22 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="w-3.5 h-3.5 text-[#8CA98C] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3.5 h-3.5 text-[#5D6B6B] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
             )}
 
             {selectedSite && (
               <div className="flex items-center space-x-1.5 text-xs">
-                <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
                   selectedSite.status === 'active'
-                    ? 'bg-[#182319] text-[#A3D9A5] border border-[#A3D9A5]/30'
-                    : 'bg-[#2E1618] text-[#FCA5A5] border border-[#EF4444]/30'
+                    ? 'bg-[#E8F4F4] text-[#5D6B6B] border border-[#B0D7D8]'
+                    : 'bg-[#FCF1F1] text-[#C84B31] border border-[#F7CBCA]'
                 }`}>
                   {selectedSite.status}
                 </span>
                 {selectedSite.location && (
-                  <span className="hidden md:inline-flex items-center space-x-1 text-[11px] text-[#8CA98C]">
-                    <MapPin className="w-3 h-3 text-[#8CA98C]/60" />
+                  <span className="hidden md:inline-flex items-center space-x-1 text-[11px] text-[#5D6B6B]">
+                    <MapPin className="w-3 h-3 text-[#5D6B6B]/60" />
                     <span>{selectedSite.location}</span>
                   </span>
                 )}
@@ -807,9 +805,9 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
               }}
               disabled={loadingTasks || !selectedSiteId}
               title="Refresh task list"
-              className="p-1.5 rounded-lg bg-[#161D18] hover:bg-[#1C251F] border border-[#8CA98C]/20 text-[#8CA98C] hover:text-[#F5F2EB] transition-colors disabled:opacity-40 cursor-pointer"
+              className="p-1.5 rounded-xl bg-white hover:bg-[#F1F7F7] border border-[#D5E5E5] text-[#5D6B6B] hover:text-[#2C3636] transition-colors disabled:opacity-40 cursor-pointer shadow-2xs"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loadingTasks ? 'animate-spin text-[#B08D57]' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${loadingTasks ? 'animate-spin text-[#5D6B6B]' : ''}`} />
             </button>
 
             <button
@@ -819,7 +817,7 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
               }}
               disabled={!selectedSiteId || isSiteArchived}
               title={isSiteArchived ? 'Cannot create tasks on an archived site' : 'Create new site task'}
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#B08D57] hover:bg-[#C29D64] text-[#0B0F0D] text-xs font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-xs cursor-pointer"
+              className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl bg-[#5D6B6B] hover:bg-[#4D5A5A] text-white text-xs font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-2xs cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>New Task</span>
@@ -829,8 +827,8 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
 
         {/* Archived Site Warning Banner */}
         {isSiteArchived && (
-          <div className="mt-3 p-2.5 rounded-lg bg-[#2E1618] border border-[#EF4444]/30 text-[#FCA5A5] flex items-center space-x-2 text-xs">
-            <ShieldAlert className="w-4 h-4 text-[#EF4444] shrink-0" />
+          <div className="mt-3 p-2.5 rounded-xl bg-[#FCF1F1] border border-[#F7CBCA] text-[#C84B31] flex items-center space-x-2 text-xs">
+            <ShieldAlert className="w-4 h-4 text-[#C84B31] shrink-0" />
             <span>
               <strong>Site Archived:</strong> This construction site is marked as archived. All tasks and status logs are in read-only mode to prevent non-compliant alterations.
             </span>
@@ -841,62 +839,68 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
       {/* 2. Sleek Task Status Filter Bar & Search Row */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         {/* Segmented Filter Pills */}
-        <div className="bg-[#111613] p-1 rounded-xl border border-[#8CA98C]/15 flex items-center flex-wrap gap-1 text-xs">
+        <div className="bg-white p-1 rounded-2xl border border-[#D5E5E5] flex items-center flex-wrap gap-1 text-xs shadow-2xs">
           <button
             onClick={() => setStatusFilter('ALL')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center space-x-1.5 ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center space-x-1.5 ${
               statusFilter === 'ALL'
-                ? 'bg-[#182319] text-[#F5F2EB] border border-[#8CA98C]/30 shadow-xs'
-                : 'text-[#8CA98C] hover:text-[#F5F2EB]'
+                ? 'bg-[#5D6B6B] text-white shadow-2xs'
+                : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
             }`}
           >
             <span>All Tasks</span>
-            <span className="font-mono text-[10px] text-[#D9C7A3] bg-[#0F1411] px-1.5 py-0.2 rounded border border-[#8CA98C]/20">
+            <span className={`font-mono text-[10px] px-1.5 py-0.2 rounded-full ${
+              statusFilter === 'ALL' ? 'bg-white/20 text-white' : 'bg-[#F1F7F7] text-[#5D6B6B]'
+            }`}>
               {stats.total}
             </span>
           </button>
 
           <button
             onClick={() => setStatusFilter('TODO')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center space-x-1.5 ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center space-x-1.5 ${
               statusFilter === 'TODO'
-                ? 'bg-[#182319] text-[#F5F2EB] border border-[#8CA98C]/30 shadow-xs'
-                : 'text-[#8CA98C] hover:text-[#F5F2EB]'
+                ? 'bg-[#5D6B6B] text-white shadow-2xs'
+                : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
             }`}
           >
             <span>To Do</span>
-            <span className="font-mono text-[10px] text-[#8CA98C] bg-[#0F1411] px-1.5 py-0.2 rounded border border-[#8CA98C]/20">
+            <span className={`font-mono text-[10px] px-1.5 py-0.2 rounded-full ${
+              statusFilter === 'TODO' ? 'bg-white/20 text-white' : 'bg-[#F1F7F7] text-[#5D6B6B]'
+            }`}>
               {stats.todo}
             </span>
           </button>
 
           <button
             onClick={() => setStatusFilter('IN_PROGRESS')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center space-x-1.5 ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center space-x-1.5 ${
               statusFilter === 'IN_PROGRESS'
-                ? 'bg-[#182319] text-[#F5F2EB] border border-[#A3D9A5]/40 shadow-xs'
-                : 'text-[#8CA98C] hover:text-[#F5F2EB]'
+                ? 'bg-[#5D6B6B] text-white shadow-2xs'
+                : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
             }`}
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#3E5A3F] animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#B0D7D8] animate-pulse" />
             <span>In Progress</span>
-            <span className="font-mono text-[10px] text-[#A3D9A5] bg-[#0F1411] px-1.5 py-0.2 rounded border border-[#8CA98C]/20">
+            <span className={`font-mono text-[10px] px-1.5 py-0.2 rounded-full ${
+              statusFilter === 'IN_PROGRESS' ? 'bg-white/20 text-white' : 'bg-[#F1F7F7] text-[#5D6B6B]'
+            }`}>
               {stats.inProgress}
             </span>
           </button>
 
           <button
             onClick={() => setStatusFilter('BLOCKED')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center space-x-1.5 ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center space-x-1.5 ${
               statusFilter === 'BLOCKED'
-                ? 'bg-[#2E1618] text-[#FCA5A5] border border-[#EF4444]/40 shadow-xs'
-                : 'text-[#8CA98C] hover:text-[#EF4444]'
+                ? 'bg-[#C84B31] text-white shadow-2xs'
+                : 'text-[#5D6B6B] hover:text-[#C84B31] hover:bg-[#FCF1F1]'
             }`}
           >
-            <AlertOctagon className="w-3 h-3 text-[#EF4444]" />
+            <AlertOctagon className="w-3 h-3 text-[#C84B31]" />
             <span>Blocked</span>
-            <span className={`font-mono text-[10px] px-1.5 py-0.2 rounded border ${
-              stats.blocked > 0 ? 'bg-[#4A181A] text-[#FCA5A5] border-[#EF4444]/40 font-bold' : 'bg-[#0F1411] text-[#8CA98C] border-[#8CA98C]/20'
+            <span className={`font-mono text-[10px] px-1.5 py-0.2 rounded-full ${
+              stats.blocked > 0 ? 'bg-[#FCF1F1] text-[#C84B31] font-bold' : 'bg-[#F1F7F7] text-[#5D6B6B]'
             }`}>
               {stats.blocked}
             </span>
@@ -904,15 +908,17 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
 
           <button
             onClick={() => setStatusFilter('DONE')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center space-x-1.5 ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center space-x-1.5 ${
               statusFilter === 'DONE'
-                ? 'bg-[#182319] text-[#A3D9A5] border border-[#A3D9A5]/40 shadow-xs'
-                : 'text-[#8CA98C] hover:text-[#F5F2EB]'
+                ? 'bg-[#5D6B6B] text-white shadow-2xs'
+                : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
             }`}
           >
-            <CheckCircle2 className="w-3 h-3 text-[#A3D9A5]" />
+            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
             <span>Done</span>
-            <span className="font-mono text-[10px] text-[#A3D9A5] bg-[#0F1411] px-1.5 py-0.2 rounded border border-[#8CA98C]/20">
+            <span className={`font-mono text-[10px] px-1.5 py-0.2 rounded-full ${
+              statusFilter === 'DONE' ? 'bg-white/20 text-white' : 'bg-[#F1F7F7] text-[#5D6B6B]'
+            }`}>
               {stats.done}
             </span>
           </button>
@@ -921,18 +927,18 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
         {/* Search & Priority Controls */}
         <div className="flex items-center space-x-2 shrink-0">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-[#8CA98C] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-[#5D6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filter tasks..."
-              className="bg-[#111613] border border-[#8CA98C]/20 hover:border-[#8CA98C]/35 rounded-lg pl-8 pr-7 py-1.5 text-xs text-[#F5F2EB] placeholder:text-[#8CA98C]/60 focus:outline-hidden focus:border-[#B08D57] transition-colors w-44 sm:w-56"
+              className="bg-white border border-[#D5E5E5] hover:border-[#B0D7D8] rounded-xl pl-8 pr-7 py-1.5 text-xs text-[#2C3636] placeholder:text-[#5D6B6B]/60 focus:outline-hidden focus:border-[#B0D7D8] transition-colors w-44 sm:w-56 shadow-2xs"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#8CA98C] hover:text-[#F5F2EB] p-0.5 cursor-pointer"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#5D6B6B] hover:text-[#2C3636] p-0.5 cursor-pointer"
                 aria-label="Clear search"
               >
                 <X className="w-3 h-3" />
@@ -944,37 +950,38 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
             <select
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value as 'ALL' | TaskPriority)}
-              className="bg-[#111613] hover:bg-[#161D18] border border-[#8CA98C]/20 text-[#8CA98C] hover:text-[#F5F2EB] rounded-lg pl-2.5 pr-7 py-1.5 text-xs font-semibold focus:outline-hidden focus:border-[#B08D57] cursor-pointer appearance-none transition-colors"
+              style={{ WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none', backgroundImage: 'none' }}
+              className="bg-white hover:bg-[#F1F7F7] border border-[#D5E5E5] text-[#5D6B6B] hover:text-[#2C3636] rounded-xl pl-3 pr-8 py-1.5 text-xs font-semibold focus:outline-hidden focus:border-[#B0D7D8] cursor-pointer transition-colors shadow-2xs"
             >
               <option value="ALL">All Priorities</option>
               <option value="HIGH">High Priority</option>
               <option value="MEDIUM">Medium Priority</option>
               <option value="LOW">Low Priority</option>
             </select>
-            <ChevronDown className="w-3 h-3 text-[#8CA98C] absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ChevronDown className="w-3 h-3 text-[#5D6B6B] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
         </div>
       </div>
 
-      {/* 3. Task Rows List (Linear / Stripe High Density) */}
+      {/* 3. Task Rows List (Linear High Density with Single Arrow Status Select) */}
       {loadingTasks ? (
-        <div className="bg-[#111613] border border-[#8CA98C]/15 rounded-xl p-10 text-center shadow-xs space-y-2">
-          <RefreshCw className="w-5 h-5 animate-spin text-[#B08D57] mx-auto" />
-          <p className="text-xs font-semibold text-[#8CA98C]">Loading tasks for selected site...</p>
+        <div className="bg-white border border-[#D5E5E5] rounded-2xl p-10 text-center shadow-2xs space-y-2">
+          <RefreshCw className="w-5 h-5 animate-spin text-[#5D6B6B] mx-auto" />
+          <p className="text-xs font-semibold text-[#5D6B6B]">Loading tasks for selected site...</p>
         </div>
       ) : !selectedSiteId ? (
-        <div className="bg-[#111613] border border-[#8CA98C]/15 rounded-xl p-10 text-center shadow-xs space-y-2">
-          <Building className="w-8 h-8 text-[#8CA98C]/40 mx-auto" />
-          <h3 className="text-sm font-bold text-[#F5F2EB]">No Construction Site Selected</h3>
-          <p className="text-xs text-[#8CA98C] max-w-sm mx-auto">
+        <div className="bg-white border border-[#D5E5E5] rounded-2xl p-10 text-center shadow-2xs space-y-2">
+          <Building className="w-8 h-8 text-[#5D6B6B]/40 mx-auto" />
+          <h3 className="text-sm font-bold text-[#2C3636]">No Construction Site Selected</h3>
+          <p className="text-xs text-[#5D6B6B] max-w-sm mx-auto">
             Choose a construction site from the switcher to view its task schedule.
           </p>
         </div>
       ) : filteredTasks.length === 0 ? (
-        <div className="bg-[#111613] border border-[#8CA98C]/15 rounded-xl p-10 text-center shadow-xs space-y-3">
-          <ClipboardList className="w-8 h-8 text-[#8CA98C]/40 mx-auto" />
-          <h3 className="text-sm font-bold text-[#F5F2EB]">No Tasks Found</h3>
-          <p className="text-xs text-[#8CA98C] max-w-sm mx-auto">
+        <div className="bg-white border border-[#D5E5E5] rounded-2xl p-10 text-center shadow-2xs space-y-3">
+          <ClipboardList className="w-8 h-8 text-[#5D6B6B]/40 mx-auto" />
+          <h3 className="text-sm font-bold text-[#2C3636]">No Tasks Found</h3>
+          <p className="text-xs text-[#5D6B6B] max-w-sm mx-auto">
             {searchQuery || statusFilter !== 'ALL' || priorityFilter !== 'ALL'
               ? 'No tasks match your filters. Try clearing the filter or search query.'
               : 'No operational tasks have been scheduled for this construction site yet.'}
@@ -982,7 +989,7 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
           {!isSiteArchived && (
             <button
               onClick={() => setIsCreateOpen(true)}
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#B08D57] hover:bg-[#C29D64] text-[#0B0F0D] text-xs font-bold transition-all mt-1 cursor-pointer"
+              className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl bg-[#5D6B6B] hover:bg-[#4D5A5A] text-white text-xs font-bold transition-all mt-1 cursor-pointer shadow-2xs"
             >
               <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Create First Task</span>
@@ -997,18 +1004,18 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
             return (
               <div
                 key={task.id}
-                className={`bg-[#111613] border rounded-xl p-3 sm:p-3.5 transition-all shadow-xs ${
+                className={`bg-white border rounded-2xl p-3 sm:p-3.5 transition-all shadow-2xs hover:shadow-xs ${
                   task.status === 'BLOCKED'
-                    ? 'border-[#EF4444]/35 hover:border-[#EF4444]/55 bg-[#141011]'
+                    ? 'border-[#F7CBCA] bg-[#FDF6F6]'
                     : overdue
-                    ? 'border-[#EF4444]/25 hover:border-[#EF4444]/45'
-                    : 'border-[#8CA98C]/12 hover:border-[#8CA98C]/30 hover:bg-[#141C15]'
+                    ? 'border-[#F7CBCA]/60'
+                    : 'border-[#D5E5E5] hover:border-[#B0D7D8]'
                 }`}
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   {/* Left: Status dropdown + Title + Overdue callout */}
                   <div className="flex items-start sm:items-center space-x-3 min-w-0 flex-1">
-                    {/* Status Select Pill */}
+                    {/* Status Select Pill with guaranteed single chevron */}
                     {!isSiteArchived ? (
                       <div className="relative shrink-0">
                         <select
@@ -1019,14 +1026,15 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
                               handleOpenTransition(task, newSt);
                             }
                           }}
-                          className={`text-[11px] font-bold rounded-md pl-2 pr-6 py-1 appearance-none cursor-pointer border transition-colors ${
+                          style={{ WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none', backgroundImage: 'none' }}
+                          className={`text-[11px] font-bold rounded-lg pl-2.5 pr-6 py-1 appearance-none cursor-pointer border transition-colors shadow-2xs ${
                             task.status === 'DONE'
-                              ? 'bg-[#182319] text-[#A3D9A5] border-[#A3D9A5]/40'
+                              ? 'bg-[#E8F4F4] text-[#2C3636] border-[#B0D7D8]'
                               : task.status === 'IN_PROGRESS'
-                              ? 'bg-[#182319] text-[#F5F2EB] border-[#8CA98C]/40'
+                              ? 'bg-[#E8F4F4] text-[#5D6B6B] border-[#B0D7D8]'
                               : task.status === 'BLOCKED'
-                              ? 'bg-[#4A181A] text-[#FCA5A5] border-[#EF4444]/50'
-                              : 'bg-[#161D18] text-[#8CA98C] border-[#8CA98C]/25'
+                              ? 'bg-[#FCF1F1] text-[#C84B31] border-[#F7CBCA]'
+                              : 'bg-[#F1F7F7] text-[#5D6B6B] border-[#D5E5E5]'
                           }`}
                         >
                           <option value="TODO">TODO</option>
@@ -1034,7 +1042,7 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
                           <option value="BLOCKED">BLOCKED</option>
                           <option value="DONE">DONE</option>
                         </select>
-                        <ChevronDown className="w-3 h-3 text-[#8CA98C] absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <ChevronDown className="w-3 h-3 text-[#5D6B6B] absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       </div>
                     ) : (
                       <div className="shrink-0">{renderStatusBadge(task.status)}</div>
@@ -1043,17 +1051,17 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
                     {/* Task Title & Description snippet */}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center space-x-2">
-                        <h4 className="text-xs sm:text-sm font-bold text-[#F5F2EB] truncate tracking-tight">
+                        <h4 className="text-xs sm:text-sm font-bold text-[#2C3636] truncate tracking-tight">
                           {task.title}
                         </h4>
                         {overdue && (
-                          <span className="text-[10px] font-extrabold uppercase text-[#EF4444] bg-[#2E1618] px-1.5 py-0.2 rounded border border-[#EF4444]/30 shrink-0">
+                          <span className="text-[10px] font-extrabold uppercase text-[#C84B31] bg-[#FCF1F1] px-1.5 py-0.2 rounded-full border border-[#F7CBCA] shrink-0">
                             Overdue
                           </span>
                         )}
                       </div>
                       {task.description && (
-                        <p className="text-[11px] text-[#8CA98C] truncate mt-0.5">
+                        <p className="text-[11px] text-[#5D6B6B] truncate mt-0.5">
                           {task.description}
                         </p>
                       )}
@@ -1066,9 +1074,9 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
                     {renderPriorityBadge(task.priority)}
 
                     {/* Assignee */}
-                    <div className="flex items-center space-x-1.5 text-[11px] text-[#8CA98C]">
-                      <User className="w-3 h-3 text-[#8CA98C]/60" />
-                      <span className="font-semibold text-[#D9C7A3] truncate max-w-[110px]">
+                    <div className="flex items-center space-x-1.5 text-[11px] text-[#5D6B6B]">
+                      <User className="w-3 h-3 text-[#5D6B6B]/60" />
+                      <span className="font-semibold text-[#2C3636] truncate max-w-[110px]">
                         {task.assigneeName || 'Unassigned'}
                       </span>
                     </div>
@@ -1076,22 +1084,22 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
                     {/* Due Date */}
                     {task.dueDate && (
                       <div className={`flex items-center space-x-1 text-[11px] ${
-                        overdue ? 'text-[#EF4444] font-bold' : 'text-[#8CA98C]'
+                        overdue ? 'text-[#C84B31] font-bold' : 'text-[#5D6B6B]'
                       }`}>
                         <Calendar className="w-3 h-3" />
                         <span>{formatDate(task.dueDate)}</span>
                       </div>
                     )}
 
-                    {/* Photo Proof Trigger (If completed with evidence) */}
+                    {/* Photo Proof Trigger */}
                     {task.completionEvidencePath && (
                       <button
                         type="button"
                         onClick={() => handleViewTaskEvidence(task)}
                         title="View photo proof"
-                        className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-semibold text-[#A3D9A5] bg-[#182319] hover:bg-[#202E21] border border-[#A3D9A5]/30 transition-colors cursor-pointer"
+                        className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold text-[#5D6B6B] bg-[#E8F4F4] hover:bg-[#D5E5E5] border border-[#B0D7D8] transition-colors cursor-pointer"
                       >
-                        <Camera className="w-3 h-3 text-[#A3D9A5]" />
+                        <Camera className="w-3 h-3 text-[#5D6B6B]" />
                         <span>Proof</span>
                       </button>
                     )}
@@ -1100,7 +1108,7 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
                     <button
                       onClick={() => handleOpenHistory(task)}
                       title="Inspect append-only status transition history"
-                      className="p-1 rounded bg-[#161D18] hover:bg-[#1C251F] border border-[#8CA98C]/20 text-[#8CA98C] hover:text-[#F5F2EB] transition-colors cursor-pointer"
+                      className="p-1 rounded-lg bg-white hover:bg-[#F1F7F7] border border-[#D5E5E5] text-[#5D6B6B] hover:text-[#2C3636] transition-colors cursor-pointer shadow-2xs"
                     >
                       <History className="w-3.5 h-3.5" />
                     </button>
@@ -1114,39 +1122,39 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
 
       {/* CREATE TASK MODAL */}
       {isCreateOpen && (
-        <div className="fixed inset-0 z-50 bg-[#0B0F0D]/80 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-[#111613] border border-[#8CA98C]/30 rounded-xl shadow-2xl max-w-lg w-full p-6 space-y-4 animate-in fade-in duration-200 text-[#F5F2EB]">
-            <div className="flex items-center justify-between pb-3 border-b border-[#8CA98C]/15">
+        <div className="fixed inset-0 z-50 bg-slate-900/30 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white border border-[#D5E5E5] rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 animate-in fade-in duration-200 text-[#2C3636]">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E5EDED]">
               <div className="flex items-center space-x-2">
-                <div className="w-7 h-7 rounded-lg bg-[#182319] border border-[#B08D57]/40 flex items-center justify-center text-[#B08D57]">
+                <div className="w-7 h-7 rounded-lg bg-[#E8F4F4] border border-[#B0D7D8] flex items-center justify-center text-[#5D6B6B]">
                   <Plus className="w-4 h-4 stroke-[2.5]" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-[#F5F2EB]">New Construction Task</h3>
-                  <p className="text-[11px] text-[#8CA98C]">
-                    Target Site: <strong className="text-[#D9C7A3]">{selectedSite?.name}</strong>
+                  <h3 className="text-sm font-bold text-[#2C3636]">New Construction Task</h3>
+                  <p className="text-[11px] text-[#5D6B6B]">
+                    Target Site: <strong className="text-[#2C3636]">{selectedSite?.name}</strong>
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setIsCreateOpen(false)}
-                className="text-[#8CA98C] hover:text-[#F5F2EB] p-1 cursor-pointer"
+                className="text-[#5D6B6B] hover:text-[#2C3636] p-1 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {createError && (
-              <div className="p-3 rounded-lg bg-[#2E1618] border border-[#EF4444]/30 text-[#FCA5A5] text-xs flex items-center space-x-2">
-                <AlertTriangle className="w-4 h-4 text-[#EF4444] shrink-0" />
+              <div className="p-3 rounded-xl bg-[#FCF1F1] border border-[#F7CBCA] text-[#C84B31] text-xs flex items-center space-x-2">
+                <AlertTriangle className="w-4 h-4 text-[#C84B31] shrink-0" />
                 <span>{createError}</span>
               </div>
             )}
 
             <form onSubmit={handleCreateTask} className="space-y-3.5">
               <div className="space-y-1">
-                <label className="text-[11px] font-bold text-[#8CA98C] uppercase tracking-wider block">
-                  Task Title <span className="text-[#EF4444]">*</span>
+                <label className="text-[11px] font-bold text-[#5D6B6B] uppercase tracking-wider block">
+                  Task Title <span className="text-[#C84B31]">*</span>
                 </label>
                 <input
                   type="text"
@@ -1155,13 +1163,13 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
                   value={createForm.title}
                   onChange={(e) => setCreateForm({ ...createForm, title: e.target.value })}
                   placeholder="e.g. Inspect foundation rebar placement, grid lines B-D"
-                  className="w-full bg-[#161D18] border border-[#8CA98C]/20 rounded-lg px-3 py-2 text-xs text-[#F5F2EB] placeholder:text-[#8CA98C]/50 focus:outline-hidden focus:border-[#B08D57]"
+                  className="w-full bg-[#F1F7F7] border border-[#D5E5E5] rounded-xl px-3 py-2 text-xs text-[#2C3636] placeholder:text-[#5D6B6B]/50 focus:outline-hidden focus:border-[#B0D7D8]"
                   autoFocus
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] font-bold text-[#8CA98C] uppercase tracking-wider block">
+                <label className="text-[11px] font-bold text-[#5D6B6B] uppercase tracking-wider block">
                   Description / Site Instructions
                 </label>
                 <textarea
@@ -1169,34 +1177,34 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
                   value={createForm.description || ''}
                   onChange={(e) => setCreateForm({ ...createForm, description: e.target.value })}
                   placeholder="Provide precise location, tolerances, materials required, or instructions..."
-                  className="w-full bg-[#161D18] border border-[#8CA98C]/20 rounded-lg px-3 py-2 text-xs text-[#F5F2EB] placeholder:text-[#8CA98C]/50 focus:outline-hidden focus:border-[#B08D57]"
+                  className="w-full bg-[#F1F7F7] border border-[#D5E5E5] rounded-xl px-3 py-2 text-xs text-[#2C3636] placeholder:text-[#5D6B6B]/50 focus:outline-hidden focus:border-[#B0D7D8]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-[#8CA98C] uppercase tracking-wider block">
+                  <label className="text-[11px] font-bold text-[#5D6B6B] uppercase tracking-wider block">
                     Priority
                   </label>
                   <select
                     value={createForm.priority}
                     onChange={(e) => setCreateForm({ ...createForm, priority: e.target.value as TaskPriority })}
-                    className="w-full bg-[#161D18] border border-[#8CA98C]/20 rounded-lg px-3 py-2 text-xs text-[#F5F2EB] focus:outline-hidden focus:border-[#B08D57]"
+                    className="w-full bg-[#F1F7F7] border border-[#D5E5E5] rounded-xl px-3 py-2 text-xs text-[#2C3636] focus:outline-hidden focus:border-[#B0D7D8]"
                   >
-                    <option value="LOW">Low</option>
-                    <option value="MEDIUM">Medium</option>
-                    <option value="HIGH">High (Urgent)</option>
+                    <option value="HIGH">High Priority</option>
+                    <option value="MEDIUM">Medium Priority</option>
+                    <option value="LOW">Low Priority</option>
                   </select>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-[#8CA98C] uppercase tracking-wider block">
+                  <label className="text-[11px] font-bold text-[#5D6B6B] uppercase tracking-wider block">
                     Initial Status
                   </label>
                   <select
                     value={createForm.status}
                     onChange={(e) => setCreateForm({ ...createForm, status: e.target.value as TaskStatus })}
-                    className="w-full bg-[#161D18] border border-[#8CA98C]/20 rounded-lg px-3 py-2 text-xs text-[#F5F2EB] focus:outline-hidden focus:border-[#B08D57]"
+                    className="w-full bg-[#F1F7F7] border border-[#D5E5E5] rounded-xl px-3 py-2 text-xs text-[#2C3636] focus:outline-hidden focus:border-[#B0D7D8]"
                   >
                     <option value="TODO">To Do</option>
                     <option value="IN_PROGRESS">In Progress</option>
@@ -1207,13 +1215,13 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-[#8CA98C] uppercase tracking-wider block">
+                  <label className="text-[11px] font-bold text-[#5D6B6B] uppercase tracking-wider block">
                     Assigned Crew Member
                   </label>
                   <select
                     value={createForm.assignedTo || ''}
                     onChange={(e) => setCreateForm({ ...createForm, assignedTo: e.target.value || null })}
-                    className="w-full bg-[#161D18] border border-[#8CA98C]/20 rounded-lg px-3 py-2 text-xs text-[#F5F2EB] focus:outline-hidden focus:border-[#B08D57]"
+                    className="w-full bg-[#F1F7F7] border border-[#D5E5E5] rounded-xl px-3 py-2 text-xs text-[#2C3636] focus:outline-hidden focus:border-[#B0D7D8]"
                   >
                     <option value="">Unassigned</option>
                     {siteCrew.map((member) => (
@@ -1225,31 +1233,31 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-[#8CA98C] uppercase tracking-wider block">
+                  <label className="text-[11px] font-bold text-[#5D6B6B] uppercase tracking-wider block">
                     Due Date
                   </label>
                   <input
                     type="date"
                     value={createForm.dueDate || ''}
                     onChange={(e) => setCreateForm({ ...createForm, dueDate: e.target.value || null })}
-                    className="w-full bg-[#161D18] border border-[#8CA98C]/20 rounded-lg px-3 py-2 text-xs text-[#F5F2EB] focus:outline-hidden focus:border-[#B08D57]"
+                    className="w-full bg-[#F1F7F7] border border-[#D5E5E5] rounded-xl px-3 py-2 text-xs text-[#2C3636] focus:outline-hidden focus:border-[#B0D7D8]"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end space-x-2 pt-3 border-t border-[#8CA98C]/15">
+              <div className="flex items-center justify-end space-x-2 pt-3 border-t border-[#E5EDED]">
                 <button
                   type="button"
                   onClick={() => setIsCreateOpen(false)}
                   disabled={createSubmitting}
-                  className="px-3.5 py-1.5 rounded-lg bg-[#161D18] hover:bg-[#1C251F] text-[#8CA98C] text-xs font-semibold cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F1F7F7] border border-[#D5E5E5] text-[#5D6B6B] text-xs font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={createSubmitting}
-                  className="inline-flex items-center space-x-1.5 px-4 py-1.5 rounded-lg bg-[#B08D57] hover:bg-[#C29D64] text-[#0B0F0D] text-xs font-bold transition-all disabled:opacity-50 cursor-pointer shadow-xs"
+                  className="inline-flex items-center space-x-1.5 px-4 py-1.5 rounded-xl bg-[#5D6B6B] hover:bg-[#4D5A5A] text-white text-xs font-bold transition-all disabled:opacity-50 cursor-pointer shadow-2xs"
                 >
                   {createSubmitting ? (
                     <>
@@ -1269,33 +1277,33 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
         </div>
       )}
 
-      {/* STATUS TRANSITION MODAL (Atomic Transition with Optimistic Concurrency Guard) */}
+      {/* STATUS TRANSITION MODAL */}
       {transitioningTask && (
-        <div className="fixed inset-0 z-50 bg-[#0B0F0D]/80 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-[#111613] border border-[#8CA98C]/30 rounded-xl shadow-2xl max-w-md w-full p-6 space-y-4 animate-in fade-in duration-200 text-[#F5F2EB]">
-            <div className="flex items-center justify-between pb-3 border-b border-[#8CA98C]/15">
-              <h3 className="text-sm font-bold text-[#F5F2EB]">Transition Task Status</h3>
+        <div className="fixed inset-0 z-50 bg-slate-900/30 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white border border-[#D5E5E5] rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 animate-in fade-in duration-200 text-[#2C3636]">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E5EDED]">
+              <h3 className="text-sm font-bold text-[#2C3636]">Transition Task Status</h3>
               <button
                 onClick={() => setTransitioningTask(null)}
-                className="text-[#8CA98C] hover:text-[#F5F2EB] p-1 cursor-pointer"
+                className="text-[#5D6B6B] hover:text-[#2C3636] p-1 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="bg-[#161D18] p-3 rounded-lg border border-[#8CA98C]/15 text-xs space-y-1">
-              <div className="font-bold text-[#F5F2EB]">{transitioningTask.title}</div>
-              <div className="flex items-center space-x-2 text-[#8CA98C]">
-                <span>Current: <strong className="text-[#D9C7A3]">{transitioningTask.status}</strong></span>
-                <ArrowRight className="w-3 h-3 text-[#8CA98C]/60" />
-                <span>Target: <strong className="text-[#A3D9A5]">{targetStatus}</strong></span>
+            <div className="bg-[#F1F7F7] p-3 rounded-xl border border-[#D5E5E5] text-xs space-y-1">
+              <div className="font-bold text-[#2C3636]">{transitioningTask.title}</div>
+              <div className="flex items-center space-x-2 text-[#5D6B6B]">
+                <span>Current: <strong className="text-[#2C3636]">{transitioningTask.status}</strong></span>
+                <ArrowRight className="w-3 h-3 text-[#5D6B6B]/60" />
+                <span>Target: <strong className="text-[#2C3636]">{targetStatus}</strong></span>
               </div>
             </div>
 
             {transitionError && (
-              <div className="p-3 rounded-lg bg-[#2E1618] border border-[#EF4444]/30 text-[#FCA5A5] text-xs space-y-2">
+              <div className="p-3 rounded-xl bg-[#FCF1F1] border border-[#F7CBCA] text-[#C84B31] text-xs space-y-2">
                 <div className="flex items-start space-x-2">
-                  <AlertTriangle className="w-4 h-4 text-[#EF4444] shrink-0 mt-0.5" />
+                  <AlertTriangle className="w-4 h-4 text-[#C84B31] shrink-0 mt-0.5" />
                   <span>{transitionError}</span>
                 </div>
                 {transitionError.includes('Concurrency Conflict') && (
@@ -1305,7 +1313,7 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
                       setTransitioningTask(null);
                       if (selectedSiteId) fetchTasks(selectedSiteId);
                     }}
-                    className="mt-1 w-full text-center px-3 py-1.5 rounded bg-[#EF4444] text-white font-bold text-xs hover:bg-[#DC2626] cursor-pointer"
+                    className="mt-1 w-full text-center px-3 py-1.5 rounded-xl bg-[#C84B31] text-white font-bold text-xs hover:bg-[#b04028] cursor-pointer"
                   >
                     Reload Latest Task State
                   </button>
@@ -1315,7 +1323,7 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
 
             <form onSubmit={handleExecuteTransition} className="space-y-4">
               <div className="space-y-1">
-                <label className="text-[11px] font-bold text-[#8CA98C] uppercase tracking-wider block">
+                <label className="text-[11px] font-bold text-[#5D6B6B] uppercase tracking-wider block">
                   Change Note / Shift Update (Optional)
                 </label>
                 <textarea
@@ -1323,40 +1331,40 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
                   value={transitionNote}
                   onChange={(e) => setTransitionNote(e.target.value)}
                   placeholder="Add context for this status change (e.g. concrete poured, waiting on crane)..."
-                  className="w-full bg-[#161D18] border border-[#8CA98C]/20 rounded-lg px-3 py-2 text-xs text-[#F5F2EB] placeholder:text-[#8CA98C]/50 focus:outline-hidden focus:border-[#B08D57]"
+                  className="w-full bg-[#F1F7F7] border border-[#D5E5E5] rounded-xl px-3 py-2 text-xs text-[#2C3636] placeholder:text-[#5D6B6B]/50 focus:outline-hidden focus:border-[#B0D7D8]"
                   autoFocus
                 />
-                <span className="text-[10px] text-[#8CA98C] block">
+                <span className="text-[10px] text-[#5D6B6B] block">
                   Logged permanently to append-only audit trail in PostgreSQL.
                 </span>
               </div>
 
-              {/* Completion Photo Evidence (Optional, strictly for DONE status) */}
+              {/* Completion Photo Evidence */}
               {targetStatus === 'DONE' && (
-                <div className="space-y-2 pt-2 border-t border-[#8CA98C]/15">
+                <div className="space-y-2 pt-2 border-t border-[#E5EDED]">
                   <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-bold text-[#8CA98C] uppercase tracking-wider flex items-center space-x-1.5">
-                      <Camera className="w-3.5 h-3.5 text-[#A3D9A5]" />
+                    <label className="text-[11px] font-bold text-[#5D6B6B] uppercase tracking-wider flex items-center space-x-1.5">
+                      <Camera className="w-3.5 h-3.5 text-[#5D6B6B]" />
                       <span>Completion Photo Proof (Optional)</span>
                     </label>
-                    <span className="text-[10px] text-[#8CA98C]">JPEG, PNG, WebP · Max 5MB</span>
+                    <span className="text-[10px] text-[#5D6B6B]">JPEG, PNG, WebP · Max 5MB</span>
                   </div>
 
                   {evidencePreviewUrl ? (
-                    <div className="relative rounded-lg border border-[#8CA98C]/25 bg-[#161D18] p-2.5 flex items-center space-x-3">
+                    <div className="relative rounded-xl border border-[#D5E5E5] bg-[#F1F7F7] p-2.5 flex items-center space-x-3">
                       <img
                         src={evidencePreviewUrl}
                         alt="Completion Evidence Preview"
-                        className="w-14 h-14 object-cover rounded-md border border-[#8CA98C]/20 shrink-0 bg-[#0F1411]"
+                        className="w-14 h-14 object-cover rounded-lg border border-[#D5E5E5] shrink-0 bg-white"
                       />
                       <div className="flex-1 min-w-0 text-xs">
-                        <p className="font-semibold text-[#F5F2EB] truncate" title={evidenceFile?.name}>
+                        <p className="font-semibold text-[#2C3636] truncate" title={evidenceFile?.name}>
                           {evidenceFile?.name}
                         </p>
-                        <p className="text-[10px] text-[#8CA98C]">
+                        <p className="text-[10px] text-[#5D6B6B]">
                           {evidenceFile ? formatFileSize(evidenceFile.size) : ''}
                         </p>
-                        <span className="inline-block mt-0.5 text-[10px] text-[#A3D9A5] font-semibold bg-[#182319] px-1.5 py-0.2 rounded border border-[#A3D9A5]/30">
+                        <span className="inline-block mt-0.5 text-[10px] text-[#2C3636] font-semibold bg-[#E8F4F4] px-1.5 py-0.2 rounded-full border border-[#B0D7D8]">
                           Ready to upload
                         </span>
                       </div>
@@ -1364,15 +1372,15 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
                         type="button"
                         onClick={handleRemoveEvidencePhoto}
                         title="Remove photo"
-                        className="p-1 text-[#8CA98C] hover:text-[#EF4444] rounded transition-colors cursor-pointer"
+                        className="p-1 text-[#5D6B6B] hover:text-[#C84B31] rounded transition-colors cursor-pointer"
                       >
                         <X className="w-4 h-4" />
                       </button>
                     </div>
                   ) : (
                     <div>
-                      <label className="flex flex-col items-center justify-center p-3 border border-dashed border-[#8CA98C]/25 hover:border-[#B08D57] bg-[#161D18] rounded-lg cursor-pointer transition-colors group">
-                        <div className="flex items-center space-x-2 text-[#8CA98C] group-hover:text-[#D9C7A3]">
+                      <label className="flex flex-col items-center justify-center p-3 border border-dashed border-[#D5E5E5] hover:border-[#B0D7D8] bg-[#F1F7F7] rounded-xl cursor-pointer transition-colors group">
+                        <div className="flex items-center space-x-2 text-[#5D6B6B] group-hover:text-[#2C3636]">
                           <UploadCloud className="w-4 h-4" />
                           <span className="text-xs font-semibold">Attach photo proof or capture with camera</span>
                         </div>
@@ -1388,7 +1396,7 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
                   )}
 
                   {evidenceUploadError && (
-                    <div className="text-[11px] text-[#EF4444] flex items-center space-x-1.5 pt-1">
+                    <div className="text-[11px] text-[#C84B31] flex items-center space-x-1.5 pt-1">
                       <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                       <span>{evidenceUploadError}</span>
                     </div>
@@ -1396,7 +1404,7 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
                 </div>
               )}
 
-              <div className="flex items-center justify-end space-x-2 pt-2 border-t border-[#8CA98C]/15">
+              <div className="flex items-center justify-end space-x-2 pt-2 border-t border-[#E5EDED]">
                 <button
                   type="button"
                   onClick={() => {
@@ -1404,14 +1412,14 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
                     setTransitioningTask(null);
                   }}
                   disabled={transitionSubmitting}
-                  className="px-3.5 py-1.5 rounded-lg bg-[#161D18] hover:bg-[#1C251F] text-[#8CA98C] text-xs font-semibold cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F1F7F7] border border-[#D5E5E5] text-[#5D6B6B] text-xs font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={transitionSubmitting}
-                  className="inline-flex items-center space-x-1.5 px-4 py-1.5 rounded-lg bg-[#B08D57] hover:bg-[#C29D64] text-[#0B0F0D] text-xs font-bold transition-all disabled:opacity-50 cursor-pointer shadow-xs"
+                  className="inline-flex items-center space-x-1.5 px-4 py-1.5 rounded-xl bg-[#5D6B6B] hover:bg-[#4D5A5A] text-white text-xs font-bold transition-all disabled:opacity-50 cursor-pointer shadow-2xs"
                 >
                   {transitionSubmitting ? (
                     <>
@@ -1433,39 +1441,39 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
 
       {/* TASK AUDIT TRAIL / STATUS HISTORY MODAL */}
       {historyTask && (
-        <div className="fixed inset-0 z-50 bg-[#0B0F0D]/80 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-[#111613] border border-[#8CA98C]/30 rounded-xl shadow-2xl max-w-lg w-full p-6 space-y-4 animate-in fade-in duration-200 max-h-[85vh] flex flex-col text-[#F5F2EB]">
-            <div className="flex items-center justify-between pb-3 border-b border-[#8CA98C]/15 shrink-0">
+        <div className="fixed inset-0 z-50 bg-slate-900/30 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white border border-[#D5E5E5] rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 animate-in fade-in duration-200 max-h-[85vh] flex flex-col text-[#2C3636]">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E5EDED] shrink-0">
               <div className="flex items-center space-x-2">
-                <History className="w-4 h-4 text-[#B08D57]" />
-                <h3 className="text-sm font-bold text-[#F5F2EB]">Task Audit Trail</h3>
+                <History className="w-4 h-4 text-[#5D6B6B]" />
+                <h3 className="text-sm font-bold text-[#2C3636]">Task Audit Trail</h3>
               </div>
               <button
                 onClick={() => setHistoryTask(null)}
-                className="text-[#8CA98C] hover:text-[#F5F2EB] p-1 cursor-pointer"
+                className="text-[#5D6B6B] hover:text-[#2C3636] p-1 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="bg-[#161D18] p-3 rounded-lg border border-[#8CA98C]/15 text-xs shrink-0 space-y-1">
-              <div className="font-bold text-[#F5F2EB]">{historyTask.title}</div>
-              <div className="text-[11px] text-[#8CA98C]">
-                Created: {formatDate(historyTask.createdAt)} · Current Status: <strong className="text-[#A3D9A5]">{historyTask.status}</strong>
+            <div className="bg-[#F1F7F7] p-3 rounded-xl border border-[#D5E5E5] text-xs shrink-0 space-y-1">
+              <div className="font-bold text-[#2C3636]">{historyTask.title}</div>
+              <div className="text-[11px] text-[#5D6B6B]">
+                Created: {formatDate(historyTask.createdAt)} · Current Status: <strong className="text-[#2C3636]">{historyTask.status}</strong>
               </div>
             </div>
 
             {loadingHistory ? (
-              <div className="py-8 text-center text-xs text-[#8CA98C] flex items-center justify-center space-x-2">
-                <RefreshCw className="w-4 h-4 animate-spin text-[#B08D57]" />
+              <div className="py-8 text-center text-xs text-[#5D6B6B] flex items-center justify-center space-x-2">
+                <RefreshCw className="w-4 h-4 animate-spin text-[#5D6B6B]" />
                 <span>Loading immutable audit records...</span>
               </div>
             ) : historyError ? (
-              <div className="p-3 rounded-lg bg-[#2E1618] border border-[#EF4444]/30 text-[#FCA5A5] text-xs">
+              <div className="p-3 rounded-xl bg-[#FCF1F1] border border-[#F7CBCA] text-[#C84B31] text-xs">
                 {historyError}
               </div>
             ) : taskHistory.length === 0 ? (
-              <div className="py-8 text-center text-xs text-[#8CA98C]">
+              <div className="py-8 text-center text-xs text-[#5D6B6B]">
                 No status transitions recorded yet.
               </div>
             ) : (
@@ -1473,35 +1481,35 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
                 {taskHistory.map((item, idx) => (
                   <div
                     key={item.id || idx}
-                    className="relative pl-5 pb-3 border-l-2 border-[#8CA98C]/20 last:border-transparent last:pb-0"
+                    className="relative pl-5 pb-3 border-l-2 border-[#D5E5E5] last:border-transparent last:pb-0"
                   >
-                    <div className="absolute -left-[5px] top-0 w-2 h-2 rounded-full bg-[#B08D57]" />
+                    <div className="absolute -left-[5px] top-0 w-2 h-2 rounded-full bg-[#5D6B6B]" />
                     <div className="text-xs space-y-1">
                       <div className="flex items-center space-x-2">
-                        <span className="font-bold text-[#F5F2EB]">
+                        <span className="font-bold text-[#2C3636]">
                           {item.oldStatus ? `${item.oldStatus} → ${item.newStatus}` : `Created as ${item.newStatus}`}
                         </span>
-                        <span className="text-[10px] text-[#8CA98C]">
+                        <span className="text-[10px] text-[#5D6B6B]">
                           {formatDate(item.changedAt)}
                         </span>
                       </div>
-                      <div className="text-[#8CA98C] text-[11px]">
-                        Changed by: <span className="font-semibold text-[#D9C7A3]">{item.changerName || 'Authorized User'}</span>
+                      <div className="text-[#5D6B6B] text-[11px]">
+                        Changed by: <span className="font-semibold text-[#2C3636]">{item.changerName || 'Authorized User'}</span>
                       </div>
                       {item.changeNote && (
-                        <p className="text-[#F5F2EB] bg-[#161D18] p-2 rounded border border-[#8CA98C]/15 text-[11px] italic mt-1">
+                        <p className="text-[#2C3636] bg-[#F1F7F7] p-2 rounded-xl border border-[#D5E5E5] text-[11px] italic mt-1">
                           "{item.changeNote}"
                         </p>
                       )}
 
                       {/* Photo Evidence in History Trail */}
                       {item.evidencePath && (
-                        <div className="mt-2 pt-2 border-t border-[#8CA98C]/15 flex items-center justify-between">
-                          <div className="flex items-center space-x-1.5 text-[#A3D9A5] text-[11px]">
+                        <div className="mt-2 pt-2 border-t border-[#E5EDED] flex items-center justify-between">
+                          <div className="flex items-center space-x-1.5 text-[#5D6B6B] text-[11px]">
                             <Camera className="w-3.5 h-3.5 shrink-0" />
                             <span>Photo proof recorded</span>
                             {item.evidenceMetadata?.sizeBytes && (
-                              <span className="text-[#8CA98C]">
+                              <span className="text-[#5D6B6B]">
                                 ({formatFileSize(item.evidenceMetadata.sizeBytes)})
                               </span>
                             )}
@@ -1509,7 +1517,7 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
                           <button
                             type="button"
                             onClick={() => handleViewHistoryEvidence(historyTask, item)}
-                            className="inline-flex items-center space-x-1 text-xs font-semibold text-[#A3D9A5] hover:text-[#F5F2EB] bg-[#182319] hover:bg-[#202E21] px-2 py-0.5 rounded border border-[#A3D9A5]/30 transition-colors cursor-pointer"
+                            className="inline-flex items-center space-x-1 text-xs font-semibold text-[#5D6B6B] hover:text-[#2C3636] bg-[#E8F4F4] hover:bg-[#D5E5E5] px-2 py-0.5 rounded-lg border border-[#B0D7D8] transition-colors cursor-pointer"
                           >
                             <Eye className="w-3.5 h-3.5" />
                             <span>View Photo</span>
@@ -1522,10 +1530,10 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
               </div>
             )}
 
-            <div className="pt-3 border-t border-[#8CA98C]/15 flex justify-end shrink-0">
+            <div className="pt-3 border-t border-[#E5EDED] flex justify-end shrink-0">
               <button
                 onClick={() => setHistoryTask(null)}
-                className="px-4 py-1.5 rounded-lg bg-[#161D18] hover:bg-[#1C251F] text-[#8CA98C] hover:text-[#F5F2EB] text-xs font-semibold cursor-pointer"
+                className="px-4 py-1.5 rounded-xl bg-white hover:bg-[#F1F7F7] border border-[#D5E5E5] text-[#5D6B6B] hover:text-[#2C3636] text-xs font-semibold cursor-pointer"
               >
                 Close
               </button>
@@ -1536,29 +1544,29 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
 
       {/* EVIDENCE PHOTO LIGHTBOX MODAL */}
       {viewingEvidenceModal.isOpen && (
-        <div className="fixed inset-0 z-50 bg-[#0B0F0D]/85 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-[#111613] border border-[#8CA98C]/30 rounded-xl shadow-2xl max-w-2xl w-full p-5 space-y-3 animate-in fade-in duration-200 max-h-[90vh] flex flex-col text-[#F5F2EB]">
-            <div className="flex items-center justify-between pb-3 border-b border-[#8CA98C]/15 shrink-0">
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white border border-[#D5E5E5] rounded-2xl shadow-2xl max-w-2xl w-full p-5 space-y-3 animate-in fade-in duration-200 max-h-[90vh] flex flex-col text-[#2C3636]">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E5EDED] shrink-0">
               <div className="flex items-center space-x-2">
-                <Camera className="w-4 h-4 text-[#A3D9A5]" />
-                <h3 className="text-sm font-bold text-[#F5F2EB]">{viewingEvidenceModal.title}</h3>
+                <Camera className="w-4 h-4 text-[#5D6B6B]" />
+                <h3 className="text-sm font-bold text-[#2C3636]">{viewingEvidenceModal.title}</h3>
               </div>
               <button
                 onClick={() => setViewingEvidenceModal({ isOpen: false, url: null, title: '', loading: false })}
-                className="text-[#8CA98C] hover:text-[#F5F2EB] p-1 rounded-md cursor-pointer"
+                className="text-[#5D6B6B] hover:text-[#2C3636] p-1 rounded-md cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="flex-1 overflow-auto flex items-center justify-center min-h-[260px] bg-[#0B0F0D] rounded-lg p-3 border border-[#8CA98C]/15">
+            <div className="flex-1 overflow-auto flex items-center justify-center min-h-[260px] bg-[#F1F7F7] rounded-xl p-3 border border-[#D5E5E5]">
               {viewingEvidenceModal.loading ? (
-                <div className="flex items-center space-x-2 text-xs text-[#8CA98C] py-12">
-                  <RefreshCw className="w-4 h-4 animate-spin text-[#B08D57]" />
+                <div className="flex items-center space-x-2 text-xs text-[#5D6B6B] py-12">
+                  <RefreshCw className="w-4 h-4 animate-spin text-[#5D6B6B]" />
                   <span>Fetching secure evidence photo...</span>
                 </div>
               ) : viewingEvidenceModal.error ? (
-                <div className="p-4 bg-[#2E1618] border border-[#EF4444]/30 rounded-lg text-[#FCA5A5] text-xs flex items-center space-x-2">
+                <div className="p-4 bg-[#FCF1F1] border border-[#F7CBCA] rounded-xl text-[#C84B31] text-xs flex items-center space-x-2">
                   <AlertTriangle className="w-4 h-4 shrink-0" />
                   <span>{viewingEvidenceModal.error}</span>
                 </div>
@@ -1566,32 +1574,32 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
                 <img
                   src={viewingEvidenceModal.url}
                   alt="Task Completion Proof"
-                  className="max-h-[60vh] w-auto max-w-full rounded-md shadow-md object-contain"
+                  className="max-h-[60vh] w-auto max-w-full rounded-lg shadow-md object-contain"
                 />
               ) : null}
             </div>
 
             {viewingEvidenceModal.metadata && (
-              <div className="text-[11px] text-[#8CA98C] bg-[#161D18] p-2.5 rounded-lg border border-[#8CA98C]/15 flex flex-wrap gap-x-4 gap-y-1 shrink-0">
+              <div className="text-[11px] text-[#5D6B6B] bg-[#F1F7F7] p-2.5 rounded-xl border border-[#D5E5E5] flex flex-wrap gap-x-4 gap-y-1 shrink-0">
                 {viewingEvidenceModal.metadata.originalName && (
-                  <span>File: <strong className="text-[#F5F2EB]">{viewingEvidenceModal.metadata.originalName}</strong></span>
+                  <span>File: <strong className="text-[#2C3636]">{viewingEvidenceModal.metadata.originalName}</strong></span>
                 )}
                 {viewingEvidenceModal.metadata.sizeBytes && (
-                  <span>Size: <strong className="text-[#F5F2EB]">{formatFileSize(viewingEvidenceModal.metadata.sizeBytes)}</strong></span>
+                  <span>Size: <strong className="text-[#2C3636]">{formatFileSize(viewingEvidenceModal.metadata.sizeBytes)}</strong></span>
                 )}
                 {viewingEvidenceModal.metadata.uploadedAt && (
-                  <span>Uploaded: <strong className="text-[#F5F2EB]">{formatDate(viewingEvidenceModal.metadata.uploadedAt)}</strong></span>
+                  <span>Uploaded: <strong className="text-[#2C3636]">{formatDate(viewingEvidenceModal.metadata.uploadedAt)}</strong></span>
                 )}
               </div>
             )}
 
-            <div className="pt-2 border-t border-[#8CA98C]/15 flex items-center justify-between shrink-0">
-              <span className="text-[10px] text-[#8CA98C]">
+            <div className="pt-2 border-t border-[#E5EDED] flex items-center justify-between shrink-0">
+              <span className="text-[10px] text-[#5D6B6B]">
                 Signed link expires in 5 minutes.
               </span>
               <button
                 onClick={() => setViewingEvidenceModal({ isOpen: false, url: null, title: '', loading: false })}
-                className="px-4 py-1.5 rounded-lg bg-[#161D18] hover:bg-[#1C251F] text-[#8CA98C] hover:text-[#F5F2EB] text-xs font-semibold cursor-pointer"
+                className="px-4 py-1.5 rounded-xl bg-white hover:bg-[#F1F7F7] border border-[#D5E5E5] text-[#5D6B6B] hover:text-[#2C3636] text-xs font-semibold cursor-pointer shadow-2xs"
               >
                 Close
               </button>

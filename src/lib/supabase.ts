@@ -54,3 +54,37 @@ export function getSupabaseClient(): SupabaseClient | null {
 
   return cachedClient;
 }
+
+/**
+ * Safely acquires a valid, non-expired JWT access token.
+ * If the current session is close to expiry or expired, it proactively refreshes the session.
+ */
+export async function getValidAuthToken(): Promise<string | null> {
+  const client = getSupabaseClient();
+  if (!client) return null;
+
+  try {
+    const { data: { session }, error } = await client.auth.getSession();
+    if (error || !session) {
+      // Attempt proactive session refresh if refresh token exists
+      const { data: refreshed, error: refreshErr } = await client.auth.refreshSession();
+      if (refreshErr || !refreshed.session) return null;
+      return refreshed.session.access_token;
+    }
+
+    // Proactively refresh if token expires in less than 60 seconds
+    const expiresAt = session.expires_at ? session.expires_at * 1000 : 0;
+    const now = Date.now();
+    if (expiresAt > 0 && expiresAt - now < 60000) {
+      const { data: refreshed, error: refreshErr } = await client.auth.refreshSession();
+      if (!refreshErr && refreshed.session) {
+        return refreshed.session.access_token;
+      }
+    }
+
+    return session.access_token || null;
+  } catch (err) {
+    console.warn('[SITEPOINT_AUTH] Failed to acquire valid auth token:', err);
+    return null;
+  }
+}

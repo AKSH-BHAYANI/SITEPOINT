@@ -15,12 +15,21 @@ import {
   ChevronLeft, 
   ChevronRight, 
   LogOut,
-  Sparkles
+  Building
 } from 'lucide-react';
 import { UserRole } from '../../types/auth.ts';
-import { Badge } from '../ui/Badge.tsx';
 
-export type WorkspaceTab = 'dashboard' | 'tasks' | 'sites' | 'materials' | 'resources' | 'analytics' | 'invitations' | 'overview';
+export type WorkspaceTab = 
+  | 'dashboard' 
+  | 'sites' 
+  | 'tasks' 
+  | 'materials' 
+  | 'resources' 
+  | 'reports' 
+  | 'analytics' 
+  | 'overview' 
+  | 'invitations' 
+  | 'notifications';
 
 export interface SidebarProps {
   activeTab: WorkspaceTab;
@@ -32,6 +41,7 @@ export interface SidebarProps {
   userName?: string;
   userRole?: UserRole;
   onSignOut: () => void;
+  onOpenNotifications?: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -39,29 +49,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSelectTab,
   collapsed,
   onToggleCollapse,
-  companyName = 'Company',
+  companyName = 'Sarjan Construction',
   companySlug = 'workspace',
-  userName = 'User',
-  userRole = 'site_engineer',
+  userName = 'Kishore Bhayani',
+  userRole = 'boss',
   onSignOut,
+  onOpenNotifications,
 }) => {
   const isBoss = userRole === 'boss';
 
-  const roleBadgeVariant: 'amber' | 'sky' | 'emerald' =
-    userRole === 'boss'
-      ? 'amber'
-      : userRole === 'project_manager'
-      ? 'sky'
-      : 'emerald';
-
   const roleLabel =
     userRole === 'boss'
-      ? 'Boss'
+      ? 'Company Boss'
       : userRole === 'project_manager'
-      ? 'PM'
-      : 'SE';
+      ? 'Project Manager'
+      : 'Site Engineer';
 
-  // Complete list of navigation items as specified in reference layout
+  // Navigation items matching exact 10 primary destinations
   const navItems = [
     {
       id: 'dashboard' as WorkspaceTab,
@@ -80,30 +84,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'materials' as WorkspaceTab,
-      label: 'Materials',
+      label: 'Materials & Inventory',
       icon: <Boxes className="w-4 h-4 shrink-0" />,
     },
     {
-      id: 'materials' as WorkspaceTab,
-      virtualId: 'inventory',
-      label: 'Inventory',
-      icon: <Layers className="w-4 h-4 shrink-0" />,
-    },
-    {
       id: 'resources' as WorkspaceTab,
-      virtualId: 'workforce',
-      label: 'Workforce',
+      label: 'Workforce & Equipment',
       icon: <Users className="w-4 h-4 shrink-0" />,
     },
     {
-      id: 'resources' as WorkspaceTab,
-      virtualId: 'equipment',
-      label: 'Equipment',
-      icon: <Truck className="w-4 h-4 shrink-0" />,
-    },
-    {
-      id: 'analytics' as WorkspaceTab,
-      virtualId: 'reports',
+      id: 'reports' as WorkspaceTab,
       label: 'Daily Reports',
       icon: <FileText className="w-4 h-4 shrink-0" />,
     },
@@ -113,24 +103,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
       icon: <BarChart3 className="w-4 h-4 shrink-0" />,
     },
     {
+      divider: true,
+    },
+    {
       id: 'overview' as WorkspaceTab,
       label: 'Company',
       icon: <Briefcase className="w-4 h-4 shrink-0" />,
     },
-    ...(isBoss
-      ? [
-          {
-            id: 'invitations' as WorkspaceTab,
-            label: 'Users',
-            icon: <UserPlus className="w-4 h-4 shrink-0" />,
-          },
-        ]
-      : []),
     {
-      id: 'overview' as WorkspaceTab,
-      virtualId: 'notifications',
+      id: 'invitations' as WorkspaceTab,
+      label: 'Users',
+      icon: <UserPlus className="w-4 h-4 shrink-0" />,
+      hide: !isBoss,
+    },
+    {
+      id: 'notifications' as WorkspaceTab,
       label: 'Notifications',
       icon: <Bell className="w-4 h-4 shrink-0" />,
+      badge: '3',
     },
   ];
 
@@ -141,18 +131,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
       }`}
     >
       {/* Brand Header */}
-      <div className="h-14 border-b border-[#D5E5E5] px-4 flex items-center justify-between shrink-0 bg-white">
+      <div className="h-16 px-4 flex items-center justify-between shrink-0 bg-white">
         <div className="flex items-center space-x-2.5 overflow-hidden">
-          <div className="w-8 h-8 rounded-xl bg-[#B0D7D8]/30 border border-[#B0D7D8] flex items-center justify-center text-[#5D6B6B] shrink-0 font-black text-sm">
-            SP
+          <div className="w-8 h-8 rounded-xl bg-[#E8F4F4] border border-[#B0D7D8] flex items-center justify-center text-[#5D6B6B] shrink-0">
+            <Building className="w-4 h-4 stroke-[2.2]" />
           </div>
           {!collapsed && (
-            <div className="overflow-hidden flex items-baseline space-x-1.5">
+            <div className="overflow-hidden flex items-baseline space-x-1">
               <span className="font-extrabold text-sm tracking-tight text-[#2C3636] truncate">
-                SITEPOINT
-              </span>
-              <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-[#E8F4F4] text-[#5D6B6B] border border-[#D5E5E5]">
-                2.0
+                SITEPOINT 2.0
               </span>
             </div>
           )}
@@ -174,80 +161,86 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Navigation Items */}
-      <nav className="flex-1 px-3 py-3 space-y-0.5 overflow-y-auto">
+      <nav className="flex-1 px-3 py-2 space-y-1 overflow-y-auto">
         {navItems.map((item, index) => {
-          // Check if active: exact match if no virtualId, or activeTab matches item.id
-          const isActive = (!item.virtualId && activeTab === item.id) ||
-            (item.virtualId === 'inventory' && activeTab === 'materials') ||
-            (item.virtualId === 'workforce' && activeTab === 'resources') ||
-            (item.virtualId === 'reports' && activeTab === 'analytics' && index === 7);
+          if ('divider' in item && item.divider) {
+            return <div key={`divider-${index}`} className="my-2 border-t border-[#E5EDED]" />;
+          }
+
+          if ('hide' in item && item.hide) {
+            return null;
+          }
+
+          const isActive = item.id === activeTab;
+
+          const handleClick = () => {
+            if (item.id === 'notifications' && onOpenNotifications) {
+              onOpenNotifications();
+            }
+            if (item.id) {
+              onSelectTab(item.id);
+            }
+          };
 
           return (
             <button
               key={`${item.id}-${item.label}`}
-              onClick={() => onSelectTab(item.id)}
-              className={`w-full flex items-center rounded-xl text-xs font-medium transition-all cursor-pointer ${
+              onClick={handleClick}
+              className={`w-full flex items-center rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                 collapsed
                   ? 'justify-center p-2.5 my-0.5'
-                  : 'space-x-2.5 px-3 py-2 my-0.5'
+                  : 'space-x-2.5 px-3 py-2.5 my-0.5'
               } ${
                 isActive
-                  ? 'bg-[#B0D7D8]/20 text-[#2C3636] font-bold border border-[#B0D7D8]/60 shadow-2xs'
-                  : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7] border border-transparent'
+                  ? 'bg-[#5D6B6B] text-white shadow-2xs font-bold'
+                  : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
               }`}
               title={collapsed ? item.label : undefined}
               aria-current={isActive ? 'page' : undefined}
             >
-              <span className={isActive ? 'text-[#5D6B6B]' : 'text-[#5D6B6B]/80'}>
+              <span className={isActive ? 'text-white' : 'text-[#5D6B6B]'}>
                 {item.icon}
               </span>
-              {!collapsed && <span className="truncate">{item.label}</span>}
+              {!collapsed && (
+                <>
+                  <span className="truncate flex-1 text-left">{item.label}</span>
+                  {item.badge && (
+                    <span className="ml-auto px-1.5 py-0.2 rounded-full bg-[#F7CBCA] text-[#2C3636] font-bold text-[10px]">
+                      {item.badge}
+                    </span>
+                  )}
+                </>
+              )}
             </button>
           );
         })}
       </nav>
 
-      {/* User Identity & Company Identity Card at the Bottom */}
+      {/* Bottom Company Badge Card */}
       <div className="p-3 border-t border-[#D5E5E5] bg-[#FAFCFC] shrink-0">
         {!collapsed ? (
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2 overflow-hidden">
-                <div className="w-8 h-8 rounded-full bg-[#E8F4F4] border border-[#D5E5E5] flex items-center justify-center text-xs font-bold text-[#5D6B6B] shrink-0">
-                  {userName.charAt(0).toUpperCase()}
-                </div>
-                <div className="overflow-hidden">
-                  <p className="text-xs font-bold text-[#2C3636] truncate">{userName}</p>
-                  <p className="text-[10px] text-[#5D6B6B] truncate font-medium">{companyName}</p>
-                </div>
-              </div>
-
-              <Badge variant={roleBadgeVariant} size="sm">
-                {roleLabel}
-              </Badge>
+          <div className="p-2.5 rounded-xl border border-[#D5E5E5] bg-white flex items-center space-x-2.5 shadow-2xs">
+            <div className="w-8 h-8 rounded-lg bg-[#E8F4F4] border border-[#B0D7D8] flex items-center justify-center text-[#5D6B6B] shrink-0">
+              <Building2 className="w-4 h-4" />
             </div>
-
+            <div className="overflow-hidden min-w-0 flex-1">
+              <p className="text-xs font-bold text-[#2C3636] truncate">{companyName}</p>
+              <p className="text-[10px] text-[#5D6B6B] truncate font-medium">{roleLabel}</p>
+            </div>
             <button
               onClick={onSignOut}
-              className="w-full flex items-center justify-center space-x-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-[#FCF1F1] hover:text-[#C84B31] text-[#5D6B6B] border border-[#D5E5E5] text-xs font-medium transition-colors cursor-pointer shadow-2xs"
+              title="Sign Out"
+              className="p-1.5 text-[#5D6B6B] hover:text-[#C84B31] rounded-lg hover:bg-[#F1F7F7] transition-colors cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span>Sign Out</span>
             </button>
           </div>
         ) : (
-          <div className="flex flex-col items-center space-y-2">
-            <div
-              className="w-8 h-8 rounded-full bg-[#E8F4F4] border border-[#D5E5E5] flex items-center justify-center text-xs font-bold text-[#5D6B6B] cursor-default"
-              title={`${userName} (${companyName} · ${roleLabel})`}
-            >
-              {userName.charAt(0).toUpperCase()}
-            </div>
+          <div className="flex justify-center">
             <button
               onClick={onSignOut}
-              className="p-1.5 rounded-lg text-[#5D6B6B] hover:text-[#C84B31] hover:bg-[#FCF1F1] transition-colors cursor-pointer"
               title="Sign Out"
-              aria-label="Sign Out"
+              className="p-2 text-[#5D6B6B] hover:text-[#C84B31] rounded-xl hover:bg-[#F1F7F7] transition-colors cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
             </button>

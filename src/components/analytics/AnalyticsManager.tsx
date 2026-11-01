@@ -4,7 +4,7 @@ import { UserRole } from '../../types/auth.ts';
 import { SiteAnalyticsData, CompanyAnalyticsData, AnalyticsPeriodKey } from '../../types/analytics.ts';
 import { SiteAnalyticsDashboard } from './SiteAnalyticsDashboard.tsx';
 import { CompanyAnalyticsDashboard } from './CompanyAnalyticsDashboard.tsx';
-import { getSupabaseClient } from '../../lib/supabase.ts';
+import { getSupabaseClient, getValidAuthToken } from '../../lib/supabase.ts';
 import { 
   Building2, 
   BarChart3, 
@@ -73,10 +73,7 @@ export const AnalyticsManager: React.FC<AnalyticsManagerProps> = ({
 
   // Helper to fetch authorization bearer token
   const getAuthToken = async (): Promise<string | null> => {
-    const supabase = getSupabaseClient();
-    if (!supabase) return null;
-    const { data: { session } } = await supabase.auth.getSession();
-    return session?.access_token || null;
+    return await getValidAuthToken();
   };
 
   // Fetch Site Analytics
@@ -190,18 +187,18 @@ export const AnalyticsManager: React.FC<AnalyticsManagerProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 font-sans">
       {/* PERSPECTIVE & SCOPE SELECTOR BAR */}
-      <div className="p-3 rounded-xl bg-[#1F2A1F] border border-[#8CA98C]/25 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+      <div className="p-4 rounded-2xl bg-white border border-[#D5E5E5] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
         <div className="flex items-center space-x-2.5">
-          <div className="w-7 h-7 rounded-md bg-[#3E5A3F] border border-[#B08D57]/40 flex items-center justify-center text-[#D9C7A3]">
+          <div className="w-8 h-8 rounded-xl bg-[#E8F4F4] border border-[#B0D7D8] flex items-center justify-center text-[#5D6B6B]">
             <BarChart3 className="w-4 h-4" />
           </div>
           <div>
-            <span className="text-[#8CA98C] font-semibold block text-[11px] uppercase tracking-wider">
+            <span className="text-[#5D6B6B] font-bold block text-[10px] uppercase tracking-wider">
               Analytics Intelligence Console
             </span>
-            <span className="font-bold text-[#F5F2EB] text-xs">
+            <span className="font-extrabold text-[#2C3636] text-xs sm:text-sm">
               {viewMode === 'company' ? 'Company Portfolio Overview' : siteData?.siteInfo.name || 'Site Deep-Dive'}
             </span>
           </div>
@@ -210,14 +207,14 @@ export const AnalyticsManager: React.FC<AnalyticsManagerProps> = ({
         <div className="flex flex-wrap items-center gap-2">
           {/* View Mode Switcher */}
           {canViewCompanyComparison && (
-            <div className="flex items-center gap-1 bg-[#141C15] p-1 rounded-lg border border-[#8CA98C]/20">
+            <div className="flex items-center gap-1 bg-[#F1F7F7] p-1 rounded-xl border border-[#D5E5E5]">
               <button
                 type="button"
                 onClick={() => setViewMode('company')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   viewMode === 'company'
-                    ? 'bg-[#B08D57] text-[#0B0F0D] font-bold shadow-xs'
-                    : 'text-[#8CA98C] hover:text-[#F5F2EB]'
+                    ? 'bg-[#5D6B6B] text-white font-bold shadow-2xs'
+                    : 'text-[#5D6B6B] hover:text-[#2C3636]'
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
@@ -227,10 +224,10 @@ export const AnalyticsManager: React.FC<AnalyticsManagerProps> = ({
               <button
                 type="button"
                 onClick={() => setViewMode('site')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   viewMode === 'site'
-                    ? 'bg-[#3E5A3F] text-[#F5F2EB] font-bold border border-[#8CA98C]/40 shadow-xs'
-                    : 'text-[#8CA98C] hover:text-[#F5F2EB]'
+                    ? 'bg-[#5D6B6B] text-white font-bold shadow-2xs'
+                    : 'text-[#5D6B6B] hover:text-[#2C3636]'
                 }`}
               >
                 <Building2 className="w-3.5 h-3.5" />
@@ -241,8 +238,8 @@ export const AnalyticsManager: React.FC<AnalyticsManagerProps> = ({
 
           {/* Active Site Dropdown when in Site mode */}
           {viewMode === 'site' && sites.length > 0 && (
-            <div className="flex items-center gap-2 bg-[#141C15] px-2.5 py-1.5 rounded-lg border border-[#8CA98C]/25">
-              <span className="text-[#8CA98C] text-[11px] font-medium hidden sm:inline">Active Site:</span>
+            <div className="flex items-center gap-2 bg-[#F1F7F7] px-3 py-1.5 rounded-xl border border-[#D5E5E5]">
+              <span className="text-[#5D6B6B] text-[11px] font-bold hidden sm:inline">Active Site:</span>
               <select
                 value={activeSiteId || ''}
                 onChange={(e) => {
@@ -250,10 +247,10 @@ export const AnalyticsManager: React.FC<AnalyticsManagerProps> = ({
                   setActiveSiteId(sId);
                   setSelectedSiteId(sId);
                 }}
-                className="bg-transparent text-xs font-bold text-[#F5F2EB] focus:outline-hidden cursor-pointer"
+                className="bg-transparent text-xs font-bold text-[#2C3636] focus:outline-none cursor-pointer appearance-none"
               >
                 {sites.map((s) => (
-                  <option key={s.id} value={s.id} className="bg-[#1F2A1F] text-[#F5F2EB]">
+                  <option key={s.id} value={s.id} className="bg-white text-[#2C3636]">
                     {s.name} ({s.code})
                   </option>
                 ))}
@@ -265,17 +262,17 @@ export const AnalyticsManager: React.FC<AnalyticsManagerProps> = ({
 
       {/* ERROR STATE */}
       {error && (
-        <div className="p-4 rounded-xl bg-[#E07A5F]/15 border border-[#E07A5F]/40 text-xs text-[#F5F2EB] flex items-center justify-between gap-3">
+        <div className="p-4 rounded-2xl bg-[#FCF1F1] border border-[#F7CBCA] text-xs text-[#C84B31] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <AlertCircle className="w-5 h-5 text-[#E07A5F] shrink-0" />
+            <AlertCircle className="w-5 h-5 text-[#C84B31] shrink-0" />
             <div>
-              <span className="font-bold block">Analytics Engine Error</span>
-              <span className="text-[#8CA98C]">{error}</span>
+              <span className="font-bold block">Analytics Error</span>
+              <span className="text-[#5D6B6B]">{error}</span>
             </div>
           </div>
           <button
             onClick={handleManualRefresh}
-            className="px-3 py-1.5 rounded-md bg-[#243625] text-xs font-semibold hover:bg-[#3E5A3F] border border-[#8CA98C]/30 cursor-pointer"
+            className="px-3.5 py-1.5 rounded-xl bg-white text-xs font-bold text-[#C84B31] border border-[#F7CBCA] hover:bg-[#FDF6F6] cursor-pointer"
           >
             Retry
           </button>
@@ -285,8 +282,8 @@ export const AnalyticsManager: React.FC<AnalyticsManagerProps> = ({
       {/* LOADING STATE */}
       {loading && !refreshing && (
         <div className="py-20 flex flex-col items-center justify-center space-y-3">
-          <RefreshCw className="w-8 h-8 text-[#B08D57] animate-spin" />
-          <div className="text-xs text-[#8CA98C] font-mono">
+          <RefreshCw className="w-8 h-8 text-[#5D6B6B] animate-spin" />
+          <div className="text-xs text-[#5D6B6B] font-mono">
             Aggregating site operations and telemetry intelligence...
           </div>
         </div>
@@ -318,10 +315,12 @@ export const AnalyticsManager: React.FC<AnalyticsManagerProps> = ({
 
       {/* NO SITES STATE */}
       {!loading && !error && sites.length === 0 && (
-        <div className="p-12 text-center rounded-xl bg-[#1F2A1F] border border-[#8CA98C]/20 space-y-3">
-          <Building2 className="w-10 h-10 text-[#8CA98C] mx-auto" />
-          <h3 className="text-base font-bold text-[#F5F2EB]">No Construction Sites Available</h3>
-          <p className="text-xs text-[#8CA98C] max-w-sm mx-auto">
+        <div className="p-12 text-center rounded-2xl bg-white border border-[#D5E5E5] space-y-3 shadow-2xs">
+          <div className="w-12 h-12 rounded-full bg-[#F1F7F7] border border-[#D5E5E5] text-[#5D6B6B] flex items-center justify-center mx-auto mb-3">
+            <Building2 className="w-6 h-6" />
+          </div>
+          <h3 className="text-base font-bold text-[#2C3636]">No Construction Sites Available</h3>
+          <p className="text-xs text-[#5D6B6B] max-w-sm mx-auto">
             {isBoss
               ? 'Create a construction site in the Sites module to unlock real-time site performance intelligence.'
               : 'You are not assigned to any active construction sites. Contact your company administrator.'}
@@ -329,7 +328,7 @@ export const AnalyticsManager: React.FC<AnalyticsManagerProps> = ({
           {isBoss && onNavigateTab && (
             <button
               onClick={() => onNavigateTab('sites')}
-              className="mt-2 px-4 py-2 rounded-lg bg-[#B08D57] text-[#0B0F0D] text-xs font-bold hover:bg-[#C29E68] cursor-pointer"
+              className="mt-2 px-4 py-2 rounded-xl bg-[#5D6B6B] hover:bg-[#4A5757] text-white text-xs font-bold cursor-pointer shadow-2xs"
             >
               Go to Sites Management
             </button>

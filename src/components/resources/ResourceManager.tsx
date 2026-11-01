@@ -1,5 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { Users, Truck, LayoutDashboard, HardHat, RefreshCw, AlertCircle } from 'lucide-react';
+import { 
+  Users, 
+  Truck, 
+  LayoutDashboard, 
+  HardHat, 
+  RefreshCw, 
+  AlertCircle,
+  Calendar,
+  ArrowRightLeft,
+  Wrench,
+  CheckCircle2
+} from 'lucide-react';
 import { UserRole } from '../../types/auth.ts';
 import { Site } from '../../types/site.ts';
 import { PageHeader } from '../shell/PageHeader.tsx';
@@ -14,26 +25,49 @@ interface ResourceManagerProps {
   userRole?: UserRole;
   currentUserId?: string;
   initialSiteId?: string | null;
+  initialSubtab?: string;
+  onSubtabChange?: (subtab: string) => void;
   onNavigateSites?: () => void;
   onNavigateMaterials?: () => void;
 }
 
-export type ResourceSubTab = 'attendance' | 'equipment' | 'overview';
+export type ResourceSubTab = 'workforce' | 'attendance' | 'equipment' | 'movements' | 'maintenance' | 'overview';
 
 export const ResourceManager: React.FC<ResourceManagerProps> = ({
   userRole = 'site_engineer',
   currentUserId,
   initialSiteId,
+  initialSubtab,
+  onSubtabChange,
   onNavigateSites,
   onNavigateMaterials,
 }) => {
-  const [activeTab, setActiveTab] = useState<ResourceSubTab>('attendance');
+  const [activeTab, setActiveTab] = useState<ResourceSubTab>(() => {
+    if (initialSubtab && ['workforce', 'attendance', 'equipment', 'movements', 'maintenance', 'overview'].includes(initialSubtab)) {
+      return initialSubtab as ResourceSubTab;
+    }
+    return 'workforce';
+  });
+
   const [sites, setSites] = useState<Site[]>([]);
   const [selectedSiteId, setSelectedSiteId] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
   const { selectedSiteId: globalSiteId } = useSiteContext();
+
+  useEffect(() => {
+    if (initialSubtab && ['workforce', 'attendance', 'equipment', 'movements', 'maintenance', 'overview'].includes(initialSubtab)) {
+      setActiveTab(initialSubtab as ResourceSubTab);
+    }
+  }, [initialSubtab]);
+
+  const handleTabChange = (tab: ResourceSubTab) => {
+    setActiveTab(tab);
+    if (onSubtabChange) {
+      onSubtabChange(tab);
+    }
+  };
 
   useEffect(() => {
     if (globalSiteId && globalSiteId !== 'all' && globalSiteId !== selectedSiteId) {
@@ -81,11 +115,11 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
     : 'emerald';
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 font-sans">
       {/* Page Header */}
       <PageHeader
-        title="Workforce, Equipment & Resource Management"
-        description="Daily jobsite labor attendance roll-call, craft worker rosters, heavy equipment register, breakdown reports, and cross-site resource visibility."
+        title="Workforce & Equipment Management"
+        description="Daily jobsite labor attendance roll-call, craft worker rosters, heavy equipment register, location transfers, and maintenance logs."
         badge={
           <Badge variant={roleVariant} size="sm">
             {roleTitle}
@@ -94,54 +128,90 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
       />
 
       {error && (
-        <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center space-x-2">
-          <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
+        <div className="p-3.5 rounded-2xl bg-[#FCF1F1] border border-[#F7CBCA] text-[#C84B31] text-xs font-semibold flex items-center space-x-2">
+          <AlertCircle className="w-4 h-4 shrink-0 text-[#C84B31]" />
           <span>{error}</span>
         </div>
       )}
 
-      {/* Tabs Navigation */}
-      <div className="flex border-b border-[#8CA98C]/15 gap-1 bg-[#111613] px-3 pt-2.5 rounded-t-xl border-t border-x shadow-xs">
+      {/* Tabs Navigation in Strict Pastel Palette */}
+      <div className="flex flex-wrap items-center gap-1.5 bg-white p-2 rounded-2xl border border-[#D5E5E5] shadow-2xs">
         <button
-          onClick={() => setActiveTab('attendance')}
-          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold border-b-2 transition-all cursor-pointer ${
-            activeTab === 'attendance'
-              ? 'border-[#B08D57] text-[#F5F2EB] bg-[#141C15] rounded-t-md'
-              : 'border-transparent text-[#8CA98C] hover:text-[#F5F2EB] hover:bg-[#141C15]/40 rounded-t-md'
+          onClick={() => handleTabChange('workforce')}
+          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+            activeTab === 'workforce'
+              ? 'bg-[#5D6B6B] text-white shadow-2xs font-bold'
+              : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
           }`}
         >
           <Users className="w-3.5 h-3.5" />
-          <span>Workers & Daily Attendance</span>
+          <span>Workforce</span>
         </button>
 
         <button
-          onClick={() => setActiveTab('equipment')}
-          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold border-b-2 transition-all cursor-pointer ${
+          onClick={() => handleTabChange('attendance')}
+          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+            activeTab === 'attendance'
+              ? 'bg-[#5D6B6B] text-white shadow-2xs font-bold'
+              : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
+          }`}
+        >
+          <Calendar className="w-3.5 h-3.5" />
+          <span>Attendance</span>
+        </button>
+
+        <button
+          onClick={() => handleTabChange('equipment')}
+          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
             activeTab === 'equipment'
-              ? 'border-[#B08D57] text-[#F5F2EB] bg-[#141C15] rounded-t-md'
-              : 'border-transparent text-[#8CA98C] hover:text-[#F5F2EB] hover:bg-[#141C15]/40 rounded-t-md'
+              ? 'bg-[#5D6B6B] text-white shadow-2xs font-bold'
+              : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
           }`}
         >
           <Truck className="w-3.5 h-3.5" />
-          <span>Equipment Fleet Register</span>
+          <span>Equipment</span>
         </button>
 
         <button
-          onClick={() => setActiveTab('overview')}
-          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold border-b-2 transition-all cursor-pointer ${
+          onClick={() => handleTabChange('movements')}
+          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+            activeTab === 'movements'
+              ? 'bg-[#5D6B6B] text-white shadow-2xs font-bold'
+              : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
+          }`}
+        >
+          <ArrowRightLeft className="w-3.5 h-3.5" />
+          <span>Equipment Movements</span>
+        </button>
+
+        <button
+          onClick={() => handleTabChange('maintenance')}
+          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+            activeTab === 'maintenance'
+              ? 'bg-[#5D6B6B] text-white shadow-2xs font-bold'
+              : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
+          }`}
+        >
+          <Wrench className="w-3.5 h-3.5" />
+          <span>Maintenance History</span>
+        </button>
+
+        <button
+          onClick={() => handleTabChange('overview')}
+          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
             activeTab === 'overview'
-              ? 'border-[#B08D57] text-[#F5F2EB] bg-[#141C15] rounded-t-md'
-              : 'border-transparent text-[#8CA98C] hover:text-[#F5F2EB] hover:bg-[#141C15]/40 rounded-t-md'
+              ? 'bg-[#5D6B6B] text-white shadow-2xs font-bold'
+              : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
           }`}
         >
           <LayoutDashboard className="w-3.5 h-3.5" />
-          <span>Cross-Site Resource Overview</span>
+          <span>Resource Overview</span>
         </button>
       </div>
 
       {/* Tab Panels */}
       <div>
-        {activeTab === 'attendance' && (
+        {(activeTab === 'workforce' || activeTab === 'attendance') && (
           <WorkersAttendanceTab
             userRole={userRole}
             currentUserId={currentUserId}
@@ -151,7 +221,7 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
           />
         )}
 
-        {activeTab === 'equipment' && (
+        {(activeTab === 'equipment' || activeTab === 'movements' || activeTab === 'maintenance') && (
           <EquipmentRegisterTab
             userRole={userRole}
             sites={sites}
@@ -164,7 +234,8 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
           <ResourceOverviewTab
             onSelectSite={(siteId, subTab) => {
               setSelectedSiteId(siteId);
-              if (subTab) setActiveTab(subTab);
+              if (subTab === 'attendance') handleTabChange('attendance');
+              else if (subTab === 'equipment') handleTabChange('equipment');
             }}
             onNavigateMaterials={onNavigateMaterials}
           />

@@ -1,19 +1,20 @@
 import React, { useEffect } from 'react';
 import { 
   X, 
-  HardHat, 
-  ClipboardList, 
   Building, 
-  UserPlus, 
-  ShieldCheck, 
   Building2, 
+  CheckSquare, 
+  Boxes, 
+  Users, 
+  FileText, 
+  BarChart3, 
+  Briefcase, 
+  UserPlus, 
+  Bell, 
   LogOut, 
-  Boxes,
-  BarChart3,
   LayoutDashboard
 } from 'lucide-react';
 import { UserRole } from '../../types/auth.ts';
-import { Badge } from '../ui/Badge.tsx';
 import { WorkspaceTab } from './Sidebar.tsx';
 
 export interface MobileNavDrawerProps {
@@ -26,6 +27,7 @@ export interface MobileNavDrawerProps {
   userName?: string;
   userRole?: UserRole;
   onSignOut: () => void;
+  onOpenNotifications?: () => void;
 }
 
 export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
@@ -33,11 +35,12 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
   onClose,
   activeTab,
   onSelectTab,
-  companyName = 'Company',
+  companyName = 'Sarjan Construction',
   companySlug = 'workspace',
-  userName = 'User',
-  userRole = 'site_engineer',
+  userName = 'Kishore Bhayani',
+  userRole = 'boss',
   onSignOut,
+  onOpenNotifications,
 }) => {
   const isBoss = userRole === 'boss';
 
@@ -73,77 +76,81 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
       ? 'Project Manager'
       : 'Site Engineer';
 
-  const roleBadgeVariant: 'amber' | 'sky' | 'emerald' =
-    userRole === 'boss'
-      ? 'amber'
-      : userRole === 'project_manager'
-      ? 'sky'
-      : 'emerald';
+  const userInitials = userName
+    .split(' ')
+    .map((n) => n[0])
+    .join('')
+    .toUpperCase()
+    .slice(0, 2) || 'KB';
 
+  // Exactly 10 primary destinations
   const navItems = [
     {
-      group: 'Operations',
-      items: [
-        {
-          id: 'dashboard' as WorkspaceTab,
-          label: 'Executive Dashboard',
-          icon: <LayoutDashboard className="w-4 h-4" />,
-        },
-        {
-          id: 'tasks' as WorkspaceTab,
-          label: 'Task Management',
-          icon: <ClipboardList className="w-4 h-4" />,
-        },
-        {
-          id: 'sites' as WorkspaceTab,
-          label: 'Construction Sites',
-          icon: <Building className="w-4 h-4" />,
-        },
-        {
-          id: 'materials' as WorkspaceTab,
-          label: 'Materials & Inventory',
-          icon: <Boxes className="w-4 h-4" />,
-        },
-        {
-          id: 'resources' as WorkspaceTab,
-          label: 'Workforce & Equipment',
-          icon: <HardHat className="w-4 h-4" />,
-        },
-        {
-          id: 'analytics' as WorkspaceTab,
-          label: 'Performance Analytics',
-          icon: <BarChart3 className="w-4 h-4" />,
-        },
-      ],
+      id: 'dashboard' as WorkspaceTab,
+      label: 'Overview',
+      icon: <LayoutDashboard className="w-4 h-4 shrink-0" />,
     },
-    ...(isBoss
-      ? [
-          {
-            group: 'Administration',
-            items: [
-              {
-                id: 'invitations' as WorkspaceTab,
-                label: 'Team Invitations',
-                icon: <UserPlus className="w-4 h-4" />,
-              },
-            ],
-          },
-        ]
-      : []),
     {
-      group: 'Governance',
-      items: [
-        {
-          id: 'overview' as WorkspaceTab,
-          label: 'Workspace & Security',
-          icon: <ShieldCheck className="w-4 h-4" />,
-        },
-      ],
+      id: 'sites' as WorkspaceTab,
+      label: 'Sites',
+      icon: <Building2 className="w-4 h-4 shrink-0" />,
+    },
+    {
+      id: 'tasks' as WorkspaceTab,
+      label: 'Tasks',
+      icon: <CheckSquare className="w-4 h-4 shrink-0" />,
+    },
+    {
+      id: 'materials' as WorkspaceTab,
+      label: 'Materials & Inventory',
+      icon: <Boxes className="w-4 h-4 shrink-0" />,
+    },
+    {
+      id: 'resources' as WorkspaceTab,
+      label: 'Workforce & Equipment',
+      icon: <Users className="w-4 h-4 shrink-0" />,
+    },
+    {
+      id: 'reports' as WorkspaceTab,
+      label: 'Daily Reports',
+      icon: <FileText className="w-4 h-4 shrink-0" />,
+    },
+    {
+      id: 'analytics' as WorkspaceTab,
+      label: 'Analytics',
+      icon: <BarChart3 className="w-4 h-4 shrink-0" />,
+    },
+    {
+      divider: true,
+    },
+    {
+      id: 'overview' as WorkspaceTab,
+      label: 'Company',
+      icon: <Briefcase className="w-4 h-4 shrink-0" />,
+    },
+    {
+      id: 'invitations' as WorkspaceTab,
+      label: 'Users',
+      icon: <UserPlus className="w-4 h-4 shrink-0" />,
+      hide: !isBoss,
+    },
+    {
+      id: 'notifications' as WorkspaceTab,
+      label: 'Notifications',
+      icon: <Bell className="w-4 h-4 shrink-0" />,
+      badge: '3',
     },
   ];
 
-  const handleItemClick = (tab: WorkspaceTab) => {
-    onSelectTab(tab);
+  const handleItemClick = (id: WorkspaceTab) => {
+    if (id === 'notifications') {
+      if (onOpenNotifications) {
+        onOpenNotifications();
+      }
+      onSelectTab('notifications');
+    } else {
+      onSelectTab(id);
+    }
     onClose();
   };
 
@@ -155,32 +162,32 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
     >
       {/* Dimmed backdrop */}
       <div
-        className="fixed inset-0 bg-[#0B0F0D]/80 backdrop-blur-xs transition-opacity duration-200"
+        className="fixed inset-0 bg-[#2C3636]/40 backdrop-blur-xs transition-opacity duration-200"
         onClick={onClose}
         aria-hidden="true"
       />
 
       {/* Slide-over panel */}
-      <div className="relative w-72 max-w-[80vw] bg-[#1F2A1F] border-r border-[#8CA98C]/20 text-[#F5F2EB] flex flex-col h-full shadow-2xl z-10 animate-in slide-in-from-left duration-200">
+      <div className="relative w-72 max-w-[80vw] bg-white border-r border-[#D5E5E5] text-[#2C3636] flex flex-col h-full shadow-2xl z-10 animate-in slide-in-from-left duration-200 font-sans">
         {/* Header */}
-        <div className="h-14 border-b border-[#8CA98C]/20 px-4 flex items-center justify-between shrink-0 bg-[#182319]">
+        <div className="h-16 border-b border-[#D5E5E5] px-4 flex items-center justify-between shrink-0 bg-white">
           <div className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#3E5A3F] border border-[#B08D57]/40 flex items-center justify-center text-[#D9C7A3]">
-              <HardHat className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-xl bg-[#E8F4F4] border border-[#B0D7D8] flex items-center justify-center text-[#5D6B6B]">
+              <Building className="w-4 h-4 stroke-[2.2]" />
             </div>
             <div>
-              <span className="font-extrabold text-sm tracking-wider text-[#F5F2EB] block">
-                SITEPOINT
+              <span className="font-extrabold text-sm tracking-tight text-[#2C3636] block">
+                SITEPOINT 2.0
               </span>
-              <span className="text-[10px] text-[#8CA98C] uppercase tracking-widest font-semibold block">
-                Forest & Earth Edition
+              <span className="text-[10px] text-[#5D6B6B] font-semibold block">
+                Construction Management
               </span>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#8CA98C] hover:text-[#F5F2EB] hover:bg-[#3E5A3F]/50 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7] transition-colors cursor-pointer"
             aria-label="Close navigation"
           >
             <X className="w-5 h-5" />
@@ -188,65 +195,71 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
         </div>
 
         {/* Organization Banner */}
-        <div className="p-3 mx-3 mt-3 rounded-lg bg-[#162017] border border-[#8CA98C]/20">
+        <div className="p-3 mx-3 mt-3 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5]">
           <div className="flex items-center space-x-2">
-            <Building2 className="w-4 h-4 text-[#B08D57] shrink-0" />
+            <div className="w-7 h-7 rounded-lg bg-[#E8F4F4] border border-[#B0D7D8] flex items-center justify-center text-[#5D6B6B] shrink-0">
+              <Building2 className="w-3.5 h-3.5" />
+            </div>
             <div className="overflow-hidden flex-1">
-              <p className="text-xs font-bold text-[#F5F2EB] truncate">{companyName}</p>
-              <p className="text-[10px] text-[#D9C7A3] font-mono truncate">{companySlug}</p>
+              <p className="text-xs font-bold text-[#2C3636] truncate">{companyName}</p>
+              <p className="text-[10px] text-[#5D6B6B] font-mono truncate">{companySlug}</p>
             </div>
           </div>
         </div>
 
-        {/* Navigation Groups */}
-        <nav className="flex-1 px-3 py-4 space-y-5 overflow-y-auto">
-          {navItems.map((group) => (
-            <div key={group.group} className="space-y-1">
-              <h3 className="px-3 text-[10px] font-bold text-[#8CA98C] uppercase tracking-wider">
-                {group.group}
-              </h3>
-              <ul className="space-y-0.5">
-                {group.items.map((item) => {
-                  const isActive = activeTab === item.id;
-                  return (
-                    <li key={item.id}>
-                      <button
-                        onClick={() => handleItemClick(item.id)}
-                        className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                          isActive
-                            ? 'bg-[#3E5A3F] text-[#F5F2EB] font-bold border-l-4 border-[#B08D57] shadow-2xs'
-                            : 'text-[#C9D6C9] hover:text-[#F5F2EB] hover:bg-[#3E5A3F]/40 border-l-4 border-transparent'
-                        }`}
-                      >
-                        <span className={isActive ? 'text-[#D9C7A3]' : 'text-[#8CA98C]'}>
-                          {item.icon}
-                        </span>
-                        <span>{item.label}</span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
+        {/* Navigation Items */}
+        <nav className="flex-1 px-3 py-3 space-y-1 overflow-y-auto">
+          {navItems.map((item, index) => {
+            if ('divider' in item && item.divider) {
+              return <div key={`divider-${index}`} className="my-2 border-t border-[#E5EDED]" />;
+            }
+
+            if ('hide' in item && item.hide) {
+              return null;
+            }
+
+            const isActive = activeTab === item.id;
+
+            return (
+              <button
+                key={`${item.id}-${item.label}`}
+                onClick={() => handleItemClick(item.id!)}
+                className={`w-full flex items-center space-x-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  isActive
+                    ? 'bg-[#5D6B6B] text-white shadow-2xs font-bold'
+                    : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
+                }`}
+              >
+                <span className={isActive ? 'text-white' : 'text-[#5D6B6B]'}>
+                  {item.icon}
+                </span>
+                <span className="flex-1 text-left truncate">{item.label}</span>
+                {item.badge && (
+                  <span className="px-1.5 py-0.2 rounded-full bg-[#F7CBCA] text-[#2C3636] font-bold text-[10px]">
+                    {item.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </nav>
 
         {/* Bottom Profile & Sign Out */}
-        <div className="p-4 border-t border-[#8CA98C]/20 bg-[#182319] shrink-0 space-y-3">
+        <div className="p-4 border-t border-[#D5E5E5] bg-[#FAFCFC] shrink-0 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2.5 overflow-hidden">
-              <div className="w-8 h-8 rounded-full bg-[#3E5A3F] border border-[#8CA98C]/40 flex items-center justify-center text-xs font-bold text-[#D9C7A3] shrink-0">
-                {userName.charAt(0).toUpperCase()}
+              <div className="w-8 h-8 rounded-full bg-[#5D6B6B] text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-2xs">
+                {userInitials}
               </div>
               <div className="overflow-hidden">
-                <p className="text-xs font-bold text-[#F5F2EB] truncate">{userName}</p>
-                <p className="text-[10px] text-[#8CA98C] truncate">{roleLabel}</p>
+                <p className="text-xs font-bold text-[#2C3636] truncate">{userName}</p>
+                <p className="text-[10px] text-[#5D6B6B] truncate">{roleLabel}</p>
               </div>
             </div>
 
-            <Badge variant={roleBadgeVariant} size="sm">
-              {userRole.toUpperCase()}
-            </Badge>
+            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#E8F4F4] text-[#5D6B6B] border border-[#B0D7D8]">
+              {roleLabel}
+            </span>
           </div>
 
           <button
@@ -254,7 +267,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
               onClose();
               onSignOut();
             }}
-            className="w-full flex items-center justify-center space-x-2 px-3 py-2 rounded-lg bg-[#162017] hover:bg-[#4A181A] hover:text-[#FCA5A5] text-[#8CA98C] border border-[#8CA98C]/20 text-xs font-medium transition-colors cursor-pointer"
+            className="w-full flex items-center justify-center space-x-2 px-3 py-2 rounded-xl bg-white hover:bg-[#FCF1F1] text-[#C84B31] border border-[#D5E5E5] text-xs font-semibold transition-colors cursor-pointer shadow-2xs"
           >
             <LogOut className="w-4 h-4" />
             <span>Sign Out</span>

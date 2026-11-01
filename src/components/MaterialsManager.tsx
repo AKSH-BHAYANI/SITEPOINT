@@ -39,7 +39,7 @@ import {
 } from '../types/material.ts';
 import { Site } from '../types/site.ts';
 import { UserRole } from '../types/auth.ts';
-import { getSupabaseClient } from '../lib/supabase.ts';
+import { getSupabaseClient, getValidAuthToken } from '../lib/supabase.ts';
 import { PageHeader } from './shell/PageHeader.tsx';
 import { Card, CardHeader, CardTitle, CardContent } from './ui/Card.tsx';
 import { Badge } from './ui/Badge.tsx';
@@ -50,6 +50,8 @@ interface MaterialsManagerProps {
   userRole?: UserRole;
   currentUserId?: string;
   initialSiteId?: string | null;
+  initialSubtab?: string;
+  onSubtabChange?: (subtab: string) => void;
   onNavigateSites?: () => void;
 }
 
@@ -59,6 +61,8 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
   userRole = 'site_engineer',
   currentUserId,
   initialSiteId,
+  initialSubtab,
+  onSubtabChange,
   onNavigateSites,
 }) => {
   const isBoss = userRole === 'boss';
@@ -67,7 +71,25 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
   const canAdjustStock = isBoss || isPM;
 
   // View state
-  const [currentTab, setCurrentTab] = useState<MaterialsViewTab>('inventory');
+  const [currentTab, setCurrentTab] = useState<MaterialsViewTab>(() => {
+    if (initialSubtab && ['inventory', 'catalog', 'ledger', 'requests', 'transfers'].includes(initialSubtab)) {
+      return initialSubtab as MaterialsViewTab;
+    }
+    return 'inventory';
+  });
+
+  useEffect(() => {
+    if (initialSubtab && ['inventory', 'catalog', 'ledger', 'requests', 'transfers'].includes(initialSubtab)) {
+      setCurrentTab(initialSubtab as MaterialsViewTab);
+    }
+  }, [initialSubtab]);
+
+  const handleTabChange = (tab: MaterialsViewTab) => {
+    setCurrentTab(tab);
+    if (onSubtabChange) {
+      onSubtabChange(tab);
+    }
+  };
 
   // Sites state
   const [sites, setSites] = useState<Site[]>([]);
@@ -136,14 +158,7 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
 
   // Helper to fetch session token
   const getAuthToken = async (): Promise<string | null> => {
-    try {
-      const supabase = getSupabaseClient();
-      if (!supabase) return null;
-      const { data: { session } } = await supabase.auth.getSession();
-      return session?.access_token || null;
-    } catch {
-      return null;
-    }
+    return await getValidAuthToken();
   };
 
   // 1. Fetch authorized sites
@@ -631,37 +646,41 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
         </div>
       )}
 
-      {/* Sub-Tab Navigation Bar */}
-      <div className="flex border-b border-slate-200">
+      {/* Sub-Tab Navigation Bar in Pastel Palette */}
+      <div className="flex flex-wrap items-center gap-1.5 bg-white p-2 rounded-2xl border border-[#D5E5E5] shadow-2xs">
         <button
-          onClick={() => setCurrentTab('inventory')}
-          className={`flex items-center space-x-2 py-2.5 px-4 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
+          onClick={() => handleTabChange('inventory')}
+          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
             currentTab === 'inventory'
-              ? 'border-amber-500 text-amber-900 bg-amber-50/50 rounded-t-lg'
-              : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
+              ? 'bg-[#5D6B6B] text-white shadow-2xs font-bold'
+              : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
           }`}
         >
-          <Boxes className="w-4 h-4" />
+          <Boxes className="w-3.5 h-3.5" />
           <span>Site Inventory</span>
           {stock.length > 0 && (
-            <span className="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] bg-slate-200/80 text-slate-700 font-bold">
+            <span className={`ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+              currentTab === 'inventory' ? 'bg-[#4A5757] text-white' : 'bg-[#E8F4F4] text-[#5D6B6B]'
+            }`}>
               {stock.length}
             </span>
           )}
         </button>
 
         <button
-          onClick={() => setCurrentTab('catalog')}
-          className={`flex items-center space-x-2 py-2.5 px-4 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
+          onClick={() => handleTabChange('catalog')}
+          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
             currentTab === 'catalog'
-              ? 'border-amber-500 text-amber-900 bg-amber-50/50 rounded-t-lg'
-              : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
+              ? 'bg-[#5D6B6B] text-white shadow-2xs font-bold'
+              : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
           }`}
         >
-          <Package className="w-4 h-4" />
+          <Package className="w-3.5 h-3.5" />
           <span>Material Catalog</span>
           {materials.length > 0 && (
-            <span className="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] bg-slate-200/80 text-slate-700 font-bold">
+            <span className={`ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+              currentTab === 'catalog' ? 'bg-[#4A5757] text-white' : 'bg-[#E8F4F4] text-[#5D6B6B]'
+            }`}>
               {materials.length}
             </span>
           )}
@@ -669,40 +688,40 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
 
         <button
           onClick={() => {
-            setCurrentTab('ledger');
+            handleTabChange('ledger');
             fetchTransactions(selectedSiteId);
           }}
-          className={`flex items-center space-x-2 py-2.5 px-4 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
+          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
             currentTab === 'ledger'
-              ? 'border-amber-500 text-amber-900 bg-amber-50/50 rounded-t-lg'
-              : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
+              ? 'bg-[#5D6B6B] text-white shadow-2xs font-bold'
+              : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
           }`}
         >
-          <History className="w-4 h-4" />
+          <History className="w-3.5 h-3.5" />
           <span>Stock Movement Ledger</span>
         </button>
 
         <button
-          onClick={() => setCurrentTab('requests')}
-          className={`flex items-center space-x-2 py-2.5 px-4 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
+          onClick={() => handleTabChange('requests')}
+          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
             currentTab === 'requests'
-              ? 'border-amber-500 text-amber-900 bg-amber-50/50 rounded-t-lg'
-              : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
+              ? 'bg-[#5D6B6B] text-white shadow-2xs font-bold'
+              : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
           }`}
         >
-          <FileText className="w-4 h-4" />
+          <FileText className="w-3.5 h-3.5" />
           <span>Material Requests</span>
         </button>
 
         <button
-          onClick={() => setCurrentTab('transfers')}
-          className={`flex items-center space-x-2 py-2.5 px-4 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
+          onClick={() => handleTabChange('transfers')}
+          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
             currentTab === 'transfers'
-              ? 'border-amber-500 text-amber-900 bg-amber-50/50 rounded-t-lg'
-              : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
+              ? 'bg-[#5D6B6B] text-white shadow-2xs font-bold'
+              : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
           }`}
         >
-          <Truck className="w-4 h-4" />
+          <Truck className="w-3.5 h-3.5" />
           <span>Transfers & Logistics</span>
         </button>
       </div>

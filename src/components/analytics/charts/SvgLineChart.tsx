@@ -1,17 +1,14 @@
 import React, { useState } from 'react';
 
-export interface LineSeries {
+export interface LineChartSeries {
   key: string;
   label: string;
   color: string;
 }
 
 export interface SvgLineChartProps {
-  data: Array<{
-    label: string;
-    [key: string]: any;
-  }>;
-  series: LineSeries[];
+  data: Array<Record<string, any>>;
+  series: LineChartSeries[];
   height?: number;
   yAxisLabel?: string;
   emptyMessage?: string;
@@ -21,7 +18,7 @@ export interface SvgLineChartProps {
 export const SvgLineChart: React.FC<SvgLineChartProps> = ({
   data,
   series,
-  height = 240,
+  height = 200,
   yAxisLabel,
   emptyMessage = 'No trend data recorded for this period',
   areaFill = true,
@@ -31,7 +28,7 @@ export const SvgLineChart: React.FC<SvgLineChartProps> = ({
   if (!data || data.length === 0) {
     return (
       <div 
-        className="w-full flex items-center justify-center text-xs text-[#8CA98C] bg-[#141C15]/40 rounded-lg border border-[#8CA98C]/15"
+        className="w-full flex items-center justify-center text-xs text-[#5D6B6B] bg-[#F1F7F7] rounded-xl border border-[#D5E5E5]"
         style={{ height }}
       >
         {emptyMessage}
@@ -71,16 +68,16 @@ export const SvgLineChart: React.FC<SvgLineChartProps> = ({
   const xSkip = data.length > 14 ? Math.ceil(data.length / 7) : 1;
 
   return (
-    <div className="w-full relative">
+    <div className="w-full relative font-sans">
       <div className="flex items-center justify-between mb-2">
-        <div className="text-[11px] text-[#8CA98C] font-mono">
+        <div className="text-[11px] text-[#5D6B6B] font-mono">
           {yAxisLabel && <span>{yAxisLabel}</span>}
         </div>
         <div className="flex items-center gap-4 text-xs">
           {series.map((s) => (
             <div key={s.key} className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-xs" style={{ backgroundColor: s.color }} />
-              <span className="text-[#8CA98C] text-[11px] font-medium">{s.label}</span>
+              <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: s.color }} />
+              <span className="text-[#5D6B6B] text-[11px] font-semibold">{s.label}</span>
             </div>
           ))}
         </div>
@@ -112,15 +109,15 @@ export const SvgLineChart: React.FC<SvgLineChartProps> = ({
                   y1={y}
                   x2={width - padding.right}
                   y2={y}
-                  stroke="#8CA98C"
-                  strokeOpacity="0.12"
+                  stroke="#D5E5E5"
+                  strokeOpacity="0.8"
                   strokeDasharray="2 2"
                 />
                 <text
                   x={padding.left - 8}
                   y={y + 3.5}
                   textAnchor="end"
-                  className="fill-[#8CA98C]/70 text-[10px] font-mono"
+                  className="fill-[#5D6B6B] text-[10px] font-mono"
                 >
                   {tickVal}
                 </text>
@@ -128,31 +125,27 @@ export const SvgLineChart: React.FC<SvgLineChartProps> = ({
             );
           })}
 
-          {/* Area fills */}
-          {areaFill &&
-            series.map((s) => {
-              if (data.length <= 1) return null;
-              const points = data.map((d, idx) => `${getX(idx)},${getY(Number(d[s.key]) || 0)}`).join(' ');
-              const bottomY = padding.top + chartHeight;
-              const areaPath = `M ${getX(0)},${bottomY} L ${points} L ${getX(data.length - 1)},${bottomY} Z`;
-              return (
-                <path
-                  key={`area-${s.key}`}
-                  d={areaPath}
-                  fill={`url(#grad-${s.key})`}
-                />
-              );
-            })}
+          {/* Area Fills */}
+          {areaFill && series.map((s) => {
+            const points = data.map((d, i) => `${getX(i)},${getY(Number(d[s.key]) || 0)}`).join(' ');
+            const areaPath = `M ${getX(0)},${padding.top + chartHeight} L ${points} L ${getX(data.length - 1)},${padding.top + chartHeight} Z`;
+            return (
+              <path
+                key={`area-${s.key}`}
+                d={areaPath}
+                fill={`url(#grad-${s.key})`}
+                className="transition-opacity duration-200"
+              />
+            );
+          })}
 
           {/* Lines */}
           {series.map((s) => {
-            const pathData = data
-              .map((d, idx) => {
-                const x = getX(idx);
-                const y = getY(Number(d[s.key]) || 0);
-                return `${idx === 0 ? 'M' : 'L'} ${x} ${y}`;
-              })
-              .join(' ');
+            const pathData = data.reduce((acc, d, i) => {
+              const x = getX(i);
+              const y = getY(Number(d[s.key]) || 0);
+              return i === 0 ? `M ${x},${y}` : `${acc} L ${x},${y}`;
+            }, '');
 
             return (
               <path
@@ -160,7 +153,7 @@ export const SvgLineChart: React.FC<SvgLineChartProps> = ({
                 d={pathData}
                 fill="none"
                 stroke={s.color}
-                strokeWidth="2"
+                strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
@@ -175,7 +168,7 @@ export const SvgLineChart: React.FC<SvgLineChartProps> = ({
                 y1={padding.top}
                 x2={getX(hoveredIndex)}
                 y2={padding.top + chartHeight}
-                stroke="#B08D57"
+                stroke="#5D6B6B"
                 strokeOpacity="0.5"
                 strokeDasharray="3 3"
               />
@@ -186,9 +179,9 @@ export const SvgLineChart: React.FC<SvgLineChartProps> = ({
                     key={`point-${s.key}`}
                     cx={getX(hoveredIndex)}
                     cy={getY(val)}
-                    r="4"
+                    r="4.5"
                     fill={s.color}
-                    stroke="#141C15"
+                    stroke="#FFFFFF"
                     strokeWidth="2"
                   />
                 );
@@ -225,7 +218,7 @@ export const SvgLineChart: React.FC<SvgLineChartProps> = ({
                 x={x}
                 y={height - 10}
                 textAnchor="middle"
-                className="fill-[#8CA98C] text-[10px] font-mono"
+                className="fill-[#5D6B6B] text-[10px] font-mono"
               >
                 {d.label}
               </text>
@@ -237,23 +230,23 @@ export const SvgLineChart: React.FC<SvgLineChartProps> = ({
       {/* Floating Tooltip */}
       {hoveredIndex !== null && data[hoveredIndex] && (
         <div 
-          className="absolute z-10 pointer-events-none bg-[#0B0F0D] border border-[#8CA98C]/40 rounded-md p-2 shadow-xl text-xs"
+          className="absolute z-10 pointer-events-none bg-white border border-[#D5E5E5] rounded-xl p-2.5 shadow-lg text-xs"
           style={{
             top: 10,
             left: `${Math.min(85, Math.max(15, ((hoveredIndex + 0.5) / data.length) * 100))}%`,
             transform: 'translateX(-50%)',
           }}
         >
-          <div className="text-[10px] text-[#8CA98C] font-mono border-b border-[#8CA98C]/20 pb-1 mb-1">
+          <div className="text-[10px] text-[#5D6B6B] font-mono border-b border-[#E5EDED] pb-1 mb-1 font-bold">
             {data[hoveredIndex].date || data[hoveredIndex].label}
           </div>
           {series.map((s) => (
             <div key={`tip-${s.key}`} className="flex items-center justify-between gap-3 text-[11px]">
-              <span className="text-[#8CA98C] flex items-center gap-1">
-                <span className="w-2 h-2 rounded-xs" style={{ backgroundColor: s.color }} />
+              <span className="text-[#5D6B6B] flex items-center gap-1 font-medium">
+                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: s.color }} />
                 {s.label}:
               </span>
-              <span className="font-bold text-[#F5F2EB] font-mono">
+              <span className="font-bold text-[#2C3636] font-mono">
                 {data[hoveredIndex][s.key] ?? 0}
               </span>
             </div>

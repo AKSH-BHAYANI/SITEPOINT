@@ -12,7 +12,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { Site } from '../types/site.ts';
 import { UserRole } from '../types/auth.ts';
-import { getSupabaseClient } from '../lib/supabase.ts';
+import { getSupabaseClient, getValidAuthToken } from '../lib/supabase.ts';
 
 export interface SiteContextValue {
   selectedSiteId: string | null; // 'all' or site UUID or null
@@ -60,15 +60,7 @@ export const SiteProvider: React.FC<SiteProviderProps> = ({
     }
 
     try {
-      const supabase = getSupabaseClient();
-      if (!supabase) {
-        setSites([]);
-        setLoading(false);
-        return;
-      }
-
-      const { data: { session } } = await supabase.auth.getSession();
-      const token = session?.access_token;
+      const token = await getValidAuthToken();
       if (!token) {
         setSites([]);
         setLoading(false);

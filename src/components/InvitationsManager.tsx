@@ -15,7 +15,7 @@ import {
   Info 
 } from 'lucide-react';
 import { InvitationListItem, CreateInvitationResponse } from '../types/auth.ts';
-import { getSupabaseClient } from '../lib/supabase.ts';
+import { getSupabaseClient, getValidAuthToken } from '../lib/supabase.ts';
 
 interface InvitationsManagerProps {
   companySlug: string;
@@ -41,10 +41,7 @@ export const InvitationsManager: React.FC<InvitationsManagerProps> = ({ companyS
 
   // Helper to get access token from Supabase client
   const getAccessToken = useCallback(async (): Promise<string | null> => {
-    const supabase = getSupabaseClient();
-    if (!supabase) return null;
-    const { data: { session } } = await supabase.auth.getSession();
-    return session?.access_token || null;
+    return await getValidAuthToken();
   }, []);
 
   // Fetch invitations

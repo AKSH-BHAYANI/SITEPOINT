@@ -31,7 +31,7 @@ import {
   SiteArchivalBlockers
 } from '../types/site.ts';
 import { UserRole } from '../types/auth.ts';
-import { getSupabaseClient } from '../lib/supabase.ts';
+import { getSupabaseClient, getValidAuthToken } from '../lib/supabase.ts';
 
 interface SitesManagerProps {
   userRole?: UserRole;
@@ -99,10 +99,7 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
 
   // Helper to fetch authorization token from active session
   const getAuthToken = async (): Promise<string | null> => {
-    const supabase = getSupabaseClient();
-    if (!supabase) return null;
-    const { data } = await supabase.auth.getSession();
-    return data.session?.access_token || null;
+    return await getValidAuthToken();
   };
 
   const fetchSites = async () => {

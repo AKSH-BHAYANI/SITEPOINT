@@ -1,5 +1,5 @@
 import React from 'react';
-import { HardHat, LogOut, Building2, ShieldCheck, KeyRound } from 'lucide-react';
+import { Building, LogOut, Building2, ShieldCheck, KeyRound } from 'lucide-react';
 import { AuthSessionState } from '../types/auth.ts';
 
 interface HeaderProps {
@@ -17,22 +17,22 @@ export const Header: React.FC<HeaderProps> = ({
   onSignOut,
 }) => {
   return (
-    <header className="bg-[#1F2A1F] border-b border-[#8CA98C]/20 sticky top-0 z-50 shadow-md">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-        {/* Brand identity with construction-tech mark */}
+    <header className="bg-white border-b border-[#D5E5E5] sticky top-0 z-50 shadow-2xs font-sans">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        {/* Brand identity with construction mark */}
         <div 
           className="flex items-center space-x-3 cursor-pointer"
           onClick={() => onSelectMode('overview')}
         >
-          <div className="w-8 h-8 rounded-md bg-[#3E5A3F] border border-[#B08D57]/40 flex items-center justify-center text-[#D9C7A3]">
-            <HardHat className="w-4 h-4" />
+          <div className="w-8 h-8 rounded-xl bg-[#E8F4F4] border border-[#B0D7D8] flex items-center justify-center text-[#5D6B6B]">
+            <Building className="w-4 h-4 stroke-[2.2]" />
           </div>
           <div className="flex items-center space-x-2">
-            <span className="font-extrabold text-base tracking-wider text-[#F5F2EB]">SITEPOINT</span>
+            <span className="font-extrabold text-sm sm:text-base tracking-tight text-[#2C3636]">SITEPOINT 2.0</span>
           </div>
-          <span className="text-[#8CA98C]/40 hidden sm:inline">|</span>
-          <span className="text-xs text-[#8CA98C] font-medium hidden sm:inline">
-            Forest & Earth Edition
+          <span className="text-[#D5E5E5] hidden sm:inline">|</span>
+          <span className="text-xs text-[#5D6B6B] font-semibold hidden sm:inline">
+            Enterprise Construction SaaS
           </span>
         </div>
 
@@ -42,24 +42,24 @@ export const Header: React.FC<HeaderProps> = ({
             <div className="flex items-center space-x-3">
               {/* Company & Role indicator */}
               <div className="hidden sm:flex items-center space-x-2 text-xs">
-                <div className="flex items-center space-x-1 px-2.5 py-1 rounded bg-[#162017] border border-[#8CA98C]/20 text-[#F5F2EB]">
-                  <Building2 className="w-3.5 h-3.5 text-[#B08D57]" />
-                  <span className="font-medium text-[#C9D6C9]">
+                <div className="flex items-center space-x-1 px-2.5 py-1 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5] text-[#2C3636]">
+                  <Building2 className="w-3.5 h-3.5 text-[#5D6B6B]" />
+                  <span className="font-bold text-[#2C3636]">
                     {authSession.membership?.company.name || 'Company'}
                   </span>
                 </div>
-                <div className="flex items-center space-x-1 px-2 py-0.5 rounded bg-[#3E5A3F]/50 border border-[#B08D57]/40 text-[#D9C7A3] font-semibold uppercase text-[10px]">
-                  <ShieldCheck className="w-3 h-3 text-[#B08D57]" />
+                <div className="flex items-center space-x-1 px-2 py-0.5 rounded-full bg-[#E8F4F4] border border-[#B0D7D8] text-[#5D6B6B] font-bold uppercase text-[10px]">
+                  <ShieldCheck className="w-3 h-3 text-[#5D6B6B]" />
                   <span>{authSession.membership?.role || 'Member'}</span>
                 </div>
               </div>
 
               {/* User Name */}
               <div className="text-right hidden md:block">
-                <p className="text-xs font-semibold text-[#F5F2EB] leading-tight">
+                <p className="text-xs font-bold text-[#2C3636] leading-tight">
                   {authSession.user.fullName}
                 </p>
-                <p className="text-[10px] text-[#8CA98C] font-mono">
+                <p className="text-[10px] text-[#5D6B6B] font-mono">
                   {authSession.user.loginIdentifier}
                 </p>
               </div>
@@ -67,7 +67,7 @@ export const Header: React.FC<HeaderProps> = ({
               {/* Sign Out Button */}
               <button
                 onClick={onSignOut}
-                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-md bg-[#162017] hover:bg-[#4A181A] hover:text-[#FCA5A5] border border-[#8CA98C]/20 text-[#8CA98C] text-xs font-medium transition-colors"
+                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#FCF1F1] border border-[#D5E5E5] text-[#C84B31] text-xs font-semibold transition-colors cursor-pointer"
                 title="Sign out of SITEPOINT"
               >
                 <LogOut className="w-3.5 h-3.5" />
@@ -78,33 +78,33 @@ export const Header: React.FC<HeaderProps> = ({
             <div className="flex items-center space-x-2">
               <button
                 onClick={() => onSelectMode('overview')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                   authMode === 'overview'
-                    ? 'bg-[#3E5A3F] text-[#F5F2EB] font-semibold'
-                    : 'text-[#8CA98C] hover:text-[#F5F2EB]'
+                    ? 'bg-[#5D6B6B] text-white shadow-2xs font-bold'
+                    : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
                 }`}
               >
                 Overview
               </button>
               <button
                 onClick={() => onSelectMode('signin')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                   authMode === 'signin'
-                    ? 'bg-[#B08D57] text-[#0B0F0D] font-bold shadow-xs'
-                    : 'text-[#D9C7A3] hover:text-[#F5F2EB]'
+                    ? 'bg-[#5D6B6B] text-white shadow-2xs font-bold'
+                    : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
                 }`}
               >
                 Sign In
               </button>
               <button
                 onClick={() => onSelectMode('register')}
-                className={`inline-flex items-center space-x-1 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                className={`inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shadow-2xs cursor-pointer ${
                   authMode === 'register'
-                    ? 'bg-[#3E5A3F] text-[#F5F2EB] border border-[#B08D57]/40 font-semibold'
-                    : 'bg-[#162017] hover:bg-[#3E5A3F]/50 border border-[#8CA98C]/30 text-[#D9C7A3]'
+                    ? 'bg-[#4A5757] text-white'
+                    : 'bg-[#5D6B6B] hover:bg-[#4A5757] text-white'
                 }`}
               >
-                <KeyRound className="w-3.5 h-3.5 text-[#B08D57]" />
+                <KeyRound className="w-3.5 h-3.5 text-white" />
                 <span>Register Company</span>
               </button>
             </div>

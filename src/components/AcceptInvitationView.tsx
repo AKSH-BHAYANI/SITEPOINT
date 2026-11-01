@@ -218,32 +218,32 @@ export const AcceptInvitationView: React.FC<AcceptInvitationViewProps> = ({
 
   // 4. Valid Invitation Form
   return (
-    <div className="bg-[#1F2A1F] border border-[#8CA98C]/30 rounded-xl p-6 sm:p-8 max-w-lg mx-auto shadow-xl w-full space-y-6 text-[#F5F2EB]">
+    <div className="bg-white border border-[#D5E5E5] rounded-2xl p-6 sm:p-8 max-w-lg mx-auto shadow-xl w-full space-y-6 text-[#2C3636]">
       <div>
-        <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded bg-[#3E5A3F]/50 border border-[#8CA98C]/30 text-[#D9C7A3] text-[11px] font-semibold mb-2">
+        <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-md bg-[#F1F7F7] border border-[#B0D7D8] text-[#5D6B6B] text-[11px] font-semibold mb-2">
           <span>Organization Onboarding</span>
         </div>
-        <h2 className="text-xl font-extrabold text-[#F5F2EB] tracking-tight">Accept Team Invitation</h2>
-        <p className="text-xs text-[#8CA98C] mt-1">
+        <h2 className="text-xl font-extrabold text-[#2C3636] tracking-tight">Accept Team Invitation</h2>
+        <p className="text-xs text-[#5D6B6B] mt-1">
           Complete your profile and choose your password to join your organization on SITEPOINT.
         </p>
       </div>
 
       {/* Invitation Details Summary Card */}
-      <div className="p-4 rounded-lg bg-[#162017] border border-[#8CA98C]/20 space-y-2.5 text-xs">
-        <div className="flex items-center justify-between pb-2 border-b border-[#8CA98C]/20">
+      <div className="p-4 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5] space-y-2.5 text-xs text-[#2C3636]">
+        <div className="flex items-center justify-between pb-2 border-b border-[#D5E5E5]">
           <div className="flex items-center space-x-2">
-            <Building2 className="w-4 h-4 text-[#B08D57]" />
-            <span className="font-bold text-[#F5F2EB]">{invitation.companyName}</span>
+            <Building2 className="w-4 h-4 text-[#5D6B6B]" />
+            <span className="font-bold text-[#2C3636]">{invitation.companyName}</span>
           </div>
-          <span className="px-2 py-0.5 rounded bg-[#3E5A3F] text-[#D9C7A3] font-semibold text-[10px] uppercase border border-[#8CA98C]/30">
+          <span className="px-2 py-0.5 rounded-md bg-white text-[#5D6B6B] font-semibold text-[10px] uppercase border border-[#D5E5E5]">
             {roleDisplay}
           </span>
         </div>
 
         <div>
-          <span className="text-[11px] text-slate-400 block">Assigned Login Identifier:</span>
-          <span className="font-mono text-slate-900 font-semibold select-all break-all">
+          <span className="text-[11px] text-[#5D6B6B] block">Assigned Login Identifier:</span>
+          <span className="font-mono text-[#2C3636] font-semibold select-all break-all">
             {invitation.loginIdentifier}
           </span>
         </div>
@@ -258,11 +258,11 @@ export const AcceptInvitationView: React.FC<AcceptInvitationViewProps> = ({
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
+          <label className="block text-xs font-semibold text-[#2C3636] mb-1">
             Your Full Name
           </label>
           <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#5D6B6B]">
               <User className="w-4 h-4" />
             </div>
             <input
@@ -270,14 +270,14 @@ export const AcceptInvitationView: React.FC<AcceptInvitationViewProps> = ({
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="e.g. Marcus Taylor"
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 bg-white"
+              className="w-full pl-9 pr-3.5 py-2.5 text-xs rounded-xl border border-[#D5E5E5] focus:outline-none focus:ring-1 focus:ring-[#5D6B6B] focus:border-[#5D6B6B] bg-[#F1F7F7] text-[#2C3636]"
               required
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
+          <label className="block text-xs font-semibold text-[#2C3636] mb-1">
             Phone Number (Optional)
           </label>
           <input
@@ -285,17 +285,17 @@ export const AcceptInvitationView: React.FC<AcceptInvitationViewProps> = ({
             value={phoneNumber}
             onChange={(e) => setPhoneNumber(e.target.value)}
             placeholder="e.g. +1 (555) 019-2834"
-            className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 bg-white"
+            className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-[#D5E5E5] focus:outline-none focus:ring-1 focus:ring-[#5D6B6B] focus:border-[#5D6B6B] bg-[#F1F7F7] text-[#2C3636]"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-[#2C3636] mb-1">
               Choose Password
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#5D6B6B]">
                 <Lock className="w-4 h-4" />
               </div>
               <input
@@ -303,18 +303,18 @@ export const AcceptInvitationView: React.FC<AcceptInvitationViewProps> = ({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Min. 8 chars"
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 bg-white"
+                className="w-full pl-9 pr-3.5 py-2.5 text-xs rounded-xl border border-[#D5E5E5] focus:outline-none focus:ring-1 focus:ring-[#5D6B6B] focus:border-[#5D6B6B] bg-[#F1F7F7] text-[#2C3636]"
                 minLength={8}
                 required
               />
             </div>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-[#2C3636] mb-1">
               Confirm Password
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#5D6B6B]">
                 <Lock className="w-4 h-4" />
               </div>
               <input
@@ -322,7 +322,7 @@ export const AcceptInvitationView: React.FC<AcceptInvitationViewProps> = ({
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Repeat password"
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 bg-white"
+                className="w-full pl-9 pr-3.5 py-2.5 text-xs rounded-xl border border-[#D5E5E5] focus:outline-none focus:ring-1 focus:ring-[#5D6B6B] focus:border-[#5D6B6B] bg-[#F1F7F7] text-[#2C3636]"
                 minLength={8}
                 required
               />
@@ -333,7 +333,7 @@ export const AcceptInvitationView: React.FC<AcceptInvitationViewProps> = ({
         <button
           type="submit"
           disabled={submitting}
-          className="w-full mt-2 inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-bold text-xs shadow-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full mt-2 inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-[#5D6B6B] hover:bg-[#4E5B5B] active:bg-[#3D4747] text-white font-bold text-xs shadow-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
           {submitting ? (
             <>

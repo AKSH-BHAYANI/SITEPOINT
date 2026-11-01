@@ -31,7 +31,7 @@ export const SvgDonutChart: React.FC<SvgDonutChartProps> = ({
   if (total === 0) {
     return (
       <div 
-        className="w-full flex items-center justify-center text-xs text-[#8CA98C] bg-[#141C15]/40 rounded-lg border border-[#8CA98C]/15 py-8"
+        className="w-full flex items-center justify-center text-xs text-[#5D6B6B] bg-[#F1F7F7] rounded-xl border border-[#D5E5E5] py-8 font-sans"
       >
         {emptyMessage}
       </div>
@@ -43,7 +43,7 @@ export const SvgDonutChart: React.FC<SvgDonutChartProps> = ({
   let accumulatedAngle = 0;
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
+    <div className="flex flex-col sm:flex-row items-center justify-center gap-6 font-sans">
       <div className="relative" style={{ width: size, height: size }}>
         <svg
           width={size}
@@ -57,7 +57,7 @@ export const SvgDonutChart: React.FC<SvgDonutChartProps> = ({
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="#1F2A1F"
+            stroke="#F1F7F7"
             strokeWidth={strokeWidth}
           />
 
@@ -93,14 +93,14 @@ export const SvgDonutChart: React.FC<SvgDonutChartProps> = ({
 
         {/* Center label */}
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
-          <span className="text-[11px] text-[#8CA98C] uppercase tracking-wider font-medium">
+          <span className="text-[10px] text-[#5D6B6B] uppercase tracking-wider font-bold">
             {hoveredIdx !== null ? segments[hoveredIdx].label : centerLabel}
           </span>
-          <span className="text-xl font-black text-[#F5F2EB] font-mono tracking-tight">
+          <span className="text-xl font-black text-[#2C3636] font-mono tracking-tight">
             {hoveredIdx !== null ? segments[hoveredIdx].value : centerValue ?? total}
           </span>
           {hoveredIdx !== null && (
-            <span className="text-[10px] text-[#A3D9A5] font-mono">
+            <span className="text-[10px] text-[#5D6B6B] font-mono font-bold">
               {Math.round(((segments[hoveredIdx].value || 0) / total) * 1000) / 10}%
             </span>
           )}
@@ -108,7 +108,7 @@ export const SvgDonutChart: React.FC<SvgDonutChartProps> = ({
       </div>
 
       {/* Legend */}
-      <div className="flex flex-col gap-2 min-w-[140px]">
+      <div className="flex flex-col gap-1.5 min-w-[140px]">
         {segments.map((seg, idx) => {
           const val = Number(seg.value) || 0;
           const pct = Math.round((val / total) * 1000) / 10;
@@ -117,19 +117,19 @@ export const SvgDonutChart: React.FC<SvgDonutChartProps> = ({
           return (
             <div
               key={`legend-${idx}`}
-              className={`flex items-center justify-between text-xs px-2 py-1 rounded-md transition-colors cursor-pointer ${
-                isHovered ? 'bg-[#243625]' : 'hover:bg-[#141C15]/50'
+              className={`flex items-center justify-between text-xs px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer ${
+                isHovered ? 'bg-[#F1F7F7] shadow-2xs font-bold' : 'hover:bg-[#F1F7F7]/60'
               }`}
               onMouseEnter={() => setHoveredIdx(idx)}
               onMouseLeave={() => setHoveredIdx(null)}
             >
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-xs" style={{ backgroundColor: seg.color }} />
-                <span className="text-[#F5F2EB] font-medium text-[11px]">{seg.label}</span>
+                <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: seg.color }} />
+                <span className="text-[#2C3636] font-semibold text-[11px]">{seg.label}</span>
               </div>
               <div className="flex items-center gap-2 font-mono text-[11px]">
-                <span className="text-[#F5F2EB] font-bold">{val}</span>
-                <span className="text-[#8CA98C] text-[10px]">{pct}%</span>
+                <span className="text-[#2C3636] font-bold">{val}</span>
+                <span className="text-[#5D6B6B] text-[10px]">{pct}%</span>
               </div>
             </div>
           );
