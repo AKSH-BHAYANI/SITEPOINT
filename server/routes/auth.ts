@@ -207,7 +207,9 @@ authRouter.post('/auth/register-boss', async (req: Request, res: Response) => {
       });
     }
 
-    // Synthetic identifier pattern: <prefix>-boss@<company-slug>.sitepoint.internal
+    // Short readable identifier: <prefix>-boss (e.g. aksh-boss)
+    const shortIdentifier = `${cleanPrefix}-boss`.toLowerCase();
+    // Synthetic GoTrue email for Supabase Auth compliance
     const normalizedIdentifier = `${cleanPrefix}-boss@${cleanSlug}.sitepoint.internal`.toLowerCase();
 
     // 2. Ensure Server Supabase is Configured
@@ -241,12 +243,12 @@ authRouter.post('/auth/register-boss', async (req: Request, res: Response) => {
     const { data: existingProfile } = await serverSupabase
       .from('user_profiles')
       .select('id')
-      .eq('login_identifier', normalizedIdentifier)
+      .or(`login_identifier.eq.${shortIdentifier},login_identifier.eq.${normalizedIdentifier}`)
       .maybeSingle();
 
     if (existingProfile) {
       return res.status(400).json({
-        error: `Login identifier '${normalizedIdentifier}' is already registered. Please choose another prefix.`,
+        error: `Login identifier '${shortIdentifier}' is already registered. Please choose another prefix.`,
         correlationId
       });
     }
@@ -258,7 +260,8 @@ authRouter.post('/auth/register-boss', async (req: Request, res: Response) => {
       email_confirm: true,
       user_metadata: {
         full_name: fullName.trim(),
-        role: 'boss'
+        role: 'boss',
+        short_identifier: shortIdentifier
       }
     });
 
@@ -272,12 +275,12 @@ authRouter.post('/auth/register-boss', async (req: Request, res: Response) => {
     const userId = authData.user.id;
     resources.authUserId = userId;
 
-    // 5. Insert User Profile
+    // 5. Insert User Profile with short identifier
     const { error: profileError } = await serverSupabase
       .from('user_profiles')
       .insert({
         id: userId,
-        login_identifier: normalizedIdentifier,
+        login_identifier: shortIdentifier,
         full_name: fullName.trim()
       });
 
@@ -372,7 +375,7 @@ authRouter.post('/auth/register-boss', async (req: Request, res: Response) => {
       correlationId,
       user: {
         id: userId,
-        loginIdentifier: normalizedIdentifier,
+        loginIdentifier: shortIdentifier,
         fullName: fullName.trim()
       },
       company: {
@@ -471,5 +474,75 @@ authRouter.get('/auth/me', async (req: Request, res: Response) => {
   } catch (err: any) {
     console.error('[SITEPOINT] Unhandled error in /api/auth/me:', err);
     return res.status(500).json({ error: 'Internal server error verifying session.' });
+  }
+});
+
+/**
+ * POST /api/auth/resolve-identifier
+ * Resolves a login identifier (short handle like 'aksh-boss', 'aksh-pm' or full legacy email)
+ * to the corresponding Supabase Auth email address.
+ */
+authRouter.post('/auth/resolve-identifier', async (req: Request, res: Response) => {
+  try {
+    const { identifier } = req.body;
+    if (!identifier || typeof identifier !== 'string') {
+      return res.status(400).json({ error: 'Login identifier is required.' });
+    }
+
+    const cleanInput = identifier.trim().toLowerCase();
+
+    if (!isServerSupabaseConfigured) {
+      return res.status(200).json({ email: cleanInput, identifier: cleanInput });
+    }
+
+    const serverSupabase = getServerSupabaseClient();
+    if (!serverSupabase) {
+      return res.status(200).json({ email: cleanInput, identifier: cleanInput });
+    }
+
+    // 1. Direct match on user_profiles.login_identifier
+    const { data: directProfile } = await serverSupabase
+      .from('user_profiles')
+      .select('id, login_identifier')
+      .eq('login_identifier', cleanInput)
+      .maybeSingle();
+
+    if (directProfile) {
+      const { data: authUser } = await serverSupabase.auth.admin.getUserById(directProfile.id);
+      if (authUser?.user?.email) {
+        return res.status(200).json({
+          email: authUser.user.email,
+          loginIdentifier: directProfile.login_identifier
+        });
+      }
+    }
+
+    // 2. Prefix-only match for legacy accounts (e.g. user enters 'aksh-boss' for 'aksh-boss@company.sitepoint.internal')
+    if (!cleanInput.includes('@')) {
+      const { data: matchedProfiles } = await serverSupabase
+        .from('user_profiles')
+        .select('id, login_identifier')
+        .like('login_identifier', `${cleanInput}@%`);
+
+      if (matchedProfiles && matchedProfiles.length === 1) {
+        const { data: authUser } = await serverSupabase.auth.admin.getUserById(matchedProfiles[0].id);
+        if (authUser?.user?.email) {
+          return res.status(200).json({
+            email: authUser.user.email,
+            loginIdentifier: matchedProfiles[0].login_identifier
+          });
+        }
+      } else if (matchedProfiles && matchedProfiles.length > 1) {
+        return res.status(400).json({
+          error: `Multiple accounts found matching '${cleanInput}'. Please enter your full company-scoped identifier.`
+        });
+      }
+    }
+
+    // 3. Fallback: return input as-is for standard email / test users
+    return res.status(200).json({ email: cleanInput, identifier: cleanInput });
+  } catch (err: any) {
+    console.error('[SITEPOINT] Error in /api/auth/resolve-identifier:', err);
+    return res.status(200).json({ email: req.body?.identifier?.trim()?.toLowerCase() || '' });
   }
 });

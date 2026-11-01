@@ -19,32 +19,32 @@ export const Badge: React.FC<BadgeProps> = ({
   className = '',
   ...props
 }) => {
-  const baseStyles = 'inline-flex items-center font-semibold rounded-md border select-none';
+  const baseStyles = 'inline-flex items-center font-semibold rounded-lg border select-none transition-colors';
 
   const variantStyles: Record<BadgeVariant, { badge: string; dot: string }> = {
     slate: {
-      badge: 'bg-slate-100 text-slate-700 border-slate-200/80',
-      dot: 'bg-slate-500',
+      badge: 'bg-[#F1F7F7] text-[#5D6B6B] border-[#D5E5E5]',
+      dot: 'bg-[#5D6B6B]',
     },
     amber: {
-      badge: 'bg-amber-50 text-amber-800 border-amber-200',
-      dot: 'bg-amber-500',
+      badge: 'bg-[#FFF9EE] text-[#9A7338] border-[#E8DEC8]',
+      dot: 'bg-[#B08D57]',
     },
     sky: {
-      badge: 'bg-sky-50 text-sky-800 border-sky-200',
-      dot: 'bg-sky-500',
+      badge: 'bg-[#E8F4F4] text-[#3D6E70] border-[#B0D7D8]',
+      dot: 'bg-[#4A7C7D]',
     },
     emerald: {
-      badge: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-      dot: 'bg-emerald-500',
+      badge: 'bg-[#EAF5F2] text-[#2C6352] border-[#B0D7D8]',
+      dot: 'bg-[#3D7463]',
     },
     rose: {
-      badge: 'bg-rose-50 text-rose-800 border-rose-200',
-      dot: 'bg-rose-500',
+      badge: 'bg-[#FCF1F1] text-[#C84B31] border-[#F7CBCA]',
+      dot: 'bg-[#E07A5F]',
     },
     violet: {
-      badge: 'bg-violet-50 text-violet-800 border-violet-200',
-      dot: 'bg-violet-500',
+      badge: 'bg-[#F4F1F7] text-[#584D63] border-[#DDD3D3]',
+      dot: 'bg-[#695D75]',
     },
   };
 
@@ -62,12 +62,12 @@ export const Badge: React.FC<BadgeProps> = ({
     >
       {dot && (
         <span
-          className={`w-1.5 h-1.5 rounded-full shrink-0 ${currentVariant.dot}`}
+          className={`w-1.5 h-1.5 rounded-full ${currentVariant.dot} shrink-0`}
           aria-hidden="true"
         />
       )}
       {icon && <span className="shrink-0">{icon}</span>}
-      <span>{children}</span>
+      {children}
     </span>
   );
 };

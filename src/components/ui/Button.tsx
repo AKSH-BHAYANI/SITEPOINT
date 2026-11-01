@@ -28,22 +28,22 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
-    // Base styles: accessible focus, transition, flex centering
+    // Base styles: accessible focus ring, transition, flex centering
     const baseStyles =
-      'inline-flex items-center justify-center font-medium transition-colors select-none rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none cursor-pointer disabled:cursor-not-allowed';
+      'inline-flex items-center justify-center font-medium transition-all select-none rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#B08D57] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0F0D] disabled:opacity-50 disabled:pointer-events-none cursor-pointer disabled:cursor-not-allowed';
 
-    // Variant styles
+    // Variant styles aligned with Forest & Earth Palette
     const variantStyles: Record<ButtonVariant, string> = {
       primary:
-        'bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-bold shadow-xs border border-amber-600/30',
+        'bg-[#B08D57] hover:bg-[#C4A066] active:bg-[#9B7946] text-[#0B0F0D] font-bold shadow-sm border border-[#D9C7A3]/40',
       secondary:
-        'bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white font-medium border border-slate-800 shadow-xs',
+        'bg-[#3E5A3F] hover:bg-[#4C6E4D] active:bg-[#324933] text-[#F5F2EB] font-semibold border border-[#8CA98C]/30 shadow-xs',
       outline:
-        'bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-300 shadow-xs',
+        'bg-[#1F2A1F]/60 hover:bg-[#3E5A3F]/50 active:bg-[#3E5A3F] text-[#D9C7A3] hover:text-[#F5F2EB] border border-[#8CA98C]/40 shadow-xs',
       ghost:
-        'bg-transparent hover:bg-slate-100 active:bg-slate-200 text-slate-600 hover:text-slate-900',
+        'bg-transparent hover:bg-[#1F2A1F] active:bg-[#3E5A3F]/40 text-[#8CA98C] hover:text-[#F5F2EB]',
       danger:
-        'bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white font-medium shadow-xs border border-rose-700/40',
+        'bg-[#4A181A] hover:bg-[#602023] active:bg-[#3A1214] text-[#FCA5A5] font-medium shadow-xs border border-[#991B1B]/40',
     };
 
     // Size styles

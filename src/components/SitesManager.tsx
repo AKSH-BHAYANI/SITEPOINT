@@ -18,7 +18,8 @@ import {
   UserX,
   HardHat,
   Briefcase,
-  ClipboardList
+  ClipboardList,
+  BarChart3
 } from 'lucide-react';
 import { 
   Site, 
@@ -36,12 +37,14 @@ interface SitesManagerProps {
   userRole?: UserRole;
   companyName?: string;
   onViewTasks?: (siteId: string) => void;
+  onViewAnalytics?: (siteId: string) => void;
 }
 
 export const SitesManager: React.FC<SitesManagerProps> = ({ 
   userRole = 'boss',
   companyName = 'Company',
-  onViewTasks
+  onViewTasks,
+  onViewAnalytics
 }) => {
   const [sites, setSites] = useState<Site[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -650,6 +653,17 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
                       >
                         <ClipboardList className="w-3.5 h-3.5 text-amber-600" />
                         <span>Tasks</span>
+                      </button>
+                    )}
+
+                    {/* Analytics Button */}
+                    {onViewAnalytics && (
+                      <button
+                        onClick={() => onViewAnalytics(site.id)}
+                        className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50/70 hover:bg-emerald-100 text-emerald-900 text-xs font-semibold transition-colors shadow-2xs"
+                      >
+                        <BarChart3 className="w-3.5 h-3.5 text-emerald-700" />
+                        <span>Analytics</span>
                       </button>
                     )}
 

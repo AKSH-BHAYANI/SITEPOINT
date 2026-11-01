@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Sidebar, WorkspaceTab } from './Sidebar.tsx';
 import { TopBar } from './TopBar.tsx';
 import { MobileNavDrawer } from './MobileNavDrawer.tsx';
@@ -56,8 +56,8 @@ export const AppShell: React.FC<AppShellProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/70 text-slate-800 flex font-sans antialiased overflow-x-hidden">
-      {/* Desktop Navy Sidebar */}
+    <div className="min-h-screen bg-[#F1F7F7] text-[#2C3636] flex font-sans antialiased overflow-x-hidden selection:bg-[#B0D7D8] selection:text-[#2C3636]">
+      {/* Desktop Light Sidebar */}
       <Sidebar
         activeTab={activeTab}
         onSelectTab={onSelectTab}
@@ -84,7 +84,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 min-h-screen overflow-y-auto">
+      <div className="flex-1 flex flex-col min-w-0 min-h-screen overflow-y-auto bg-[#F1F7F7]">
         {/* Compact Top Header */}
         <TopBar
           companyName={companyName}
@@ -96,9 +96,10 @@ export const AppShell: React.FC<AppShellProps> = ({
           onRefreshSession={onRefreshSession}
           refreshing={refreshing}
           onSignOut={onSignOut}
+          onSelectTab={onSelectTab}
         />
 
-        {/* Fluid Workspace Body */}
+        {/* Fluid Workspace Body on #F1F7F7 */}
         <main className="flex-1 w-full max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
           {children}
         </main>

@@ -1,0 +1,140 @@
+import React, { useState } from 'react';
+
+export interface DonutSegment {
+  label: string;
+  value: number;
+  color: string;
+  sublabel?: string;
+}
+
+export interface SvgDonutChartProps {
+  segments: DonutSegment[];
+  size?: number;
+  strokeWidth?: number;
+  centerLabel?: string;
+  centerValue?: string | number;
+  emptyMessage?: string;
+}
+
+export const SvgDonutChart: React.FC<SvgDonutChartProps> = ({
+  segments,
+  size = 200,
+  strokeWidth = 26,
+  centerLabel = 'Total',
+  centerValue,
+  emptyMessage = 'No distribution data',
+}) => {
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+
+  const total = segments.reduce((acc, s) => acc + (Number(s.value) || 0), 0);
+
+  if (total === 0) {
+    return (
+      <div 
+        className="w-full flex items-center justify-center text-xs text-[#8CA98C] bg-[#141C15]/40 rounded-lg border border-[#8CA98C]/15 py-8"
+      >
+        {emptyMessage}
+      </div>
+    );
+  }
+
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  let accumulatedAngle = 0;
+
+  return (
+    <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
+      <div className="relative" style={{ width: size, height: size }}>
+        <svg
+          width={size}
+          height={size}
+          viewBox={`0 0 ${size} ${size}`}
+          className="transform -rotate-90 select-none"
+        >
+          {/* Background circle track */}
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            fill="none"
+            stroke="#1F2A1F"
+            strokeWidth={strokeWidth}
+          />
+
+          {/* Slices */}
+          {segments.map((seg, idx) => {
+            const val = Number(seg.value) || 0;
+            if (val === 0) return null;
+            const slicePct = val / total;
+            const strokeDasharray = `${slicePct * circumference} ${circumference}`;
+            const strokeDashoffset = -accumulatedAngle * circumference;
+            accumulatedAngle += slicePct;
+
+            const isHovered = hoveredIdx === idx;
+
+            return (
+              <circle
+                key={`donut-slice-${idx}`}
+                cx={size / 2}
+                cy={size / 2}
+                r={radius}
+                fill="none"
+                stroke={seg.color}
+                strokeWidth={isHovered ? strokeWidth + 4 : strokeWidth}
+                strokeDasharray={strokeDasharray}
+                strokeDashoffset={strokeDashoffset}
+                className="transition-all duration-200 cursor-pointer"
+                onMouseEnter={() => setHoveredIdx(idx)}
+                onMouseLeave={() => setHoveredIdx(null)}
+              />
+            );
+          })}
+        </svg>
+
+        {/* Center label */}
+        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
+          <span className="text-[11px] text-[#8CA98C] uppercase tracking-wider font-medium">
+            {hoveredIdx !== null ? segments[hoveredIdx].label : centerLabel}
+          </span>
+          <span className="text-xl font-black text-[#F5F2EB] font-mono tracking-tight">
+            {hoveredIdx !== null ? segments[hoveredIdx].value : centerValue ?? total}
+          </span>
+          {hoveredIdx !== null && (
+            <span className="text-[10px] text-[#A3D9A5] font-mono">
+              {Math.round(((segments[hoveredIdx].value || 0) / total) * 1000) / 10}%
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Legend */}
+      <div className="flex flex-col gap-2 min-w-[140px]">
+        {segments.map((seg, idx) => {
+          const val = Number(seg.value) || 0;
+          const pct = Math.round((val / total) * 1000) / 10;
+          const isHovered = hoveredIdx === idx;
+
+          return (
+            <div
+              key={`legend-${idx}`}
+              className={`flex items-center justify-between text-xs px-2 py-1 rounded-md transition-colors cursor-pointer ${
+                isHovered ? 'bg-[#243625]' : 'hover:bg-[#141C15]/50'
+              }`}
+              onMouseEnter={() => setHoveredIdx(idx)}
+              onMouseLeave={() => setHoveredIdx(null)}
+            >
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-xs" style={{ backgroundColor: seg.color }} />
+                <span className="text-[#F5F2EB] font-medium text-[11px]">{seg.label}</span>
+              </div>
+              <div className="flex items-center gap-2 font-mono text-[11px]">
+                <span className="text-[#F5F2EB] font-bold">{val}</span>
+                <span className="text-[#8CA98C] text-[10px]">{pct}%</span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};

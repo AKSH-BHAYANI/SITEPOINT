@@ -50,12 +50,11 @@ export const RegisterBossForm: React.FC<RegisterBossFormProps> = ({
     return isPrefixManuallyEdited ? prefixify(identifierPrefix) : prefixify(fullName);
   }, [fullName, identifierPrefix, isPrefixManuallyEdited]);
 
-  // Live preview of synthetic login identifier
-  const syntheticIdentifierPreview = useMemo(() => {
+  // Live preview of short login identifier
+  const shortIdentifierPreview = useMemo(() => {
     const p = effectivePrefix || 'boss';
-    const s = effectiveSlug || 'company';
-    return `${p}-boss@${s}.sitepoint.internal`.toLowerCase();
-  }, [effectivePrefix, effectiveSlug]);
+    return `${p}-boss`.toLowerCase();
+  }, [effectivePrefix]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -99,49 +98,51 @@ export const RegisterBossForm: React.FC<RegisterBossFormProps> = ({
         body: JSON.stringify(payload),
       });
 
-      const data = await response.json();
+      const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || 'Failed to complete Boss registration.');
+        throw new Error(result.error || result.message || 'Registration failed');
       }
 
-      onSuccess(data as RegisterBossResponse, password);
+      onSuccess(result, password);
     } catch (err: any) {
-      setError(err?.message || 'Network error during registration.');
+      setError(err?.message || 'An error occurred during registration.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-xs max-w-lg mx-auto w-full">
+    <div className="bg-white border border-[#D5E5E5] rounded-2xl p-6 sm:p-8 shadow-xs max-w-xl mx-auto w-full text-[#2C3636]">
       <div className="mb-6">
-        <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-800 text-[11px] font-semibold mb-2">
-          <span>Phase 2C — Boss & Organization Provisioning</span>
+        <div className="w-10 h-10 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5] flex items-center justify-center text-[#5D6B6B] mb-3">
+          <Building2 className="w-5 h-5 text-[#5D6B6B]" />
         </div>
-        <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">Register Construction Company</h2>
-        <p className="text-xs text-slate-500 mt-1">
-          Sets up your company workspace and assigns the initial Boss role with a cryptographically verified master recovery key.
+        <h2 className="text-xl font-bold text-[#2C3636] tracking-tight">
+          Register Construction Enterprise
+        </h2>
+        <p className="text-xs text-[#5D6B6B] mt-1">
+          Set up a new isolated multi-tenant organization and provision the founding Company Boss credentials.
         </p>
       </div>
 
       {error && (
-        <div className="mb-5 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs flex items-start space-x-2">
-          <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" />
+        <div className="mb-5 p-3 rounded-xl bg-[#FCF1F1] border border-[#F7CBCA] text-[#C84B31] text-xs flex items-start space-x-2">
+          <AlertCircle className="w-4 h-4 text-[#E07A5F] shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Company Details */}
-        <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-3">
-          <h3 className="text-xs font-bold text-slate-800 flex items-center space-x-1.5">
-            <Building2 className="w-3.5 h-3.5 text-slate-600" />
+        <div className="p-4 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5] space-y-3">
+          <h3 className="text-xs font-bold text-[#2C3636] flex items-center space-x-1.5">
+            <Building2 className="w-3.5 h-3.5 text-[#5D6B6B]" />
             <span>Company Organization</span>
           </h3>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-[#2C3636] mb-1">
               Company Legal / Operating Name
             </label>
             <input
@@ -154,13 +155,13 @@ export const RegisterBossForm: React.FC<RegisterBossFormProps> = ({
                 }
               }}
               placeholder="e.g. Apex Civil Contractors Ltd"
-              className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 bg-white"
+              className="w-full px-3 py-2 text-xs rounded-xl border border-[#D5E5E5] focus:outline-none focus:ring-1 focus:ring-[#B0D7D8] focus:border-[#B0D7D8] bg-white text-[#2C3636]"
               required
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-[#2C3636] mb-1">
               Organization Slug (Identifier Domain)
             </label>
             <input
@@ -171,24 +172,24 @@ export const RegisterBossForm: React.FC<RegisterBossFormProps> = ({
                 setCompanySlug(slugify(e.target.value));
               }}
               placeholder="e.g. apex-civil"
-              className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 bg-white font-mono"
+              className="w-full px-3 py-2 text-xs rounded-xl border border-[#D5E5E5] focus:outline-none focus:ring-1 focus:ring-[#B0D7D8] focus:border-[#B0D7D8] bg-white text-[#2C3636] font-mono"
               required
             />
-            <span className="block text-[11px] text-slate-400 mt-1">
+            <span className="block text-[11px] text-[#5D6B6B] mt-1">
               Used in multi-tenant scoping and company login identifiers.
             </span>
           </div>
         </div>
 
         {/* Boss Profile Details */}
-        <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-3">
-          <h3 className="text-xs font-bold text-slate-800 flex items-center space-x-1.5">
-            <User className="w-3.5 h-3.5 text-slate-600" />
+        <div className="p-4 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5] space-y-3">
+          <h3 className="text-xs font-bold text-[#2C3636] flex items-center space-x-1.5">
+            <User className="w-3.5 h-3.5 text-[#5D6B6B]" />
             <span>Boss Profile & Login Identity</span>
           </h3>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-[#2C3636] mb-1">
               Boss Full Name
             </label>
             <input
@@ -201,13 +202,13 @@ export const RegisterBossForm: React.FC<RegisterBossFormProps> = ({
                 }
               }}
               placeholder="e.g. John Doe"
-              className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 bg-white"
+              className="w-full px-3 py-2 text-xs rounded-xl border border-[#D5E5E5] focus:outline-none focus:ring-1 focus:ring-[#B0D7D8] focus:border-[#B0D7D8] bg-white text-[#2C3636]"
               required
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-[#2C3636] mb-1">
               Identifier Handle / Prefix
             </label>
             <input
@@ -218,36 +219,36 @@ export const RegisterBossForm: React.FC<RegisterBossFormProps> = ({
                 setIdentifierPrefix(prefixify(e.target.value));
               }}
               placeholder="e.g. john.doe"
-              className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 bg-white font-mono"
+              className="w-full px-3 py-2 text-xs rounded-xl border border-[#D5E5E5] focus:outline-none focus:ring-1 focus:ring-[#B0D7D8] focus:border-[#B0D7D8] bg-white text-[#2C3636] font-mono"
               required
             />
           </div>
 
-          {/* Synthetic Login Identifier Preview */}
-          <div className="p-2.5 rounded-md bg-amber-50/80 border border-amber-200/80 text-amber-900 text-xs">
-            <div className="flex items-center space-x-1 font-semibold text-[11px] text-amber-800 mb-0.5">
-              <Info className="w-3.5 h-3.5" />
-              <span>Generated Synthetic Login Identifier</span>
+          {/* Short Login Identifier Preview */}
+          <div className="p-3 rounded-xl bg-[#E8F4F4] border border-[#B0D7D8]/60 text-[#2C3636] text-xs">
+            <div className="flex items-center space-x-1 font-semibold text-[11px] text-[#5D6B6B] mb-0.5">
+              <Info className="w-3.5 h-3.5 text-[#5D6B6B]" />
+              <span>Assigned Short Login Identifier</span>
             </div>
-            <p className="font-mono text-xs font-medium text-slate-900 break-all select-all">
-              {syntheticIdentifierPreview}
+            <p className="font-mono text-sm font-bold text-[#2C3636] break-all select-all">
+              {shortIdentifierPreview}
             </p>
-            <p className="text-[10px] text-amber-700 mt-0.5">
-              Normalized identifier conforming to GoTrue syntax while maintaining company isolation.
+            <p className="text-[10px] text-[#5D6B6B] mt-0.5">
+              Clean, readable handle for direct sign-in across all devices.
             </p>
           </div>
         </div>
 
         {/* Password Credentials */}
-        <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-3">
-          <h3 className="text-xs font-bold text-slate-800 flex items-center space-x-1.5">
-            <Lock className="w-3.5 h-3.5 text-slate-600" />
+        <div className="p-4 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5] space-y-3">
+          <h3 className="text-xs font-bold text-[#2C3636] flex items-center space-x-1.5">
+            <Lock className="w-3.5 h-3.5 text-[#5D6B6B]" />
             <span>Master Password</span>
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-[#2C3636] mb-1">
                 Password
               </label>
               <input
@@ -255,13 +256,13 @@ export const RegisterBossForm: React.FC<RegisterBossFormProps> = ({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Min. 8 characters"
-                className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 bg-white"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#D5E5E5] focus:outline-none focus:ring-1 focus:ring-[#B0D7D8] focus:border-[#B0D7D8] bg-white text-[#2C3636]"
                 minLength={8}
                 required
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-[#2C3636] mb-1">
                 Confirm Password
               </label>
               <input
@@ -269,13 +270,13 @@ export const RegisterBossForm: React.FC<RegisterBossFormProps> = ({
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Repeat password"
-                className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 bg-white"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#D5E5E5] focus:outline-none focus:ring-1 focus:ring-[#B0D7D8] focus:border-[#B0D7D8] bg-white text-[#2C3636]"
                 minLength={8}
                 required
               />
             </div>
           </div>
-          <span className="block text-[11px] text-slate-400">
+          <span className="block text-[11px] text-[#5D6B6B]">
             Passwords must be at least 8 characters. Stored securely via Supabase Auth Bcrypt hashing.
           </span>
         </div>
@@ -283,11 +284,11 @@ export const RegisterBossForm: React.FC<RegisterBossFormProps> = ({
         <button
           type="submit"
           disabled={loading}
-          className="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-bold text-xs shadow-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-[#5D6B6B] hover:bg-[#4D5A5A] active:bg-[#3D4747] text-white font-bold text-xs shadow-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
           {loading ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-4 h-4 animate-spin text-[#B0D7D8]" />
               <span>Provisioning Company & Boss Account...</span>
             </>
           ) : (
@@ -299,13 +300,13 @@ export const RegisterBossForm: React.FC<RegisterBossFormProps> = ({
         </button>
       </form>
 
-      <div className="mt-6 pt-5 border-t border-slate-100 text-center">
-        <p className="text-xs text-slate-500">
+      <div className="mt-6 pt-5 border-t border-[#D5E5E5] text-center">
+        <p className="text-xs text-[#5D6B6B]">
           Already registered?{' '}
           <button
             type="button"
             onClick={onSwitchToSignIn}
-            className="font-semibold text-amber-600 hover:text-amber-700 hover:underline inline-block"
+            className="font-semibold text-[#2C3636] hover:text-[#5D6B6B] hover:underline inline-block cursor-pointer"
           >
             Sign in with existing credentials
           </button>

@@ -41,8 +41,33 @@ export const SignInForm: React.FC<SignInFormProps> = ({ onSuccess, onSwitchToReg
 
     setLoading(true);
     try {
+      // 1. Resolve short or legacy identifier to the underlying GoTrue email
+      let targetEmail = cleanIdentifier;
+      try {
+        const resolveRes = await fetch('/api/auth/resolve-identifier', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier: cleanIdentifier }),
+        });
+        if (resolveRes.ok) {
+          const resolveData = await resolveRes.json();
+          if (resolveData.email) {
+            targetEmail = resolveData.email;
+          }
+        } else {
+          const errorData = await resolveRes.json().catch(() => ({}));
+          if (errorData.error) {
+            setError(errorData.error);
+            setLoading(false);
+            return;
+          }
+        }
+      } catch (resErr) {
+        // Fallback: proceed with cleanIdentifier directly
+      }
+
       const { data, error: signInError } = await supabase.auth.signInWithPassword({
-        email: cleanIdentifier,
+        email: targetEmail,
         password,
       });
 
@@ -60,51 +85,54 @@ export const SignInForm: React.FC<SignInFormProps> = ({ onSuccess, onSwitchToReg
   };
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-xs max-w-md mx-auto w-full">
+    <div className="bg-white border border-[#D5E5E5] rounded-2xl p-6 sm:p-8 shadow-xs max-w-md mx-auto w-full text-[#2C3636]">
       <div className="mb-6">
-        <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">Sign In to SITEPOINT</h2>
-        <p className="text-xs text-slate-500 mt-1">
-          Enter your company login identifier and password to access your site management workspace.
+        <div className="w-10 h-10 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5] flex items-center justify-center text-[#5D6B6B] mb-3">
+          <Lock className="w-5 h-5 text-[#5D6B6B]" />
+        </div>
+        <h2 className="text-xl font-bold text-[#2C3636] tracking-tight">Sign In to SITEPOINT</h2>
+        <p className="text-xs text-[#5D6B6B] mt-1">
+          Enter your login handle and password to access your field operations workspace.
         </p>
       </div>
 
       {error && (
-        <div className="mb-5 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs flex items-start space-x-2">
-          <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" />
+        <div className="mb-5 p-3 rounded-xl bg-[#FCF1F1] border border-[#F7CBCA] text-[#C84B31] text-xs flex items-start space-x-2">
+          <AlertCircle className="w-4 h-4 text-[#E07A5F] shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+          <label className="block text-xs font-semibold text-[#2C3636] mb-1.5">
             Login Identifier
           </label>
           <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#5D6B6B]">
               <Mail className="w-4 h-4" />
             </div>
             <input
               type="text"
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              placeholder="e.g. boss@company.sitepoint.internal"
+              placeholder="e.g. aksh-boss or alex-pm"
               autoComplete="username"
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-colors font-mono"
+              className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-[#D5E5E5] bg-[#F1F7F7] text-[#2C3636] placeholder:text-[#5D6B6B]/60 focus:outline-none focus:ring-1 focus:ring-[#B0D7D8] focus:border-[#B0D7D8] transition-colors font-mono"
               required
             />
           </div>
-          <span className="block text-[11px] text-slate-400 mt-1">
-            Normalized lowercase company identifier assigned during registration.
+          <span className="block text-[11px] text-[#5D6B6B] mt-1">
+            Short identifier (e.g. aksh-boss) or legacy email.
           </span>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+          <label className="block text-xs font-semibold text-[#2C3636] mb-1.5">
             Password
           </label>
           <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#5D6B6B]">
               <Lock className="w-4 h-4" />
             </div>
             <input
@@ -113,7 +141,7 @@ export const SignInForm: React.FC<SignInFormProps> = ({ onSuccess, onSwitchToReg
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••••••"
               autoComplete="current-password"
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-colors"
+              className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-[#D5E5E5] bg-[#F1F7F7] text-[#2C3636] placeholder:text-[#5D6B6B]/60 focus:outline-none focus:ring-1 focus:ring-[#B0D7D8] focus:border-[#B0D7D8] transition-colors"
               required
             />
           </div>
@@ -122,11 +150,11 @@ export const SignInForm: React.FC<SignInFormProps> = ({ onSuccess, onSwitchToReg
         <button
           type="submit"
           disabled={loading}
-          className="w-full mt-2 inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-bold text-xs shadow-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full mt-2 inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-[#5D6B6B] hover:bg-[#4D5A5A] active:bg-[#3D4747] text-white font-bold text-xs shadow-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
           {loading ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-4 h-4 animate-spin text-[#B0D7D8]" />
               <span>Verifying Session...</span>
             </>
           ) : (
@@ -138,13 +166,13 @@ export const SignInForm: React.FC<SignInFormProps> = ({ onSuccess, onSwitchToReg
         </button>
       </form>
 
-      <div className="mt-6 pt-5 border-t border-slate-100 text-center">
-        <p className="text-xs text-slate-500">
+      <div className="mt-6 pt-5 border-t border-[#D5E5E5] text-center">
+        <p className="text-xs text-[#5D6B6B]">
           Need to register a new construction company?{' '}
           <button
             type="button"
             onClick={onSwitchToRegister}
-            className="font-semibold text-amber-600 hover:text-amber-700 hover:underline inline-block"
+            className="font-semibold text-[#2C3636] hover:text-[#5D6B6B] hover:underline inline-block cursor-pointer"
           >
             Register as Company Boss
           </button>

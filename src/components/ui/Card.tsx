@@ -9,7 +9,7 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
     return (
       <Component
         ref={ref}
-        className={`bg-white border border-slate-200/90 rounded-xl shadow-xs overflow-hidden ${className}`}
+        className={`bg-white border border-[#D5E5E5] rounded-2xl shadow-xs overflow-hidden text-[#2C3636] ${className}`}
         {...props}
       >
         {children}
@@ -26,7 +26,7 @@ export const CardHeader: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
 }) => {
   return (
     <div
-      className={`px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 ${className}`}
+      className={`px-5 py-4 border-b border-[#E5EDED] flex items-center justify-between gap-3 bg-white ${className}`}
       {...props}
     >
       {children}
@@ -41,7 +41,7 @@ export const CardTitle: React.FC<React.HTMLAttributes<HTMLHeadingElement>> = ({
 }) => {
   return (
     <h3
-      className={`text-sm font-bold text-slate-900 tracking-tight ${className}`}
+      className={`text-sm font-bold text-[#2C3636] tracking-tight ${className}`}
       {...props}
     >
       {children}
@@ -55,7 +55,7 @@ export const CardDescription: React.FC<React.HTMLAttributes<HTMLParagraphElement
   ...props
 }) => {
   return (
-    <p className={`text-xs text-slate-500 mt-0.5 leading-relaxed ${className}`} {...props}>
+    <p className={`text-xs text-[#5D6B6B] mt-0.5 leading-relaxed ${className}`} {...props}>
       {children}
     </p>
   );
@@ -67,7 +67,7 @@ export const CardContent: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
   ...props
 }) => {
   return (
-    <div className={`p-5 ${className}`} {...props}>
+    <div className={`p-5 text-[#2C3636] ${className}`} {...props}>
       {children}
     </div>
   );
@@ -80,7 +80,7 @@ export const CardFooter: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
 }) => {
   return (
     <div
-      className={`px-5 py-3 bg-slate-50/60 border-t border-slate-100 flex items-center justify-between gap-3 ${className}`}
+      className={`px-5 py-3.5 bg-[#FAFCFC] border-t border-[#E5EDED] flex items-center justify-between gap-3 text-xs text-[#5D6B6B] ${className}`}
       {...props}
     >
       {children}

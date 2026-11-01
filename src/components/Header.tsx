@@ -15,25 +15,24 @@ export const Header: React.FC<HeaderProps> = ({
   authMode,
   onSelectMode,
   onSignOut,
-  isConfigured,
 }) => {
   return (
-    <header className="bg-slate-900 border-b border-slate-800 sticky top-0 z-50 shadow-sm">
+    <header className="bg-[#1F2A1F] border-b border-[#8CA98C]/20 sticky top-0 z-50 shadow-md">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
         {/* Brand identity with construction-tech mark */}
         <div 
           className="flex items-center space-x-3 cursor-pointer"
           onClick={() => onSelectMode('overview')}
         >
-          <div className="w-8 h-8 rounded-md bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+          <div className="w-8 h-8 rounded-md bg-[#3E5A3F] border border-[#B08D57]/40 flex items-center justify-center text-[#D9C7A3]">
             <HardHat className="w-4 h-4" />
           </div>
           <div className="flex items-center space-x-2">
-            <span className="font-extrabold text-base tracking-wider text-white">SITEPOINT</span>
+            <span className="font-extrabold text-base tracking-wider text-[#F5F2EB]">SITEPOINT</span>
           </div>
-          <span className="text-slate-600 hidden sm:inline">|</span>
-          <span className="text-xs text-slate-400 font-medium hidden sm:inline">
-            Construction Site Management
+          <span className="text-[#8CA98C]/40 hidden sm:inline">|</span>
+          <span className="text-xs text-[#8CA98C] font-medium hidden sm:inline">
+            Forest & Earth Edition
           </span>
         </div>
 
@@ -43,24 +42,24 @@ export const Header: React.FC<HeaderProps> = ({
             <div className="flex items-center space-x-3">
               {/* Company & Role indicator */}
               <div className="hidden sm:flex items-center space-x-2 text-xs">
-                <div className="flex items-center space-x-1 px-2.5 py-1 rounded bg-slate-800 border border-slate-700 text-slate-200">
-                  <Building2 className="w-3.5 h-3.5 text-amber-400" />
-                  <span className="font-medium text-slate-300">
+                <div className="flex items-center space-x-1 px-2.5 py-1 rounded bg-[#162017] border border-[#8CA98C]/20 text-[#F5F2EB]">
+                  <Building2 className="w-3.5 h-3.5 text-[#B08D57]" />
+                  <span className="font-medium text-[#C9D6C9]">
                     {authSession.membership?.company.name || 'Company'}
                   </span>
                 </div>
-                <div className="flex items-center space-x-1 px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 font-semibold uppercase text-[10px]">
-                  <ShieldCheck className="w-3 h-3 text-amber-400" />
+                <div className="flex items-center space-x-1 px-2 py-0.5 rounded bg-[#3E5A3F]/50 border border-[#B08D57]/40 text-[#D9C7A3] font-semibold uppercase text-[10px]">
+                  <ShieldCheck className="w-3 h-3 text-[#B08D57]" />
                   <span>{authSession.membership?.role || 'Member'}</span>
                 </div>
               </div>
 
               {/* User Name */}
               <div className="text-right hidden md:block">
-                <p className="text-xs font-semibold text-white leading-tight">
+                <p className="text-xs font-semibold text-[#F5F2EB] leading-tight">
                   {authSession.user.fullName}
                 </p>
-                <p className="text-[10px] text-slate-400 font-mono">
+                <p className="text-[10px] text-[#8CA98C] font-mono">
                   {authSession.user.loginIdentifier}
                 </p>
               </div>
@@ -68,7 +67,7 @@ export const Header: React.FC<HeaderProps> = ({
               {/* Sign Out Button */}
               <button
                 onClick={onSignOut}
-                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white text-xs font-medium transition-colors"
+                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-md bg-[#162017] hover:bg-[#4A181A] hover:text-[#FCA5A5] border border-[#8CA98C]/20 text-[#8CA98C] text-xs font-medium transition-colors"
                 title="Sign out of SITEPOINT"
               >
                 <LogOut className="w-3.5 h-3.5" />
@@ -79,33 +78,33 @@ export const Header: React.FC<HeaderProps> = ({
             <div className="flex items-center space-x-2">
               <button
                 onClick={() => onSelectMode('overview')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                   authMode === 'overview'
-                    ? 'bg-slate-800 text-white'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#3E5A3F] text-[#F5F2EB] font-semibold'
+                    : 'text-[#8CA98C] hover:text-[#F5F2EB]'
                 }`}
               >
                 Overview
               </button>
               <button
                 onClick={() => onSelectMode('signin')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                   authMode === 'signin'
-                    ? 'bg-amber-500 text-slate-950 font-semibold'
-                    : 'text-slate-300 hover:text-white'
+                    ? 'bg-[#B08D57] text-[#0B0F0D] font-bold shadow-xs'
+                    : 'text-[#D9C7A3] hover:text-[#F5F2EB]'
                 }`}
               >
                 Sign In
               </button>
               <button
                 onClick={() => onSelectMode('register')}
-                className={`inline-flex items-center space-x-1 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                className={`inline-flex items-center space-x-1 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                   authMode === 'register'
-                    ? 'bg-slate-700 text-white'
-                    : 'bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200'
+                    ? 'bg-[#3E5A3F] text-[#F5F2EB] border border-[#B08D57]/40 font-semibold'
+                    : 'bg-[#162017] hover:bg-[#3E5A3F]/50 border border-[#8CA98C]/30 text-[#D9C7A3]'
                 }`}
               >
-                <KeyRound className="w-3.5 h-3.5 text-amber-400" />
+                <KeyRound className="w-3.5 h-3.5 text-[#B08D57]" />
                 <span>Register Company</span>
               </button>
             </div>

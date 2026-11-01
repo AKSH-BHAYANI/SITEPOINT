@@ -90,3 +90,10 @@ export interface AssignableMembersResponse {
   members: AssignableMember[];
 }
 
+export interface SiteArchivalBlockers {
+  pendingTasksCount?: number;
+  openMaterialTransfersCount?: number;
+  activeWorkersCount?: number;
+  deployedEquipmentCount?: number;
+  [key: string]: any;
+}

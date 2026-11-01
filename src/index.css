@@ -1,1 +1,86 @@
 @import "tailwindcss";
+
+@theme {
+  --color-brand-pink: #F7CBCA;
+  --color-brand-warmgrey: #DDD3D3;
+  --color-brand-offwhite: #F1F7F7;
+  --color-brand-paleblue: #D5E5E5;
+  --color-brand-aqua: #B0D7D8;
+  --color-brand-slate: #5D6B6B;
+  --color-brand-charcoal: #2C3636;
+}
+
+:root {
+  color-scheme: light;
+  --bg-main: #F1F7F7;
+  --surface-primary: #FFFFFF;
+  --surface-secondary: #FAFCFC;
+  --border-subtle: #D5E5E5;
+  --border-divider: #E5EDED;
+  --accent-aqua: #B0D7D8;
+  --accent-pink: #F7CBCA;
+  --accent-slate: #5D6B6B;
+  --text-primary: #2C3636;
+  --text-muted: #5D6B6B;
+}
+
+body {
+  background-color: #F1F7F7;
+  color: #2C3636;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Form Controls & Inputs */
+input[type="text"],
+input[type="password"],
+input[type="number"],
+input[type="email"],
+input[type="search"],
+input[type="datetime-local"],
+select,
+textarea {
+  background-color: #FFFFFF;
+  color: #2C3636;
+  border-color: #D5E5E5;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #B0D7D8 !important;
+  outline: none !important;
+  box-shadow: 0 0 0 2px rgba(176, 215, 216, 0.4) !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: rgba(93, 107, 107, 0.6);
+}
+
+/* Custom Scrollbars in Light Pastel Palette */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F1F7F7;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D5E5E5;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #B0D7D8;
+}
+
+::selection {
+  background: #B0D7D8;
+  color: #2C3636;
+}

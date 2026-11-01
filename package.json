@@ -11,7 +11,7 @@
     "clean": "rm -rf dist",
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit",
-    "test": "tsx --test server/test/rollback.test.ts server/test/invitations.test.ts server/test/sites.test.ts server/test/tasks.test.ts server/test/task-site-sync.test.ts server/test/task-evidence.test.ts server/test/materials.test.ts server/test/materials-logistics.test.ts server/test/materials-logistics-ui.test.ts server/test/e2e-materials-integration.test.ts server/test/resources.test.ts server/test/notifications.test.ts"
+    "test": "tsx --test server/test/rollback.test.ts server/test/invitations.test.ts server/test/sites.test.ts server/test/tasks.test.ts server/test/task-site-sync.test.ts server/test/task-evidence.test.ts server/test/materials.test.ts server/test/materials-logistics.test.ts server/test/materials-logistics-ui.test.ts server/test/e2e-materials-integration.test.ts server/test/resources.test.ts server/test/notifications.test.ts server/test/analytics.test.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

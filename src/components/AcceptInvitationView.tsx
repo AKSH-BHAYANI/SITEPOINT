@@ -218,25 +218,25 @@ export const AcceptInvitationView: React.FC<AcceptInvitationViewProps> = ({
 
   // 4. Valid Invitation Form
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 max-w-lg mx-auto shadow-xs w-full space-y-6">
+    <div className="bg-[#1F2A1F] border border-[#8CA98C]/30 rounded-xl p-6 sm:p-8 max-w-lg mx-auto shadow-xl w-full space-y-6 text-[#F5F2EB]">
       <div>
-        <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-800 text-[11px] font-semibold mb-2">
-          <span>Organization Onboarding · Phase 2D</span>
+        <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded bg-[#3E5A3F]/50 border border-[#8CA98C]/30 text-[#D9C7A3] text-[11px] font-semibold mb-2">
+          <span>Organization Onboarding</span>
         </div>
-        <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">Accept Team Invitation</h2>
-        <p className="text-xs text-slate-500 mt-1">
+        <h2 className="text-xl font-extrabold text-[#F5F2EB] tracking-tight">Accept Team Invitation</h2>
+        <p className="text-xs text-[#8CA98C] mt-1">
           Complete your profile and choose your password to join your organization on SITEPOINT.
         </p>
       </div>
 
       {/* Invitation Details Summary Card */}
-      <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-2.5 text-xs">
-        <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+      <div className="p-4 rounded-lg bg-[#162017] border border-[#8CA98C]/20 space-y-2.5 text-xs">
+        <div className="flex items-center justify-between pb-2 border-b border-[#8CA98C]/20">
           <div className="flex items-center space-x-2">
-            <Building2 className="w-4 h-4 text-slate-600" />
-            <span className="font-bold text-slate-800">{invitation.companyName}</span>
+            <Building2 className="w-4 h-4 text-[#B08D57]" />
+            <span className="font-bold text-[#F5F2EB]">{invitation.companyName}</span>
           </div>
-          <span className="px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-semibold text-[10px] uppercase">
+          <span className="px-2 py-0.5 rounded bg-[#3E5A3F] text-[#D9C7A3] font-semibold text-[10px] uppercase border border-[#8CA98C]/30">
             {roleDisplay}
           </span>
         </div>

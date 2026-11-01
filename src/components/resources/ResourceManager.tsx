@@ -101,40 +101,40 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
       )}
 
       {/* Tabs Navigation */}
-      <div className="flex border-b border-slate-200 gap-1 bg-white px-2 pt-2 rounded-t-xl border-t border-x border-slate-200/80 shadow-2xs">
+      <div className="flex border-b border-[#8CA98C]/15 gap-1 bg-[#111613] px-3 pt-2.5 rounded-t-xl border-t border-x shadow-xs">
         <button
           onClick={() => setActiveTab('attendance')}
-          className={`flex items-center space-x-2 py-2.5 px-4 text-xs font-bold border-b-2 transition-all cursor-pointer ${
+          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold border-b-2 transition-all cursor-pointer ${
             activeTab === 'attendance'
-              ? 'border-amber-600 text-amber-700 bg-amber-50/50 rounded-t-md'
-              : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
+              ? 'border-[#B08D57] text-[#F5F2EB] bg-[#141C15] rounded-t-md'
+              : 'border-transparent text-[#8CA98C] hover:text-[#F5F2EB] hover:bg-[#141C15]/40 rounded-t-md'
           }`}
         >
-          <Users className="w-4 h-4" />
+          <Users className="w-3.5 h-3.5" />
           <span>Workers & Daily Attendance</span>
         </button>
 
         <button
           onClick={() => setActiveTab('equipment')}
-          className={`flex items-center space-x-2 py-2.5 px-4 text-xs font-bold border-b-2 transition-all cursor-pointer ${
+          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold border-b-2 transition-all cursor-pointer ${
             activeTab === 'equipment'
-              ? 'border-amber-600 text-amber-700 bg-amber-50/50 rounded-t-md'
-              : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
+              ? 'border-[#B08D57] text-[#F5F2EB] bg-[#141C15] rounded-t-md'
+              : 'border-transparent text-[#8CA98C] hover:text-[#F5F2EB] hover:bg-[#141C15]/40 rounded-t-md'
           }`}
         >
-          <Truck className="w-4 h-4" />
+          <Truck className="w-3.5 h-3.5" />
           <span>Equipment Fleet Register</span>
         </button>
 
         <button
           onClick={() => setActiveTab('overview')}
-          className={`flex items-center space-x-2 py-2.5 px-4 text-xs font-bold border-b-2 transition-all cursor-pointer ${
+          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold border-b-2 transition-all cursor-pointer ${
             activeTab === 'overview'
-              ? 'border-amber-600 text-amber-700 bg-amber-50/50 rounded-t-md'
-              : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
+              ? 'border-[#B08D57] text-[#F5F2EB] bg-[#141C15] rounded-t-md'
+              : 'border-transparent text-[#8CA98C] hover:text-[#F5F2EB] hover:bg-[#141C15]/40 rounded-t-md'
           }`}
         >
-          <LayoutDashboard className="w-4 h-4" />
+          <LayoutDashboard className="w-3.5 h-3.5" />
           <span>Cross-Site Resource Overview</span>
         </button>
       </div>
