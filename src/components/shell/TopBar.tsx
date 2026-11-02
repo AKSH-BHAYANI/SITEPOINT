@@ -58,6 +58,15 @@ export const TopBar: React.FC<TopBarProps> = ({
           <Menu className="w-5 h-5" />
         </button>
 
+        {/* Mobile brand mark */}
+        <div className="lg:hidden flex items-center shrink-0">
+          <img
+            src="/assets/logos/sitepoint-circular.png"
+            alt="SITEPOINT"
+            className="w-7 h-7 object-contain rounded-full shadow-2xs"
+          />
+        </div>
+
         {/* Global Site Selector */}
         <div className="min-w-0">
           <SiteSelector userRole={userRole} />

@@ -132,14 +132,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
     >
       {/* Brand Header */}
       <div className="h-16 px-4 flex items-center justify-between shrink-0 bg-white">
-        <div className="flex items-center space-x-2.5 overflow-hidden">
-          <div className="w-8 h-8 rounded-xl bg-[#E8F4F4] border border-[#B0D7D8] flex items-center justify-center text-[#5D6B6B] shrink-0">
-            <Building className="w-4 h-4 stroke-[2.2]" />
-          </div>
-          {!collapsed && (
-            <div className="overflow-hidden flex items-baseline space-x-1">
-              <span className="font-extrabold text-sm tracking-tight text-[#2C3636] truncate">
-                SITEPOINT 2.0
+        <div className="flex items-center min-w-0 overflow-hidden">
+          {collapsed ? (
+            <div className="w-full flex justify-center py-1">
+              <img
+                src="/assets/logos/sitepoint-circular.png"
+                alt="SITEPOINT"
+                className="w-9 h-9 object-contain rounded-full shadow-2xs shrink-0"
+              />
+            </div>
+          ) : (
+            <div className="flex items-center space-x-2 overflow-hidden py-1">
+              <img
+                src="/assets/logos/sitepoint-horizontal.png"
+                alt="SITEPOINT"
+                className="h-8 w-auto max-w-[145px] object-contain shrink-0"
+              />
+              <span className="text-[10px] font-black uppercase tracking-wider text-[#5D6B6B] bg-[#E8F4F4] border border-[#B0D7D8] px-1.5 py-0.5 rounded-md">
+                2.0
               </span>
             </div>
           )}

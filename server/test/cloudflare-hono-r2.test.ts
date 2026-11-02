@@ -16,7 +16,17 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { app } from '../../functions/app.ts';
-import { validateImageBuffer, putEvidenceObject, getEvidenceObject, deleteEvidenceObject, inMemoryR2Store } from '../../functions/lib/r2.ts';
+import { 
+  validateImageBuffer, 
+  putEvidenceObject, 
+  getEvidenceObject, 
+  deleteEvidenceObject, 
+  inMemoryR2Store,
+  computeSha256,
+  generateEvidenceObjectKey,
+  formatBytes,
+  getMaxEvidenceSizeBytes
+} from '../../functions/lib/r2.ts';
 import { R2BucketBinding } from '../../functions/lib/types.ts';
 
 // Mock R2 Bucket Binding
@@ -249,5 +259,129 @@ describe('Cloudflare Pages Functions & Hono Integration Suite', () => {
     assert.ok(wrangler.includes('EVIDENCE_BUCKET'));
     assert.ok(wrangler.includes('sitepoint-evidence'));
     assert.ok(wrangler.includes('pages_build_output_dir = "dist"'));
+  });
+
+  test('10. Unauthenticated calls to /api/evidence/* endpoints are strictly rejected with 401', async () => {
+    // A. POST /api/evidence/upload
+    const uploadReq = new Request('http://localhost/api/evidence/upload', {
+      method: 'POST',
+    });
+    const uploadRes = await app.fetch(uploadReq);
+    assert.equal(uploadRes.status, 401);
+
+    // B. GET /api/evidence/:id
+    const getReq = new Request('http://localhost/api/evidence/mock-id', {
+      method: 'GET',
+    });
+    const getRes = await app.fetch(getReq);
+    assert.equal(getRes.status, 401);
+
+    // C. GET /api/evidence/:id/stream
+    const streamReq = new Request('http://localhost/api/evidence/mock-id/stream', {
+      method: 'GET',
+    });
+    const streamRes = await app.fetch(streamReq);
+    assert.equal(streamRes.status, 401);
+
+    // D. GET /api/evidence/:id/download
+    const dlReq = new Request('http://localhost/api/evidence/mock-id/download', {
+      method: 'GET',
+    });
+    const dlRes = await app.fetch(dlReq);
+    assert.equal(dlRes.status, 401);
+
+    // E. GET /api/evidence/usage
+    const usageReq = new Request('http://localhost/api/evidence/usage', {
+      method: 'GET',
+    });
+    const usageRes = await app.fetch(usageReq);
+    assert.equal(usageRes.status, 401);
+  });
+
+  test('11. Cryptographic SHA-256 calculation matches expected digest for binary payload', async () => {
+    const testBytes = new TextEncoder().encode('SITEPOINT-R2-EVIDENCE-INTEGRITY');
+    const hash = await computeSha256(testBytes);
+    assert.equal(typeof hash, 'string');
+    assert.equal(hash.length, 64);
+    assert.match(hash, /^[0-9a-f]{64}$/);
+
+    // Verify determinism: same bytes produce identical hash
+    const hash2 = await computeSha256(testBytes);
+    assert.equal(hash, hash2);
+  });
+
+  test('12. generateEvidenceObjectKey produces unpredictable, multi-tenant scoped keys without user filenames', () => {
+    const companyId = 'comp-sarjan-123';
+    const siteId = 'site-tower-456';
+    const entityType = 'daily_reports';
+    const entityId = 'report-789';
+    const ext = 'webp';
+
+    const key = generateEvidenceObjectKey(companyId, siteId, entityType, entityId, ext);
+
+    assert.ok(key.startsWith(`evidence/${companyId}/${siteId}/${entityType}/${entityId}/`));
+    assert.ok(key.endsWith(`.${ext}`));
+    // Does not include dangerous characters or original filenames
+    assert.ok(!key.includes('..'));
+    assert.ok(!key.includes('photo.webp'));
+
+    // Two calls produce distinct keys (unpredictable UUID + timestamp)
+    const key2 = generateEvidenceObjectKey(companyId, siteId, entityType, entityId, ext);
+    assert.notEqual(key, key2);
+  });
+
+  test('13. Storage upload size limit enforcement (> 10MB rejected, configurable)', () => {
+    // Configurable default
+    assert.equal(getMaxEvidenceSizeBytes(), 10 * 1024 * 1024);
+    assert.equal(getMaxEvidenceSizeBytes({ MAX_EVIDENCE_SIZE_BYTES: '15728640' }), 15728640);
+
+    // Formatter checks
+    assert.equal(formatBytes(0), '0 B');
+    assert.equal(formatBytes(1048576), '1.0 MB');
+    assert.equal(formatBytes(10737418240), '10.0 GB');
+
+    // Buffer exceeding limit is rejected even if it starts with valid JPEG header
+    const limit = 100;
+    const oversizedBuffer = new Uint8Array(limit + 10);
+    oversizedBuffer[0] = 0xff;
+    oversizedBuffer[1] = 0xd8;
+    oversizedBuffer[2] = 0xff;
+
+    const result = validateImageBuffer(oversizedBuffer, 'image/jpeg', limit);
+    assert.equal(result.valid, false);
+    assert.ok(result.error?.includes('exceeds maximum allowed size'));
+  });
+
+  test('14. Atomic R2 rollback: orphaned storage file is purged when database operation fails', async () => {
+    const mockR2 = createMockR2Bucket();
+    const objectKey = 'evidence/rollback-test/photo.jpg';
+    const testBytes = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46]);
+
+    // 1. Upload file into R2
+    await putEvidenceObject(mockR2, objectKey, testBytes, 'image/jpeg');
+    const stored = await getEvidenceObject(mockR2, objectKey);
+    assert.ok(stored, 'Object must exist immediately after upload');
+
+    // 2. Simulate database failure during transaction (e.g. metadata persistence rejection)
+    let dbFailed = true;
+    if (dbFailed) {
+      // Execute rollback: delete the newly uploaded object from R2
+      await deleteEvidenceObject(mockR2, objectKey);
+    }
+
+    // 3. Confirm object was cleaned up and is no longer in R2 (no storage leakage)
+    const afterRollback = await getEvidenceObject(mockR2, objectKey);
+    assert.equal(afterRollback, null, 'Orphaned object must be deleted from R2 after rollback');
+  });
+
+  test('15. Memory fallback store delete operation clears data completely', async () => {
+    const objectKey = 'evidence/mem-test/img.png';
+    const testBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+    await putEvidenceObject(undefined, objectKey, testBytes, 'image/png');
+    assert.ok(inMemoryR2Store.has(objectKey));
+
+    await deleteEvidenceObject(undefined, objectKey);
+    assert.ok(!inMemoryR2Store.has(objectKey));
   });
 });

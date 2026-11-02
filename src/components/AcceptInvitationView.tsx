@@ -134,10 +134,14 @@ export const AcceptInvitationView: React.FC<AcceptInvitationViewProps> = ({
   // 1. Loading State
   if (validating) {
     return (
-      <div className="bg-white border border-slate-200 rounded-xl p-8 max-w-md mx-auto text-center shadow-xs">
-        <Loader2 className="w-8 h-8 text-amber-500 animate-spin mx-auto mb-3" />
-        <h3 className="text-sm font-bold text-slate-800">Verifying Invitation Token...</h3>
-        <p className="text-xs text-slate-500 mt-1">Checking cryptographic signature and expiration status.</p>
+      <div className="bg-white border border-[#D5E5E5] rounded-2xl p-8 max-w-md mx-auto text-center shadow-xs">
+        <img
+          src="/assets/logos/sitepoint-circular.png"
+          alt="SITEPOINT"
+          className="w-16 h-16 object-contain rounded-full shadow-xs mx-auto mb-4 animate-pulse"
+        />
+        <h3 className="text-sm font-bold text-[#2C3636]">Verifying Invitation Token...</h3>
+        <p className="text-xs text-[#5D6B6B] mt-1">Checking cryptographic signature and expiration status.</p>
       </div>
     );
   }
@@ -145,20 +149,27 @@ export const AcceptInvitationView: React.FC<AcceptInvitationViewProps> = ({
   // 2. Success state (if auto-signin did not immediately trigger)
   if (acceptedSuccess) {
     return (
-      <div className="bg-white border border-slate-200 rounded-xl p-8 max-w-md mx-auto text-center shadow-xs space-y-4">
-        <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 mx-auto">
-          <CheckCircle2 className="w-6 h-6" />
-        </div>
-        <h2 className="text-lg font-extrabold text-slate-900">Welcome to SITEPOINT</h2>
-        <p className="text-xs text-slate-600 leading-relaxed">
+      <div className="bg-white border border-[#D5E5E5] rounded-2xl p-8 max-w-md mx-auto text-center shadow-xs space-y-4">
+        <img
+          src="/assets/logos/sitepoint-circular.png"
+          alt="SITEPOINT"
+          className="w-16 h-16 object-contain rounded-full shadow-xs mx-auto mb-2"
+        />
+        <img
+          src="/assets/logos/sitepoint-horizontal.png"
+          alt="SITEPOINT"
+          className="h-8 w-auto max-w-[160px] object-contain mx-auto"
+        />
+        <h2 className="text-lg font-extrabold text-[#2C3636]">Welcome to SITEPOINT</h2>
+        <p className="text-xs text-[#5D6B6B] leading-relaxed">
           Your account has been activated and enrolled in your company organization.
         </p>
-        <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono text-slate-800 break-all select-all">
+        <div className="p-3 bg-[#F1F7F7] border border-[#D5E5E5] rounded-xl text-xs font-mono text-[#2C3636] break-all select-all font-semibold">
           {acceptedSuccess.user.loginIdentifier}
         </div>
         <button
           onClick={onSwitchToSignIn}
-          className="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors"
+          className="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-[#5D6B6B] hover:bg-[#4A5757] text-white font-bold text-xs transition-colors cursor-pointer"
         >
           <span>Proceed to Sign In</span>
           <ArrowRight className="w-4 h-4" />

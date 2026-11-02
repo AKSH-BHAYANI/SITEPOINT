@@ -275,18 +275,30 @@ export function App() {
               <>
                 {/* Product Hero Banner */}
                 <section className="bg-white text-[#2C3636] rounded-3xl p-6 sm:p-10 border border-[#D5E5E5] shadow-2xs relative overflow-hidden">
-                  <div className="max-w-2xl relative z-10">
-                    <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-[#E8F4F4] border border-[#B0D7D8] text-[#5D6B6B] text-xs font-bold mb-4">
-                      <Sparkles className="w-3.5 h-3.5 text-[#5D6B6B]" />
-                      <span>SITEPOINT 2.0 · Enterprise Construction SaaS</span>
-                    </div>
+                  <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 relative z-10">
+                    <div className="max-w-xl">
+                      <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#E8F4F4] border border-[#B0D7D8] text-[#5D6B6B] text-xs font-bold mb-4">
+                        <img
+                          src="/assets/logos/sitepoint-circular.png"
+                          alt="SITEPOINT"
+                          className="w-4 h-4 object-contain rounded-full"
+                        />
+                        <span>Official Enterprise Construction SaaS</span>
+                      </div>
 
-                    <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-[#2C3636] mb-3">
-                      SITEPOINT 2.0
-                    </h1>
-                    <p className="text-[#5D6B6B] text-sm sm:text-base leading-relaxed mb-6 font-medium">
-                      Purpose-built construction management platform connecting field engineers, project managers, and company leadership with structured daily workflows, verifiable inventory logistics, and authoritative jobsite oversight.
-                    </p>
+                      <div className="mb-3 flex items-center space-x-3">
+                        <img
+                          src="/assets/logos/sitepoint-horizontal.png"
+                          alt="SITEPOINT"
+                          className="h-10 sm:h-12 w-auto max-w-[220px] object-contain"
+                        />
+                        <span className="text-xs font-black uppercase tracking-wider text-[#5D6B6B] bg-[#E8F4F4] border border-[#B0D7D8] px-2 py-0.5 rounded-lg">
+                          2.0
+                        </span>
+                      </div>
+                      <p className="text-[#5D6B6B] text-sm sm:text-base leading-relaxed mb-6 font-medium">
+                        Purpose-built construction management platform connecting field engineers, project managers, and company leadership with structured daily workflows, verifiable inventory logistics, and authoritative jobsite oversight.
+                      </p>
 
                     <div className="flex flex-wrap items-center gap-3">
                       <button
@@ -333,6 +345,22 @@ export function App() {
                           <span>Site Engineer Dashboard</span>
                         </button>
                       </div>
+                    </div>
+                  </div>
+
+                  {/* Prominent Circular Brand Identity Showcase */}
+                  <div className="hidden md:flex flex-col items-center justify-center p-6 bg-[#F1F7F7] border border-[#D5E5E5] rounded-2xl shrink-0 self-center shadow-2xs">
+                      <img
+                        src="/assets/logos/sitepoint-circular.png"
+                        alt="SITEPOINT Official Brand Mark"
+                        className="w-28 h-28 object-contain rounded-full shadow-sm hover:scale-105 transition-transform"
+                      />
+                      <span className="text-[11px] font-black tracking-wider text-[#2C3636] uppercase mt-3">
+                        Official Brand
+                      </span>
+                      <span className="text-[10px] text-[#5D6B6B] font-semibold">
+                        Field Ops Platform
+                      </span>
                     </div>
                   </div>
                 </section>
@@ -421,13 +449,22 @@ export function App() {
       {/* Clean Product Footer in Strict Pastel Palette */}
       <footer className="border-t border-[#D5E5E5] bg-white py-4 text-xs text-[#5D6B6B]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <div className="flex items-center space-x-2">
-            <span className="font-extrabold text-[#2C3636]">SITEPOINT 2.0</span>
-            <span>·</span>
-            <span className="text-[#5D6B6B]">Construction Management System</span>
+          <div className="flex items-center space-x-2.5">
+            <img
+              src="/assets/logos/sitepoint-circular.png"
+              alt="SITEPOINT"
+              className="w-5 h-5 object-contain rounded-full"
+            />
+            <img
+              src="/assets/logos/sitepoint-horizontal.png"
+              alt="SITEPOINT"
+              className="h-4 w-auto max-w-[90px] object-contain"
+            />
+            <span className="text-[#D5E5E5]">·</span>
+            <span className="text-[#5D6B6B]">Enterprise Construction SaaS</span>
           </div>
           <div className="flex items-center space-x-2 text-[#5D6B6B] text-[11px]">
-            <span>Strict 6-Color Pastel Palette</span>
+            <span>Official Brand Identity · 2.0</span>
           </div>
         </div>
       </footer>

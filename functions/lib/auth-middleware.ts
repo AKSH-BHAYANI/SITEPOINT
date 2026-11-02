@@ -21,9 +21,9 @@ export async function verifyActiveSession(c: Context<AppEnv>): Promise<VerifySes
     return { success: false, error: 'Missing or malformed Authorization header.', status: 401 };
   }
 
-  const token = authHeader.replace(/^Bearer\s+/i, '');
+  const token = authHeader.replace(/^Bearer\s+/i, '').trim();
   if (!token) {
-    return { success: false, error: 'Empty bearer token.', status: 401 };
+    return { success: false, error: 'Empty bearer token in Authorization header.', status: 401 };
   }
 
   const serverSupabase = getServerSupabaseClient(c.env);

@@ -13,6 +13,7 @@ import { materialsLogisticsRouter } from './server/routes/materials-logistics.ts
 import { resourcesRouter } from './server/routes/resources.ts';
 import { notificationsRouter } from './server/routes/notifications.ts';
 import { analyticsRouter } from './server/routes/analytics.ts';
+import { evidenceRouter } from './server/routes/evidence.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -44,6 +45,7 @@ async function startServer() {
   app.use('/api', resourcesRouter);
   app.use('/api', notificationsRouter);
   app.use('/api', analyticsRouter);
+  app.use('/api', evidenceRouter);
 
   // Frontend integration: Vite middleware in dev, static build in production
   if (!isProduction) {

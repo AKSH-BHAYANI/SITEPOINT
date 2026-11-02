@@ -86,12 +86,23 @@ export const SignInForm: React.FC<SignInFormProps> = ({ onSuccess, onSwitchToReg
 
   return (
     <div className="bg-white border border-[#D5E5E5] rounded-2xl p-6 sm:p-8 shadow-xs max-w-md mx-auto w-full text-[#2C3636]">
-      <div className="mb-6">
-        <div className="w-10 h-10 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5] flex items-center justify-center text-[#5D6B6B] mb-3">
-          <Lock className="w-5 h-5 text-[#5D6B6B]" />
+      <div className="flex flex-col items-center text-center mb-6">
+        <div className="relative mb-3 group">
+          <img
+            src="/assets/logos/sitepoint-circular.png"
+            alt="SITEPOINT Logo"
+            className="w-20 h-20 sm:w-22 sm:h-22 object-contain rounded-full shadow-md border-2 border-white transition-transform duration-200 group-hover:scale-105"
+          />
         </div>
-        <h2 className="text-xl font-bold text-[#2C3636] tracking-tight">Sign In to SITEPOINT</h2>
-        <p className="text-xs text-[#5D6B6B] mt-1">
+        <div className="mb-2">
+          <img
+            src="/assets/logos/sitepoint-horizontal.png"
+            alt="SITEPOINT"
+            className="h-8 w-auto max-w-[180px] object-contain mx-auto"
+          />
+        </div>
+        <h2 className="text-sm font-bold text-[#2C3636] tracking-tight">Enterprise Field Operations</h2>
+        <p className="text-xs text-[#5D6B6B] mt-1 max-w-xs">
           Enter your login handle and password to access your field operations workspace.
         </p>
       </div>

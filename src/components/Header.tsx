@@ -20,18 +20,26 @@ export const Header: React.FC<HeaderProps> = ({
     <header className="bg-white border-b border-[#D5E5E5] sticky top-0 z-50 shadow-2xs font-sans">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         {/* Brand identity with construction mark */}
+        {/* Brand identity with official SITEPOINT logo */}
         <div 
-          className="flex items-center space-x-3 cursor-pointer"
+          className="flex items-center space-x-2.5 cursor-pointer group py-1"
           onClick={() => onSelectMode('overview')}
         >
-          <div className="w-8 h-8 rounded-xl bg-[#E8F4F4] border border-[#B0D7D8] flex items-center justify-center text-[#5D6B6B]">
-            <Building className="w-4 h-4 stroke-[2.2]" />
-          </div>
-          <div className="flex items-center space-x-2">
-            <span className="font-extrabold text-sm sm:text-base tracking-tight text-[#2C3636]">SITEPOINT 2.0</span>
-          </div>
-          <span className="text-[#D5E5E5] hidden sm:inline">|</span>
-          <span className="text-xs text-[#5D6B6B] font-semibold hidden sm:inline">
+          <img
+            src="/assets/logos/sitepoint-circular.png"
+            alt="SITEPOINT"
+            className="w-8 h-8 object-contain rounded-full shadow-2xs group-hover:scale-105 transition-transform shrink-0"
+          />
+          <img
+            src="/assets/logos/sitepoint-horizontal.png"
+            alt="SITEPOINT"
+            className="h-7 w-auto max-w-[140px] object-contain shrink-0"
+          />
+          <span className="text-[10px] font-black uppercase tracking-wider text-[#5D6B6B] bg-[#E8F4F4] border border-[#B0D7D8] px-1.5 py-0.5 rounded-md hidden sm:inline-block">
+            2.0
+          </span>
+          <span className="text-[#D5E5E5] hidden md:inline">|</span>
+          <span className="text-xs text-[#5D6B6B] font-semibold hidden md:inline">
             Enterprise Construction SaaS
           </span>
         </div>

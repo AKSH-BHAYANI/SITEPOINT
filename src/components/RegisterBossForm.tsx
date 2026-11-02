@@ -114,14 +114,25 @@ export const RegisterBossForm: React.FC<RegisterBossFormProps> = ({
 
   return (
     <div className="bg-white border border-[#D5E5E5] rounded-2xl p-6 sm:p-8 shadow-xs max-w-xl mx-auto w-full text-[#2C3636]">
-      <div className="mb-6">
-        <div className="w-10 h-10 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5] flex items-center justify-center text-[#5D6B6B] mb-3">
-          <Building2 className="w-5 h-5 text-[#5D6B6B]" />
+      <div className="flex flex-col items-center text-center mb-6">
+        <div className="relative mb-3 group">
+          <img
+            src="/assets/logos/sitepoint-circular.png"
+            alt="SITEPOINT Logo"
+            className="w-16 h-16 sm:w-20 sm:h-20 object-contain rounded-full shadow-md border-2 border-white transition-transform duration-200 group-hover:scale-105"
+          />
         </div>
-        <h2 className="text-xl font-bold text-[#2C3636] tracking-tight">
+        <div className="mb-2">
+          <img
+            src="/assets/logos/sitepoint-horizontal.png"
+            alt="SITEPOINT"
+            className="h-8 w-auto max-w-[170px] object-contain mx-auto"
+          />
+        </div>
+        <h2 className="text-sm font-bold text-[#2C3636] tracking-tight">
           Register Construction Enterprise
         </h2>
-        <p className="text-xs text-[#5D6B6B] mt-1">
+        <p className="text-xs text-[#5D6B6B] mt-1 max-w-sm">
           Set up a new isolated multi-tenant organization and provision the founding Company Boss credentials.
         </p>
       </div>

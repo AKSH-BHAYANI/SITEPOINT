@@ -171,18 +171,15 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
       <div className="relative w-72 max-w-[80vw] bg-white border-r border-[#D5E5E5] text-[#2C3636] flex flex-col h-full shadow-2xl z-10 animate-in slide-in-from-left duration-200 font-sans">
         {/* Header */}
         <div className="h-16 border-b border-[#D5E5E5] px-4 flex items-center justify-between shrink-0 bg-white">
-          <div className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#E8F4F4] border border-[#B0D7D8] flex items-center justify-center text-[#5D6B6B]">
-              <Building className="w-4 h-4 stroke-[2.2]" />
-            </div>
-            <div>
-              <span className="font-extrabold text-sm tracking-tight text-[#2C3636] block">
-                SITEPOINT 2.0
-              </span>
-              <span className="text-[10px] text-[#5D6B6B] font-semibold block">
-                Construction Management
-              </span>
-            </div>
+          <div className="flex items-center space-x-2 py-1">
+            <img
+              src="/assets/logos/sitepoint-horizontal.png"
+              alt="SITEPOINT"
+              className="h-7 w-auto max-w-[140px] object-contain shrink-0"
+            />
+            <span className="text-[10px] font-black uppercase tracking-wider text-[#5D6B6B] bg-[#E8F4F4] border border-[#B0D7D8] px-1.5 py-0.5 rounded-md">
+              2.0
+            </span>
           </div>
 
           <button

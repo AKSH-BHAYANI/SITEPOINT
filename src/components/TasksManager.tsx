@@ -55,6 +55,8 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
   initialSiteId,
   onNavigateSites
 }) => {
+  const isBoss = userRole === 'boss';
+
   // Sites state
   const [sites, setSites] = useState<Site[]>([]);
   const [selectedSiteId, setSelectedSiteId] = useState<string>(initialSiteId || '');
@@ -1091,17 +1093,27 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
                       </div>
                     )}
 
-                    {/* Photo Proof Trigger */}
+                    {/* Photo Proof Indicator / Trigger (Boss-Only Viewing per Locked Business Permissions) */}
                     {task.completionEvidencePath && (
-                      <button
-                        type="button"
-                        onClick={() => handleViewTaskEvidence(task)}
-                        title="View photo proof"
-                        className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold text-[#5D6B6B] bg-[#E8F4F4] hover:bg-[#D5E5E5] border border-[#B0D7D8] transition-colors cursor-pointer"
-                      >
-                        <Camera className="w-3 h-3 text-[#5D6B6B]" />
-                        <span>Proof</span>
-                      </button>
+                      isBoss ? (
+                        <button
+                          type="button"
+                          onClick={() => handleViewTaskEvidence(task)}
+                          title="View completion photo proof (Company Boss authorized)"
+                          className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold text-[#5D6B6B] bg-[#E8F4F4] hover:bg-[#D5E5E5] border border-[#B0D7D8] transition-colors cursor-pointer"
+                        >
+                          <Camera className="w-3 h-3 text-[#5D6B6B]" />
+                          <span>Proof</span>
+                        </button>
+                      ) : (
+                        <span
+                          title="Completion photo evidence stored in R2 (Viewing restricted to Company Boss)"
+                          className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-lg text-[10px] font-medium text-[#5D6B6B] bg-[#F1F7F7] border border-[#D5E5E5]"
+                        >
+                          <Camera className="w-3 h-3 text-[#5D6B6B]/60" />
+                          <span>Proof Attached</span>
+                        </span>
+                      )
                     )}
 
                     {/* Audit History Trigger */}
@@ -1514,14 +1526,20 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
                               </span>
                             )}
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => handleViewHistoryEvidence(historyTask, item)}
-                            className="inline-flex items-center space-x-1 text-xs font-semibold text-[#5D6B6B] hover:text-[#2C3636] bg-[#E8F4F4] hover:bg-[#D5E5E5] px-2 py-0.5 rounded-lg border border-[#B0D7D8] transition-colors cursor-pointer"
-                          >
-                            <Eye className="w-3.5 h-3.5" />
-                            <span>View Photo</span>
-                          </button>
+                          {isBoss ? (
+                            <button
+                              type="button"
+                              onClick={() => handleViewHistoryEvidence(historyTask, item)}
+                              className="inline-flex items-center space-x-1 text-xs font-semibold text-[#5D6B6B] hover:text-[#2C3636] bg-[#E8F4F4] hover:bg-[#D5E5E5] px-2 py-0.5 rounded-lg border border-[#B0D7D8] transition-colors cursor-pointer"
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                              <span>View Photo</span>
+                            </button>
+                          ) : (
+                            <span className="text-[10px] font-semibold text-[#5D6B6B] bg-[#F1F7F7] px-2 py-0.5 rounded-lg border border-[#D5E5E5]">
+                              Boss-Only Access
+                            </span>
+                          )}
                         </div>
                       )}
                     </div>
