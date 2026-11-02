@@ -462,9 +462,26 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
       }
 
       const data = await response.json();
+      
+      let imageUrl = data.signedUrl;
+      // Stream binary securely with Authorization Bearer header directly (zero query tokens)
+      if (data.signedUrl) {
+        try {
+          const streamRes = await fetch(data.signedUrl, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (streamRes.ok) {
+            const blob = await streamRes.blob();
+            imageUrl = URL.createObjectURL(blob);
+          }
+        } catch (streamErr) {
+          console.warn('[SITEPOINT_EVIDENCE] Direct stream fetch fallback:', streamErr);
+        }
+      }
+
       setViewingEvidenceModal({
         isOpen: true,
-        url: data.signedUrl,
+        url: imageUrl,
         title: `Completion Proof: ${task.title}`,
         metadata: data.metadata,
         loading: false,
@@ -1570,7 +1587,12 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
                 <h3 className="text-sm font-bold text-[#2C3636]">{viewingEvidenceModal.title}</h3>
               </div>
               <button
-                onClick={() => setViewingEvidenceModal({ isOpen: false, url: null, title: '', loading: false })}
+                onClick={() => {
+                  if (viewingEvidenceModal.url && viewingEvidenceModal.url.startsWith('blob:')) {
+                    URL.revokeObjectURL(viewingEvidenceModal.url);
+                  }
+                  setViewingEvidenceModal({ isOpen: false, url: null, title: '', loading: false });
+                }}
                 className="text-[#5D6B6B] hover:text-[#2C3636] p-1 rounded-md cursor-pointer"
               >
                 <X className="w-4 h-4" />

@@ -982,7 +982,7 @@ tasksRoute.get('/tasks/:taskId/evidence', async (c) => {
     }
 
     // Retrieve from Cloudflare R2
-    const evidenceObj = await getEvidenceObject(c.env.EVIDENCE_BUCKET, targetEvidencePath);
+    const evidenceObj = await getEvidenceObject(c.env?.EVIDENCE_BUCKET, targetEvidencePath, c.env);
     if (!evidenceObj) {
       return c.json({ error: 'Evidence file not found in storage.' }, 404);
     }
@@ -996,7 +996,10 @@ tasksRoute.get('/tasks/:taskId/evidence', async (c) => {
         status: 200,
         headers: {
           'Content-Type': evidenceObj.contentType || 'image/jpeg',
-          'Cache-Control': 'private, max-age=300',
+          'Cache-Control': 'private, no-cache, no-store, must-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0',
+          'X-Content-Type-Options': 'nosniff',
           'Content-Length': String(evidenceObj.data.byteLength),
         },
       });

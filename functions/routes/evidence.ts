@@ -176,7 +176,7 @@ evidenceRoute.post('/evidence/upload', async (c) => {
     // 3. Rollback R2 object if database persistence fails
     if (dbError || !stagedRecord) {
       console.error('[SITEPOINT_R2] Database metadata persistence failed. Initiating R2 rollback for:', objectKey, dbError);
-      await deleteEvidenceObject(bucket, objectKey);
+      await deleteEvidenceObject(bucket, objectKey, c.env);
       return c.json({ 
         error: 'Storage transaction aborted: failed to record evidence metadata. Object rolled back.' 
       }, 500);
@@ -218,7 +218,7 @@ evidenceRoute.post('/evidence/upload', async (c) => {
   } catch (error: any) {
     // If unhandled exception occurred after R2 upload, ensure rollback
     if (stagedObjectKey) {
-      await deleteEvidenceObject(bucket, stagedObjectKey).catch(() => {});
+      await deleteEvidenceObject(bucket, stagedObjectKey, c.env).catch(() => {});
     }
     console.error('[SITEPOINT_R2] Upload handler exception:', error);
     return c.json({ error: `Storage service exception: ${error.message || 'Internal failure'}` }, 500);
@@ -382,7 +382,7 @@ evidenceRoute.get('/evidence/:id/stream', async (c) => {
     }
 
     // Retrieve binary from R2
-    const obj = await getEvidenceObject(c.env?.EVIDENCE_BUCKET, record.object_key);
+    const obj = await getEvidenceObject(c.env?.EVIDENCE_BUCKET, record.object_key, c.env);
     if (!obj) {
       return c.json({ error: 'Evidence binary file missing from Cloudflare R2 storage.' }, 404);
     }

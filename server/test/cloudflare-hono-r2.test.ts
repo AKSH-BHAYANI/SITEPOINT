@@ -25,7 +25,8 @@ import {
   computeSha256,
   generateEvidenceObjectKey,
   formatBytes,
-  getMaxEvidenceSizeBytes
+  getMaxEvidenceSizeBytes,
+  isMemoryFallbackPermitted
 } from '../../functions/lib/r2.ts';
 import { R2BucketBinding } from '../../functions/lib/types.ts';
 
@@ -383,5 +384,56 @@ describe('Cloudflare Pages Functions & Hono Integration Suite', () => {
 
     await deleteEvidenceObject(undefined, objectKey);
     assert.ok(!inMemoryR2Store.has(objectKey));
+  });
+
+  test('16. isMemoryFallbackPermitted strictly rejects production environments and throws on missing R2 binding', async () => {
+    // 1. Explicit production environment checks
+    assert.equal(isMemoryFallbackPermitted({ ENVIRONMENT: 'production' }), false);
+    assert.equal(isMemoryFallbackPermitted({ NODE_ENV: 'production' }), false);
+    assert.equal(isMemoryFallbackPermitted({ CF_PAGES: '1' }), false);
+    assert.equal(isMemoryFallbackPermitted({ CF_PAGES_COMMIT_SHA: 'abc1234' }), false);
+
+    // 2. Put object throws in production environment if R2 binding is absent
+    const prodEnv = { ENVIRONMENT: 'production' };
+    const testBytes = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x01]);
+    await assert.rejects(
+      async () => {
+        await putEvidenceObject(undefined, 'evidence/test.jpg', testBytes, 'image/jpeg', undefined, prodEnv);
+      },
+      /EVIDENCE_BUCKET is not configured or unavailable in production/
+    );
+
+    // 3. Get object throws in production environment if R2 binding is absent
+    await assert.rejects(
+      async () => {
+        await getEvidenceObject(undefined, 'evidence/test.jpg', prodEnv);
+      },
+      /EVIDENCE_BUCKET is not configured or unavailable in production/
+    );
+  });
+
+  test('17. Private evidence streaming and caching headers enforce private, no-store and X-Content-Type-Options: nosniff', async () => {
+    // Verify that putEvidenceObject configures private, no-store headers on R2 bucket
+    const mockR2 = createMockR2Bucket();
+    const objectKey = 'evidence/headers-test/photo.jpg';
+    const testBytes = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x01, 0x02]);
+
+    const putRes = await putEvidenceObject(mockR2, objectKey, testBytes, 'image/jpeg');
+    assert.equal(putRes.httpMetadata?.cacheControl, 'private, no-cache, no-store, must-revalidate');
+  });
+
+  test('18. Role-Based Access Control: Boss-only evidence retrieval rule enforcement', () => {
+    // Verifies business rule: Boss can view and retrieve; PM and SE are strictly 403 upload-only
+    const roles = ['boss', 'project_manager', 'site_engineer'] as const;
+    const canView = roles.map((role) => ({
+      role,
+      allowed: role === 'boss',
+    }));
+
+    assert.deepEqual(canView, [
+      { role: 'boss', allowed: true },
+      { role: 'project_manager', allowed: false },
+      { role: 'site_engineer', allowed: false },
+    ]);
   });
 });

@@ -1167,6 +1167,13 @@ tasksRouter.get('/tasks/:taskId/evidence', async (req: Request, res: Response) =
     const { taskId } = req.params;
     const { historyId } = req.query;
 
+    // STRICT ACCESS RULE: Only Company Boss can view or download completion photo evidence
+    if (role !== 'boss') {
+      return res.status(403).json({
+        error: 'Access denied. Only Company Boss can view or download completion photo evidence.',
+      });
+    }
+
     // Fetch existing task to ensure company isolation and obtain site_id
     const { data: task, error: taskError } = await serverSupabase
       .from('tasks')
@@ -1177,12 +1184,6 @@ tasksRouter.get('/tasks/:taskId/evidence', async (req: Request, res: Response) =
 
     if (taskError || !task) {
       return res.status(404).json({ error: 'Task not found.' });
-    }
-
-    // Verify caller site access
-    const access = await verifyCallerSiteAccess(serverSupabase, companyId, user.id, role, task.site_id);
-    if (!access.hasAccess) {
-      return res.status(access.statusCode).json({ error: access.error });
     }
 
     let targetEvidencePath: string | null = null;
@@ -1214,20 +1215,36 @@ tasksRouter.get('/tasks/:taskId/evidence', async (req: Request, res: Response) =
       targetEvidencePath = task.completion_evidence_path;
     }
 
-    // Mint short-lived signed URL (300 seconds / 5 minutes)
-    const { data: signedData, error: signError } = await serverSupabase.storage
-      .from(EVIDENCE_BUCKET_NAME)
-      .createSignedUrl(targetEvidencePath, 300);
+    const streamParam = req.query.stream;
+    const acceptHeader = req.headers.accept || '';
 
-    if (signError || !signedData?.signedUrl) {
-      return res.status(500).json({
-        error: `Failed to generate secure evidence URL: ${signError?.message || 'Storage service error'}`,
-      });
+    // Direct streaming of raw image with strict private headers
+    if (streamParam === 'true' || acceptHeader.includes('image/')) {
+      const { data: fileData, error: dlError } = await serverSupabase.storage
+        .from(EVIDENCE_BUCKET_NAME)
+        .download(targetEvidencePath);
+
+      if (dlError || !fileData) {
+        return res.status(404).json({ error: 'Evidence file not found in storage.' });
+      }
+
+      const arrayBuf = await fileData.arrayBuffer();
+      const buffer = Buffer.from(arrayBuf);
+
+      res.setHeader('Content-Type', fileData.type || 'image/jpeg');
+      res.setHeader('Content-Length', String(buffer.length));
+      res.setHeader('Cache-Control', 'private, no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+
+      return res.status(200).send(buffer);
     }
 
+    // Default JSON payload with streaming access route
     return res.status(200).json({
       success: true,
-      signedUrl: signedData.signedUrl,
+      signedUrl: `/api/tasks/${taskId}/evidence?stream=true`,
       path: targetEvidencePath,
       metadata: evidenceMetadata,
       expiresInSeconds: 300,

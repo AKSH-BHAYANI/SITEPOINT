@@ -162,16 +162,25 @@ export function generateEvidenceObjectKey(
  * Only allowed during local automated test execution or offline mock dev.
  */
 export function isMemoryFallbackPermitted(env?: any): boolean {
+  // Production environment guards
   if (env?.ENVIRONMENT === 'production' || env?.NODE_ENV === 'production') {
     return false;
   }
-  if (typeof process !== 'undefined' && process.env?.NODE_ENV === 'production') {
+  if (typeof process !== 'undefined' && (process.env?.NODE_ENV === 'production' || process.env?.ENVIRONMENT === 'production')) {
     return false;
   }
-  if (env?.CF_PAGES === '1' && env?.CF_PAGES_BRANCH === 'main') {
+  // Cloudflare Pages deployment runtime (edge environments require provisioned R2 binding)
+  if (env?.CF_PAGES === '1' || env?.CF_PAGES_COMMIT_SHA) {
     return false;
   }
-  return true;
+  // Restricted strictly to local development and automated tests
+  const isTest = typeof process !== 'undefined' && (
+    process.env?.NODE_ENV === 'test' ||
+    Boolean(process.env?.NODE_TEST_CONTEXT)
+  );
+  const isLocalDev = typeof process !== 'undefined' && process.env?.NODE_ENV !== 'production';
+
+  return Boolean(isTest || isLocalDev);
 }
 
 /**
@@ -187,20 +196,25 @@ export async function putEvidenceObject(
   env?: any
 ): Promise<R2ObjectMetadata> {
   if (bucket && typeof bucket.put === 'function') {
-    const res = await bucket.put(key, data, {
-      httpMetadata: {
-        contentType: mimeType,
-        cacheControl: 'private, no-cache, no-store, must-revalidate',
-      },
-      customMetadata,
-    });
-    return {
-      key: res?.key || key,
-      size: res?.size || data.byteLength,
-      etag: res?.etag || `etag-${Date.now()}`,
-      httpMetadata: res?.httpMetadata || { contentType: mimeType },
-      customMetadata: res?.customMetadata || customMetadata,
-    };
+    try {
+      const res = await bucket.put(key, data, {
+        httpMetadata: {
+          contentType: mimeType,
+          cacheControl: 'private, no-cache, no-store, must-revalidate',
+        },
+        customMetadata,
+      });
+      return {
+        key: res?.key || key,
+        size: res?.size || data.byteLength,
+        etag: res?.etag || `etag-${Date.now()}`,
+        httpMetadata: res?.httpMetadata || { contentType: mimeType },
+        customMetadata: res?.customMetadata || customMetadata,
+      };
+    } catch (putErr: any) {
+      console.error(`[SITEPOINT_R2] Cloudflare R2 bucket.put failed for key '${key}':`, putErr);
+      throw new Error(`R2 storage write failure: ${putErr?.message || 'Storage write failed'}`);
+    }
   }
 
   // Strictly prevent silent fallback in production
@@ -229,18 +243,23 @@ export async function getEvidenceObject(
   env?: any
 ): Promise<RetrievedEvidenceObject | null> {
   if (bucket && typeof bucket.get === 'function') {
-    const obj = await bucket.get(key);
-    if (!obj) return null;
-    const arrayBuf = await obj.arrayBuffer();
-    const data = new Uint8Array(arrayBuf);
-    return {
-      key: obj.key || key,
-      size: obj.size || data.byteLength,
-      data,
-      contentType: obj.httpMetadata?.contentType || 'image/jpeg',
-      customMetadata: obj.customMetadata,
-      arrayBuffer: async () => arrayBuf,
-    };
+    try {
+      const obj = await bucket.get(key);
+      if (!obj) return null;
+      const arrayBuf = await obj.arrayBuffer();
+      const data = new Uint8Array(arrayBuf);
+      return {
+        key: obj.key || key,
+        size: obj.size || data.byteLength,
+        data,
+        contentType: obj.httpMetadata?.contentType || 'image/jpeg',
+        customMetadata: obj.customMetadata,
+        arrayBuffer: async () => arrayBuf,
+      };
+    } catch (getErr: any) {
+      console.error(`[SITEPOINT_R2] Cloudflare R2 bucket.get failed for key '${key}':`, getErr);
+      throw new Error(`R2 storage read failure: ${getErr?.message || 'Storage read failed'}`);
+    }
   }
 
   // Strictly prevent silent fallback in production
@@ -270,7 +289,8 @@ export async function getEvidenceObject(
  */
 export async function deleteEvidenceObject(
   bucket: R2BucketBinding | undefined,
-  key: string | null | undefined
+  key: string | null | undefined,
+  env?: any
 ): Promise<void> {
   if (!key) return;
 
@@ -281,6 +301,10 @@ export async function deleteEvidenceObject(
       console.warn(`[SITEPOINT_R2] Failed to delete evidence object '${key}':`, err?.message || err);
     }
     return;
+  }
+
+  if (!isMemoryFallbackPermitted(env)) {
+    throw new Error('Cloudflare R2 binding EVIDENCE_BUCKET is not configured or unavailable in production environment.');
   }
 
   inMemoryR2Store.delete(key);
