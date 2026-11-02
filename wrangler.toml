@@ -1,0 +1,8 @@
+name = "sitepoint"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "dist"
+
+[[r2_buckets]]
+binding = "EVIDENCE_BUCKET"
+bucket_name = "sitepoint-evidence"

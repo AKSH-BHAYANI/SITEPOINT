@@ -19,7 +19,8 @@ const __dirname = path.dirname(__filename);
 
 async function startServer() {
   const app = express();
-  const PORT = parseInt(process.env.PORT || '3000', 10);
+  // Dev server must always run on port 3000 in AI Studio
+  const PORT = 3000;
   const isProduction = process.env.NODE_ENV === 'production';
 
   // Core middleware

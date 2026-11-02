@@ -1,0 +1,59 @@
+/**
+ * SITEPOINT 2.0 — Central Hono Application for Cloudflare Pages Functions
+ * Phase: Cloudflare Pages Migration
+ */
+
+import { Hono } from 'hono';
+import { cors } from 'hono/cors';
+import { AppEnv } from './lib/types.ts';
+
+import { healthRoute } from './routes/health.ts';
+import { authRoute } from './routes/auth.ts';
+import { invitationsRoute } from './routes/invitations.ts';
+import { sitesRoute } from './routes/sites.ts';
+import { tasksRoute } from './routes/tasks.ts';
+import { materialsRoute } from './routes/materials.ts';
+import { materialsLogisticsRoute } from './routes/materials-logistics.ts';
+import { resourcesRoute } from './routes/resources.ts';
+import { notificationsRoute } from './routes/notifications.ts';
+import { analyticsRoute } from './routes/analytics.ts';
+
+export const app = new Hono<AppEnv>();
+
+// CORS middleware
+app.use('*', cors({
+  origin: (origin) => origin || '*',
+  allowMethods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
+  allowHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+  exposeHeaders: ['Content-Length', 'Content-Type', 'ETag'],
+  credentials: true,
+  maxAge: 86400,
+}));
+
+// Global error handler
+app.onError((err, c) => {
+  console.error('[SITEPOINT_HONO_ERROR]', err);
+  return c.json({
+    error: 'Internal server error',
+    message: err.message || 'Unknown error occurred',
+  }, 500);
+});
+
+// Helper router with all API routes
+const api = new Hono<AppEnv>();
+api.route('/', healthRoute);
+api.route('/', authRoute);
+api.route('/', invitationsRoute);
+api.route('/', sitesRoute);
+api.route('/', tasksRoute);
+api.route('/', materialsRoute);
+api.route('/', materialsLogisticsRoute);
+api.route('/', resourcesRoute);
+api.route('/', notificationsRoute);
+api.route('/', analyticsRoute);
+
+// Mount under both '/api' and '/' so requests to /api/* or direct /* resolve cleanly
+app.route('/api', api);
+app.route('/', api);
+
+export default app;
