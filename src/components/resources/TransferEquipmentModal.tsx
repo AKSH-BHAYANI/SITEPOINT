@@ -5,6 +5,7 @@ import { Site } from '../../types/site.ts';
 import { Modal } from '../ui/Modal.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Select } from '../ui/Select.tsx';
+import { getValidAuthToken } from '../../lib/supabase.ts';
 
 interface TransferEquipmentModalProps {
   isOpen: boolean;
@@ -49,9 +50,15 @@ export const TransferEquipmentModal: React.FC<TransferEquipmentModalProps> = ({
     setError(null);
 
     try {
+      const token = await getValidAuthToken();
+      if (!token) throw new Error('Authentication session not found.');
+
       const res = await fetch(`/api/resources/equipment/${equipment.id}/movement`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({
           toSiteId: toSiteId || null,
           notes: notes.trim() || undefined,

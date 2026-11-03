@@ -20,6 +20,7 @@ import { WorkersAttendanceTab } from './WorkersAttendanceTab.tsx';
 import { EquipmentRegisterTab } from './EquipmentRegisterTab.tsx';
 import { ResourceOverviewTab } from './ResourceOverviewTab.tsx';
 import { useSiteContext } from '../../contexts/SiteContext.tsx';
+import { getValidAuthToken } from '../../lib/supabase.ts';
 
 interface ResourceManagerProps {
   userRole?: UserRole;
@@ -79,7 +80,17 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/sites');
+      const token = await getValidAuthToken();
+      if (!token) {
+        setLoading(false);
+        return;
+      }
+
+      const res = await fetch('/api/sites', {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to fetch sites.');
 

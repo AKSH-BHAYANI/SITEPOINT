@@ -23,6 +23,7 @@ import { CreateEquipmentModal } from './CreateEquipmentModal.tsx';
 import { TransferEquipmentModal } from './TransferEquipmentModal.tsx';
 import { ReportBreakdownModal } from './ReportBreakdownModal.tsx';
 import { LogMaintenanceModal } from './LogMaintenanceModal.tsx';
+import { getValidAuthToken } from '../../lib/supabase.ts';
 
 interface EquipmentRegisterTabProps {
   userRole?: UserRole;
@@ -59,10 +60,20 @@ export const EquipmentRegisterTab: React.FC<EquipmentRegisterTabProps> = ({
     setLoading(true);
     setError(null);
     try {
+      const token = await getValidAuthToken();
+      if (!token) {
+        setLoading(false);
+        return;
+      }
+
       const url = selectedSiteId
         ? `/api/resources/equipment?siteId=${selectedSiteId}`
         : '/api/resources/equipment';
-      const res = await fetch(url);
+      const res = await fetch(url, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to fetch equipment');
       setEquipmentList(data.equipment || []);

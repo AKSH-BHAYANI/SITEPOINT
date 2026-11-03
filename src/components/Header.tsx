@@ -35,9 +35,6 @@ export const Header: React.FC<HeaderProps> = ({
             alt="SITEPOINT"
             className="h-7 w-auto max-w-[140px] object-contain shrink-0"
           />
-          <span className="text-[10px] font-black uppercase tracking-wider text-[#5D6B6B] bg-[#E8F4F4] border border-[#B0D7D8] px-1.5 py-0.5 rounded-md hidden sm:inline-block">
-            2.0
-          </span>
           <span className="text-[#D5E5E5] hidden md:inline">|</span>
           <span className="text-xs text-[#5D6B6B] font-semibold hidden md:inline">
             Enterprise Construction SaaS

@@ -145,34 +145,6 @@ export function App() {
     setAuthMode('overview');
   };
 
-  const handleLaunchPreview = (role: UserRole) => {
-    const roleTitles: Record<UserRole, string> = {
-      boss: 'Kishore Bhayani (Company Boss)',
-      project_manager: 'Marcus Sterling (Project Manager)',
-      site_engineer: 'Sarah Lin (Site Engineer)',
-    };
-
-    const simulatedSession: AuthSessionState = {
-      authenticated: true,
-      user: {
-        id: `preview-user-${role}`,
-        loginIdentifier: `${role}-preview@sarjan.sitepoint.internal`,
-        fullName: roleTitles[role],
-      },
-      membership: {
-        role: role,
-        status: 'active',
-        company: {
-          id: 'company-sarjan-uuid',
-          name: 'Sarjan Construction',
-          slug: 'sarjan',
-        },
-      },
-    };
-
-    setAuthSession(simulatedSession);
-  };
-
   const pillars = [
     {
       title: 'Company Governance',
@@ -292,9 +264,6 @@ export function App() {
                           alt="SITEPOINT"
                           className="h-10 sm:h-12 w-auto max-w-[220px] object-contain"
                         />
-                        <span className="text-xs font-black uppercase tracking-wider text-[#5D6B6B] bg-[#E8F4F4] border border-[#B0D7D8] px-2 py-0.5 rounded-lg">
-                          2.0
-                        </span>
                       </div>
                       <p className="text-[#5D6B6B] text-sm sm:text-base leading-relaxed mb-6 font-medium">
                         Purpose-built construction management platform connecting field engineers, project managers, and company leadership with structured daily workflows, verifiable inventory logistics, and authoritative jobsite oversight.
@@ -315,36 +284,6 @@ export function App() {
                       >
                         <span>Sign In to Existing Account</span>
                       </button>
-                    </div>
-
-                    {/* Instant Interactive Role Dashboard Previews */}
-                    <div className="mt-8 pt-6 border-t border-[#E5EDED]">
-                      <span className="text-[11px] font-bold text-[#5D6B6B] uppercase tracking-wider block mb-3">
-                        Explore Live Role Dashboards
-                      </span>
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <button
-                          onClick={() => handleLaunchPreview('boss')}
-                          className="px-4 py-2 rounded-xl bg-[#5D6B6B] hover:bg-[#4A5757] text-white font-bold text-xs transition-all shadow-2xs cursor-pointer inline-flex items-center space-x-1.5"
-                        >
-                          <Building2 className="w-3.5 h-3.5" />
-                          <span>Boss Dashboard</span>
-                        </button>
-                        <button
-                          onClick={() => handleLaunchPreview('project_manager')}
-                          className="px-4 py-2 rounded-xl bg-white hover:bg-[#F1F7F7] border border-[#D5E5E5] text-[#2C3636] font-bold text-xs transition-all shadow-2xs cursor-pointer inline-flex items-center space-x-1.5"
-                        >
-                          <ClipboardList className="w-3.5 h-3.5 text-[#5D6B6B]" />
-                          <span>Project Manager Dashboard</span>
-                        </button>
-                        <button
-                          onClick={() => handleLaunchPreview('site_engineer')}
-                          className="px-4 py-2 rounded-xl bg-white hover:bg-[#F1F7F7] border border-[#D5E5E5] text-[#2C3636] font-bold text-xs transition-all shadow-2xs cursor-pointer inline-flex items-center space-x-1.5"
-                        >
-                          <HardHat className="w-3.5 h-3.5 text-[#5D6B6B]" />
-                          <span>Site Engineer Dashboard</span>
-                        </button>
-                      </div>
                     </div>
                   </div>
 
@@ -391,14 +330,6 @@ export function App() {
                             {pillar.description}
                           </p>
                         </div>
-
-                        <button
-                          onClick={() => handleLaunchPreview(pillar.roleKey)}
-                          className="mt-4 pt-3 border-t border-[#E5EDED] text-xs font-bold text-[#5D6B6B] hover:text-[#2C3636] flex items-center justify-between cursor-pointer"
-                        >
-                          <span>Preview {pillar.role} View</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
                       </div>
                     ))}
                   </div>
@@ -464,7 +395,7 @@ export function App() {
             <span className="text-[#5D6B6B]">Enterprise Construction SaaS</span>
           </div>
           <div className="flex items-center space-x-2 text-[#5D6B6B] text-[11px]">
-            <span>Official Brand Identity · 2.0</span>
+            <span>Official Brand Identity</span>
           </div>
         </div>
       </footer>

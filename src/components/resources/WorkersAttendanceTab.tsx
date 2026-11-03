@@ -25,6 +25,7 @@ import { Select } from '../ui/Select.tsx';
 import { CreateWorkerModal } from './CreateWorkerModal.tsx';
 import { TransferWorkerModal } from './TransferWorkerModal.tsx';
 import { AttendanceCorrectionModal } from './AttendanceCorrectionModal.tsx';
+import { getValidAuthToken } from '../../lib/supabase.ts';
 
 interface WorkersAttendanceTabProps {
   userRole?: UserRole;
@@ -65,10 +66,18 @@ export const WorkersAttendanceTab: React.FC<WorkersAttendanceTabProps> = ({
     setLoading(true);
     setError(null);
     try {
+      const token = await getValidAuthToken();
+      if (!token) {
+        setLoading(false);
+        return;
+      }
+
+      const headers = { Authorization: `Bearer ${token}` };
+
       const [workersRes, attRes, sumRes] = await Promise.all([
-        fetch(`/api/resources/workers?siteId=${selectedSiteId}`),
-        fetch(`/api/resources/attendance?siteId=${selectedSiteId}&date=${currentDate}`),
-        fetch(`/api/resources/attendance/summary?siteId=${selectedSiteId}&date=${currentDate}`),
+        fetch(`/api/resources/workers?siteId=${selectedSiteId}`, { headers }),
+        fetch(`/api/resources/attendance?siteId=${selectedSiteId}&date=${currentDate}`, { headers }),
+        fetch(`/api/resources/attendance/summary?siteId=${selectedSiteId}&date=${currentDate}`, { headers }),
       ]);
 
       const [workersData, attData, sumData] = await Promise.all([
@@ -109,9 +118,15 @@ export const WorkersAttendanceTab: React.FC<WorkersAttendanceTabProps> = ({
   const handleMarkStatus = async (workerId: string, status: AttendanceStatus) => {
     try {
       setError(null);
+      const token = await getValidAuthToken();
+      if (!token) throw new Error('Authentication session not found.');
+
       const res = await fetch('/api/resources/attendance/bulk', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({
           siteId: selectedSiteId,
           attendanceDate: currentDate,
@@ -133,6 +148,9 @@ export const WorkersAttendanceTab: React.FC<WorkersAttendanceTabProps> = ({
     try {
       setLoading(true);
       setError(null);
+      const token = await getValidAuthToken();
+      if (!token) throw new Error('Authentication session not found.');
+
       const records = workers.map((w) => ({
         workerId: w.id,
         status: 'present' as AttendanceStatus,
@@ -140,7 +158,10 @@ export const WorkersAttendanceTab: React.FC<WorkersAttendanceTabProps> = ({
 
       const res = await fetch('/api/resources/attendance/bulk', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({
           siteId: selectedSiteId,
           attendanceDate: currentDate,
@@ -162,9 +183,15 @@ export const WorkersAttendanceTab: React.FC<WorkersAttendanceTabProps> = ({
   };
 
   const handleSaveCorrection = async (id: string, newStatus: AttendanceStatus, reason: string) => {
+    const token = await getValidAuthToken();
+    if (!token) throw new Error('Authentication session not found.');
+
     const res = await fetch(`/api/resources/attendance/${id}`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
       body: JSON.stringify({ status: newStatus, reason }),
     });
 
@@ -203,7 +230,11 @@ export const WorkersAttendanceTab: React.FC<WorkersAttendanceTabProps> = ({
             <Select
               value={selectedSiteId}
               onChange={(e) => onSelectSiteId(e.target.value)}
-              options={sites.map((s) => ({ label: `${s.code} - ${s.name}`, value: s.id }))}
+              options={
+                sites.length === 0
+                  ? [{ label: 'No active jobsites yet', value: '' }]
+                  : sites.map((s) => ({ label: `${s.code} - ${s.name}`, value: s.id }))
+              }
             />
           </div>
 

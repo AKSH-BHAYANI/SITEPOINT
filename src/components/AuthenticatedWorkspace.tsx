@@ -84,11 +84,8 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
 
   const [selectedTaskSiteId, setSelectedTaskSiteId] = useState<string | null>(null);
 
-  // Discreet role preview for verifying Boss, PM, and SE dashboard behaviors
-  const baseRole = authSession.membership?.role || 'boss';
-  const [activeRoleOverride, setActiveRoleOverride] = useState<UserRole | null>(null);
-  const currentRole: UserRole = activeRoleOverride || baseRole;
-  const [showDevRolePicker, setShowDevRolePicker] = useState<boolean>(false);
+  // Authenticated user role strictly derived from verified session membership
+  const currentRole: UserRole = authSession.membership?.role || 'site_engineer';
 
   // Synchronize URL query parameters with activeTab & activeSubtab
   const updateUrl = useCallback((tab: WorkspaceTab, subtab?: string) => {
@@ -654,66 +651,6 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
             }}
           />
         )}
-
-        {/* Floating Developer Preview Control in Pastel Palette */}
-        <div className="fixed bottom-4 right-4 z-40 font-sans">
-          {showDevRolePicker ? (
-            <div className="bg-white border border-[#D5E5E5] rounded-2xl p-3 shadow-xl flex flex-col gap-2 text-xs animate-in fade-in slide-in-from-bottom-2">
-              <div className="flex items-center justify-between pb-1.5 border-b border-[#E5EDED] px-1">
-                <span className="text-[10px] font-bold text-[#5D6B6B] uppercase tracking-wider">Role Preview (Dev)</span>
-                <button
-                  onClick={() => setShowDevRolePicker(false)}
-                  className="text-[#5D6B6B] hover:text-[#2C3636] p-0.5 cursor-pointer"
-                  title="Close role switcher"
-                >
-                  <ChevronDown className="w-3.5 h-3.5" />
-                </button>
-              </div>
-              <div className="flex items-center space-x-1.5">
-                <button
-                  onClick={() => setActiveRoleOverride('boss')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                    currentRole === 'boss'
-                      ? 'bg-[#5D6B6B] text-white font-bold shadow-2xs'
-                      : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
-                  }`}
-                >
-                  Boss
-                </button>
-                <button
-                  onClick={() => setActiveRoleOverride('project_manager')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                    currentRole === 'project_manager'
-                      ? 'bg-[#5D6B6B] text-white font-bold shadow-2xs'
-                      : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
-                  }`}
-                >
-                  PM
-                </button>
-                <button
-                  onClick={() => setActiveRoleOverride('site_engineer')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                    currentRole === 'site_engineer'
-                      ? 'bg-[#5D6B6B] text-white font-bold shadow-2xs'
-                      : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
-                  }`}
-                >
-                  SE
-                </button>
-              </div>
-            </div>
-          ) : (
-            <button
-              onClick={() => setShowDevRolePicker(true)}
-              className="px-3 py-2 rounded-xl bg-white hover:bg-[#F1F7F7] border border-[#D5E5E5] text-[#5D6B6B] hover:text-[#2C3636] text-xs font-semibold shadow-md flex items-center space-x-1.5 transition-all cursor-pointer"
-              title="Switch role perspective for preview"
-            >
-              <Settings className="w-3.5 h-3.5 text-[#5D6B6B]" />
-              <span>Preview: <strong className="capitalize text-[#2C3636]">{currentRole.replace('_', ' ')}</strong></span>
-              <ChevronUp className="w-3.5 h-3.5" />
-            </button>
-          )}
-        </div>
       </AppShell>
     </SiteProvider>
   );

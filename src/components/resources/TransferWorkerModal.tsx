@@ -5,6 +5,7 @@ import { Site } from '../../types/site.ts';
 import { Modal } from '../ui/Modal.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Select } from '../ui/Select.tsx';
+import { getValidAuthToken } from '../../lib/supabase.ts';
 
 interface TransferWorkerModalProps {
   isOpen: boolean;
@@ -49,9 +50,15 @@ export const TransferWorkerModal: React.FC<TransferWorkerModalProps> = ({
     setError(null);
 
     try {
+      const token = await getValidAuthToken();
+      if (!token) throw new Error('Authentication session not found.');
+
       const res = await fetch(`/api/resources/workers/${worker.id}/transfer`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({
           toSiteId: toSiteId || null,
           reason: reason.trim() || undefined,

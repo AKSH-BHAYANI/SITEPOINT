@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Menu, Search, RefreshCw, LogOut, ChevronDown } from 'lucide-react';
+import { Menu, RefreshCw, LogOut, ChevronDown } from 'lucide-react';
 import { UserRole } from '../../types/auth.ts';
 import { WorkspaceTab } from './Sidebar.tsx';
 import { SiteSelector } from './SiteSelector.tsx';
@@ -73,18 +73,8 @@ export const TopBar: React.FC<TopBarProps> = ({
         </div>
       </div>
 
-      {/* Right side: Search, Notifications, User Avatar */}
+      {/* Right side: Notifications, Refresh, User Avatar */}
       <div className="flex items-center space-x-2 sm:space-x-4 shrink-0">
-        {/* Search trigger */}
-        <button
-          type="button"
-          className="p-2 rounded-xl text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7] transition-colors cursor-pointer"
-          title="Search sites, tasks, materials..."
-          aria-label="Search"
-        >
-          <Search className="w-4 h-4" />
-        </button>
-
         {/* Notifications with pink dot */}
         {onSelectTab && (
           <NotificationBell onNavigateTab={onSelectTab} />

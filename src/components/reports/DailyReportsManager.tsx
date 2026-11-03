@@ -110,73 +110,8 @@ export const DailyReportsManager: React.FC<DailyReportsManagerProps> = ({
     return sites.find((s) => s.id === selectedSiteId) || null;
   }, [sites, selectedSiteId]);
 
-  // Initial reports seed
-  const [reports, setReports] = useState<DailyReportItem[]>([
-    {
-      id: 'rep-001',
-      siteId: 'site-1',
-      siteName: 'Metro Station Expansion',
-      reportDate: new Date().toISOString().split('T')[0],
-      submittedBy: 'Arthur Vance',
-      submitterRole: 'Site Engineer',
-      weather: 'Clear / Dry Ground',
-      temperature: '31°C',
-      workforcePresent: 48,
-      equipmentActive: 7,
-      workSummary: 'Completed formwork shuttering inspection for Pier Column P-14. Poured 65m³ concrete for foundation slab.',
-      completedTasks: [
-        'Formwork shuttering inspection (Pier Column P-14)',
-        'Concrete cube test samples collected (7-day set)'
-      ],
-      blockers: undefined,
-      status: 'approved',
-      submittedAt: '10:42 AM',
-      evidenceId: 'evid-rep-001',
-      evidenceName: 'column-p14-pour.jpg',
-    },
-    {
-      id: 'rep-002',
-      siteId: 'site-2',
-      siteName: 'Harbor Bay Warehouse',
-      reportDate: new Date().toISOString().split('T')[0],
-      submittedBy: 'Derrick Hall',
-      submitterRole: 'Project Manager',
-      weather: 'Overcast / High Humidity',
-      temperature: '27°C',
-      workforcePresent: 34,
-      equipmentActive: 4,
-      workSummary: 'Received shipment of 200 bags Grade 53 OPC Cement. Erected structural steel rafters on Grid Line C.',
-      completedTasks: [
-        'Material received & quality check (Cement 200 bags)',
-        'Structural rafter erection Grid C-4'
-      ],
-      blockers: 'Awaiting Grade 60 rebar replenishment for Grid Line D.',
-      status: 'submitted',
-      submittedAt: '09:18 AM',
-      evidenceId: 'evid-rep-002',
-      evidenceName: 'rafter-erection-c4.jpg',
-    },
-    {
-      id: 'rep-003',
-      siteId: 'site-3',
-      siteName: 'Highland Tower - L4',
-      reportDate: new Date().toISOString().split('T')[0],
-      submittedBy: 'Elena Rostova',
-      submitterRole: 'Site Engineer',
-      weather: 'Mild / Clear',
-      temperature: '25°C',
-      workforcePresent: 60,
-      equipmentActive: 5,
-      workSummary: 'Rebar fixing and tying completed on Level 4 slab reinforcement. Electrical conduit rough-ins 80% done.',
-      completedTasks: [
-        'Rebar fix & binding (Level 4 Deck)',
-        'Plumbing core penetrations sleeved'
-      ],
-      blockers: undefined,
-      status: 'approved',
-      submittedAt: '08:56 AM',
-    },
-  ]);
+  // Reports state (starts empty for genuine tenant isolation)
+  const [reports, setReports] = useState<DailyReportItem[]>([]);
 
   // Handle Photo File Selection with Magic Byte & Size Pre-Check
   const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {

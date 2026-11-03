@@ -13,6 +13,7 @@ import {
 import { SiteResourceOverview } from '../../types/resource.ts';
 import { Button } from '../ui/Button.tsx';
 import { Badge } from '../ui/Badge.tsx';
+import { getValidAuthToken } from '../../lib/supabase.ts';
 
 interface ResourceOverviewTabProps {
   onSelectSite: (siteId: string, subTab?: 'attendance' | 'equipment') => void;
@@ -32,7 +33,17 @@ export const ResourceOverviewTab: React.FC<ResourceOverviewTabProps> = ({
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/resources/overview?status=${filter}`);
+      const token = await getValidAuthToken();
+      if (!token) {
+        setLoading(false);
+        return;
+      }
+
+      const res = await fetch(`/api/resources/overview?status=${filter}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to fetch resource overview');
       setOverviews(data.overviews || []);

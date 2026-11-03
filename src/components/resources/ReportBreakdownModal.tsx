@@ -4,6 +4,7 @@ import { Equipment } from '../../types/resource.ts';
 import { Modal } from '../ui/Modal.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Input } from '../ui/Input.tsx';
+import { getValidAuthToken } from '../../lib/supabase.ts';
 
 interface ReportBreakdownModalProps {
   isOpen: boolean;
@@ -44,9 +45,15 @@ export const ReportBreakdownModal: React.FC<ReportBreakdownModalProps> = ({
     setError(null);
 
     try {
+      const token = await getValidAuthToken();
+      if (!token) throw new Error('Authentication session not found.');
+
       const res = await fetch(`/api/resources/equipment/${equipment.id}/maintenance`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({
           logType: 'BREAKDOWN_REPAIR',
           serviceDate,

@@ -6,6 +6,7 @@ import { Modal } from '../ui/Modal.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Input } from '../ui/Input.tsx';
 import { Select } from '../ui/Select.tsx';
+import { getValidAuthToken } from '../../lib/supabase.ts';
 
 interface CreateWorkerModalProps {
   isOpen: boolean;
@@ -60,9 +61,15 @@ export const CreateWorkerModal: React.FC<CreateWorkerModalProps> = ({
     setError(null);
 
     try {
+      const token = await getValidAuthToken();
+      if (!token) throw new Error('Authentication session not found.');
+
       const res = await fetch('/api/resources/workers', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({
           workerCode: workerCode.trim().toUpperCase(),
           fullName: fullName.trim(),

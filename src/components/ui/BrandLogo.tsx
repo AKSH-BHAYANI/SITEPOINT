@@ -13,7 +13,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   variant = 'horizontal',
   className = '',
   size = 'md',
-  alt = 'SITEPOINT 2.0',
+  alt = 'SITEPOINT',
 }) => {
   if (variant === 'circular') {
     const sizeClasses = {

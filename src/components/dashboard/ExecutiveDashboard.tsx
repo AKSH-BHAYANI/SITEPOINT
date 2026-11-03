@@ -50,6 +50,16 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
   const [siteData, setSiteData] = useState<SiteAnalyticsData | null>(null);
   const [companyData, setCompanyData] = useState<CompanyAnalyticsData | null>(null);
 
+  const [recentTasks, setRecentTasks] = useState<Array<{
+    id: string;
+    title: string;
+    site: string;
+    priority: string;
+    dueDate: string;
+    isOverdue: boolean;
+    status: string;
+  }>>([]);
+
   const getAuthToken = async (): Promise<string | null> => {
     return await getValidAuthToken();
   };
@@ -67,118 +77,114 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         return;
       }
 
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      };
+
       if (isBoss && isAllSites) {
-        const res = await fetch(`/api/analytics/company?period=${period}`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-        });
+        const res = await fetch(`/api/analytics/company?period=${period}`, { headers });
         if (res.ok) {
           const data: CompanyAnalyticsData = await res.json();
           setCompanyData(data);
         }
       } else if (effectiveSiteId) {
-        const res = await fetch(`/api/analytics/site/${effectiveSiteId}?period=${period}`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-        });
+        const res = await fetch(`/api/analytics/site/${effectiveSiteId}?period=${period}`, { headers });
         if (res.ok) {
           const data: SiteAnalyticsData = await res.json();
           setSiteData(data);
         }
+      }
+
+      // Fetch recent tasks for the active site scope
+      const targetSiteId = effectiveSiteId || (sites[0]?.id || null);
+      if (targetSiteId) {
+        const tasksRes = await fetch(`/api/sites/${targetSiteId}/tasks`, { headers });
+        if (tasksRes.ok) {
+          const tasksData = await tasksRes.json();
+          const mapped = (tasksData.tasks || []).slice(0, 4).map((t: any) => ({
+            id: t.id,
+            title: t.title,
+            site: t.sites?.name || t.siteName || 'Current Site',
+            priority: (t.priority || 'MEDIUM').toUpperCase(),
+            dueDate: t.dueDate || 'No due date',
+            isOverdue: Boolean(t.dueDate && new Date(t.dueDate) < new Date() && t.status !== 'done'),
+            status: t.status,
+          }));
+          setRecentTasks(mapped);
+        } else {
+          setRecentTasks([]);
+        }
+      } else {
+        setRecentTasks([]);
       }
     } catch (err: any) {
       console.warn('[SITEPOINT_DASHBOARD] Fetch warning:', err);
     } finally {
       setLoading(false);
     }
-  }, [isBoss, isAllSites, effectiveSiteId, period]);
+  }, [isBoss, isAllSites, effectiveSiteId, period, sites]);
 
   useEffect(() => {
     fetchDashboardData();
   }, [fetchDashboardData]);
 
-  // Baseline data from reference image for pixel-precise replication
-  const activeSitesCount = sites.length > 0 ? sites.filter(s => s.status === 'active').length : 4;
-  const overallCompletionPct = companyData?.summaryKPIs?.companyProgressPct ?? 68.4;
-  const activeWorkforceCount = companyData?.summaryKPIs?.totalWorkersDeployed ?? 142;
-  const criticalItemsCount = 3;
+  // Genuine company metrics derived strictly from tenant data
+  const activeSitesCount = sites.filter(s => s.status === 'active').length;
+  const overallCompletionPct = isBoss && isAllSites
+    ? (companyData?.summaryKPIs?.companyProgressPct ?? 0)
+    : (siteData?.kpiSummary?.overallProgressPct ?? 0);
+  const activeWorkforceCount = isBoss && isAllSites
+    ? (companyData?.summaryKPIs?.totalWorkersDeployed ?? 0)
+    : (siteData?.kpiSummary?.activeWorkersOnSite ?? 0);
+  const criticalItemsCount = isBoss && isAllSites
+    ? (companyData?.summaryKPIs?.criticalAlertsCount ?? 0)
+    : (siteData?.kpiSummary?.openAlertsCount ?? 0);
+  const avgAttendanceRate = isBoss && isAllSites
+    ? (companyData?.summaryKPIs?.companyAttendanceRatePct ?? 0)
+    : (siteData?.kpiSummary?.todayAttendanceRatePct ?? 0);
 
-  // Site progress comparison list
-  const siteComparisons = [
-    { name: 'Metro Station Expansion', progress: 78 },
-    { name: 'Harbor Bay Warehouse', progress: 56 },
-    { name: 'Highland Tower - L4', progress: 92 },
-    { name: 'Oakridge Residential', progress: 35 },
-  ];
+  // Site progress comparison list (empty if new company / no data)
+  const siteComparisons = isBoss && isAllSites && (companyData?.siteComparisons?.length || 0) > 0
+    ? companyData!.siteComparisons.map(s => ({ name: s.siteName, progress: s.progressPct }))
+    : sites.length > 0
+    ? sites.map(s => ({
+        name: s.name,
+        progress: s.id === siteData?.siteInfo?.id ? (siteData?.kpiSummary?.overallProgressPct ?? 0) : 0,
+      }))
+    : [];
 
-  // Recent tasks list
-  const recentTasks = [
-    {
-      id: 't-1',
-      title: 'Formwork shuttering inspection',
-      site: 'Metro Station',
-      priority: 'HIGH',
-      dueDate: 'Today',
-      isOverdue: true,
-      status: 'IN_PROGRESS',
-    },
-    {
-      id: 't-2',
-      title: 'Rebar fix & binding (Zone A)',
-      site: 'Highland Tower',
-      priority: 'HIGH',
-      dueDate: 'Tomorrow',
-      isOverdue: false,
-      status: 'TODO',
-    },
-    {
-      id: 't-3',
-      title: 'Concrete pour (Block B)',
-      site: 'Harbor Bay',
-      priority: 'MEDIUM',
-      dueDate: '05 Nov',
-      isOverdue: false,
-      status: 'TODO',
-    },
-    {
-      id: 't-4',
-      title: 'Site safety audit',
-      site: 'Oakridge',
-      priority: 'MEDIUM',
-      dueDate: '07 Nov',
-      isOverdue: false,
-      status: 'IN_PROGRESS',
-    },
-  ];
+  // Real task distribution calculations
+  const totalTasks = isBoss && isAllSites
+    ? (companyData?.summaryKPIs?.totalTasks ?? 0)
+    : (siteData?.kpiSummary?.totalTasks ?? 0);
+  const doneTasks = isBoss && isAllSites
+    ? (companyData?.summaryKPIs?.totalDoneTasks ?? 0)
+    : (siteData?.kpiSummary?.doneTasks ?? 0);
+  const blockedTasks = isBoss && isAllSites
+    ? (companyData?.summaryKPIs?.totalBlockedTasks ?? 0)
+    : (siteData?.kpiSummary?.blockedTasks ?? 0);
+  const inProgressTasks = isBoss && isAllSites
+    ? (companyData?.siteComparisons?.reduce((acc, s) => acc + (s.inProgressTasks || 0), 0) ?? 0)
+    : (siteData?.progressAnalytics?.statusBreakdown?.inProgress ?? 0);
+  const todoTasks = Math.max(0, totalTasks - doneTasks - inProgressTasks - blockedTasks);
 
-  // Activity timeline items
-  const activityItems = [
-    {
-      id: 'a-1',
-      title: 'Daily report submitted',
-      subtitle: 'Metro Station · 10:42 AM',
-      icon: <FileText className="w-3.5 h-3.5 text-[#5D6B6B]" />,
-      bg: 'bg-[#E8F4F4]',
-    },
-    {
-      id: 'a-2',
-      title: 'Material received (Cement – 200 bags)',
-      subtitle: 'Harbor Bay · 09:18 AM',
-      icon: <Truck className="w-3.5 h-3.5 text-[#5D6B6B]" />,
-      bg: 'bg-[#E8F4F4]',
-    },
-    {
-      id: 'a-3',
-      title: 'Task marked as completed',
-      subtitle: 'Highland Tower · 08:56 AM',
-      icon: <Check className="w-3.5 h-3.5 text-[#5D6B6B]" />,
-      bg: 'bg-[#E8F4F4]',
-    },
-  ];
+  const donePct = totalTasks > 0 ? (doneTasks / totalTasks) * 100 : 0;
+  const inProgressPct = totalTasks > 0 ? (inProgressTasks / totalTasks) * 100 : 0;
+  const todoPct = totalTasks > 0 ? (todoTasks / totalTasks) * 100 : 0;
+  const blockedPct = totalTasks > 0 ? (blockedTasks / totalTasks) * 100 : 0;
+
+  // Real critical issues
+  const criticalIssues = siteData?.issuesAndAlerts?.criticalIssues || [];
+
+  // Real activity items derived from site telemetry
+  const activityItems = (siteData?.equipmentAnalytics?.recentBreakdowns || []).slice(0, 3).map(b => ({
+    id: b.id,
+    title: `Breakdown: ${b.equipmentName}`,
+    subtitle: `${b.siteName} · ${b.serviceDate}`,
+    icon: <AlertTriangle className="w-3.5 h-3.5 text-[#C84B31]" />,
+    bg: 'bg-[#FCF1F1]',
+  }));
 
   return (
     <div className="space-y-5 text-[#2C3636]">
@@ -255,7 +261,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               {activeSitesCount}
             </span>
             <span className="text-[11px] text-[#5D6B6B] mt-1.5 block">
-              +1 from last period
+              {activeSitesCount === 0 ? 'No sites added' : `${activeSitesCount} active jobsites`}
             </span>
           </div>
         </div>
@@ -268,7 +274,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           <div className="min-w-0 flex-1">
             <span className="text-xs font-bold text-[#5D6B6B] block">Overall Completion</span>
             <span className="text-2xl font-black text-[#2C3636] leading-none mt-1 block">
-              {overallCompletionPct}%
+              {overallCompletionPct.toFixed(1)}%
             </span>
             <div className="w-36 max-w-full bg-[#E5EDED] h-2 rounded-full overflow-hidden mt-2.5">
               <div 
@@ -290,7 +296,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               {activeWorkforceCount}
             </span>
             <span className="text-[11px] text-[#5D6B6B] mt-1.5 block">
-              88.5% avg attendance
+              {avgAttendanceRate > 0 ? `${avgAttendanceRate.toFixed(1)}% avg attendance` : 'No attendance logged today'}
             </span>
           </div>
         </div>
@@ -306,7 +312,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               {criticalItemsCount}
             </span>
             <span className="text-[11px] text-[#5D6B6B] mt-1.5 block">
-              Blocked / Low Stock
+              {criticalItemsCount === 0 ? 'All clear' : 'Blocked / Low Stock'}
             </span>
           </div>
         </div>
@@ -320,24 +326,41 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             <h3 className="text-sm font-bold text-[#2C3636]">Site Progress Comparison</h3>
             <p className="text-[11px] text-[#5D6B6B] mt-0.5 mb-5">Overall completion across active sites</p>
 
-            <div className="space-y-4">
-              {siteComparisons.map((item) => (
-                <div key={item.name} className="flex items-center space-x-3 text-xs">
-                  <span className="w-44 font-semibold text-[#2C3636] truncate">
-                    {item.name}
-                  </span>
-                  <div className="flex-1 bg-[#E5EDED] h-3 rounded-full overflow-hidden">
-                    <div 
-                      className="bg-[#719495] h-full rounded-full transition-all duration-500" 
-                      style={{ width: `${item.progress}%` }}
-                    />
+            {siteComparisons.length === 0 ? (
+              <div className="p-8 rounded-xl bg-[#F1F7F7]/60 border border-[#D5E5E5] text-center space-y-1.5 my-auto">
+                <Building2 className="w-6 h-6 text-[#5D6B6B] mx-auto opacity-50" />
+                <p className="text-xs font-bold text-[#2C3636]">No active sites yet</p>
+                <p className="text-[11px] text-[#5D6B6B]">Add your first construction jobsite to track site progress.</p>
+                {isBoss && (
+                  <button
+                    onClick={() => onNavigateTab('sites')}
+                    className="mt-2 inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-[#5D6B6B] hover:bg-[#4D5A5A] text-white text-xs font-bold transition-all shadow-2xs cursor-pointer"
+                  >
+                    <span>Create Jobsite</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {siteComparisons.map((item) => (
+                  <div key={item.name} className="flex items-center space-x-3 text-xs">
+                    <span className="w-44 font-semibold text-[#2C3636] truncate">
+                      {item.name}
+                    </span>
+                    <div className="flex-1 bg-[#E5EDED] h-3 rounded-full overflow-hidden">
+                      <div 
+                        className="bg-[#719495] h-full rounded-full transition-all duration-500" 
+                        style={{ width: `${Math.min(100, Math.max(0, item.progress))}%` }}
+                      />
+                    </div>
+                    <span className="w-9 text-right font-bold text-[#2C3636]">
+                      {item.progress.toFixed(0)}%
+                    </span>
                   </div>
-                  <span className="w-9 text-right font-bold text-[#2C3636]">
-                    {item.progress}%
-                  </span>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -345,98 +368,116 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         <div className="lg:col-span-4 bg-white border border-[#D5E5E5] rounded-2xl p-5 shadow-2xs flex flex-col justify-between">
           <div>
             <h3 className="text-sm font-bold text-[#2C3636]">Task Distribution</h3>
-            <p className="text-[11px] text-[#5D6B6B] mt-0.5 mb-4">Across all sites</p>
+            <p className="text-[11px] text-[#5D6B6B] mt-0.5 mb-4">Across active operational scope</p>
 
-            <div className="flex items-center justify-between gap-2">
-              {/* SVG Donut Chart */}
-              <div className="relative w-32 h-32 flex items-center justify-center shrink-0">
-                <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
-                  {/* Track */}
-                  <circle cx="50" cy="50" r="38" fill="none" stroke="#E5EDED" strokeWidth="12" />
-                  {/* Done: 68.4% (offset 0) */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="38"
-                    fill="none"
-                    stroke="#5D6B6B"
-                    strokeWidth="12"
-                    strokeDasharray="163.3 238.7"
-                    strokeDashoffset="0"
-                  />
-                  {/* In Progress: 21.0% */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="38"
-                    fill="none"
-                    stroke="#719495"
-                    strokeWidth="12"
-                    strokeDasharray="50.1 238.7"
-                    strokeDashoffset="-163.3"
-                  />
-                  {/* To Do: 8.0% */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="38"
-                    fill="none"
-                    stroke="#B0D7D8"
-                    strokeWidth="12"
-                    strokeDasharray="19.1 238.7"
-                    strokeDashoffset="-213.4"
-                  />
-                  {/* Blocked: 2.6% */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="38"
-                    fill="none"
-                    stroke="#F7CBCA"
-                    strokeWidth="12"
-                    strokeDasharray="6.2 238.7"
-                    strokeDashoffset="-232.5"
-                  />
-                </svg>
+            {totalTasks === 0 ? (
+              <div className="p-8 rounded-xl bg-[#F1F7F7]/60 border border-[#D5E5E5] text-center space-y-1.5 my-auto">
+                <ClipboardList className="w-6 h-6 text-[#5D6B6B] mx-auto opacity-50" />
+                <p className="text-xs font-bold text-[#2C3636]">No tasks created yet</p>
+                <p className="text-[11px] text-[#5D6B6B]">Add tasks to active sites to monitor completion and distribution.</p>
+                <button
+                  onClick={() => onNavigateTab('tasks')}
+                  className="mt-2 inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#F1F7F7] border border-[#D5E5E5] text-[#2C3636] text-xs font-bold transition-all shadow-2xs cursor-pointer"
+                >
+                  <span>Go to Tasks</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center justify-between gap-2">
+                {/* SVG Donut Chart with Dynamic Circumference */}
+                <div className="relative w-32 h-32 flex items-center justify-center shrink-0">
+                  <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="38" fill="none" stroke="#E5EDED" strokeWidth="12" />
+                    {donePct > 0 && (
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="38"
+                        fill="none"
+                        stroke="#5D6B6B"
+                        strokeWidth="12"
+                        strokeDasharray={`${(donePct / 100) * 238.76} 238.76`}
+                        strokeDashoffset="0"
+                      />
+                    )}
+                    {inProgressPct > 0 && (
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="38"
+                        fill="none"
+                        stroke="#719495"
+                        strokeWidth="12"
+                        strokeDasharray={`${(inProgressPct / 100) * 238.76} 238.76`}
+                        strokeDashoffset={`${-((donePct / 100) * 238.76)}`}
+                      />
+                    )}
+                    {todoPct > 0 && (
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="38"
+                        fill="none"
+                        stroke="#B0D7D8"
+                        strokeWidth="12"
+                        strokeDasharray={`${(todoPct / 100) * 238.76} 238.76`}
+                        strokeDashoffset={`${-(((donePct + inProgressPct) / 100) * 238.76)}`}
+                      />
+                    )}
+                    {blockedPct > 0 && (
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="38"
+                        fill="none"
+                        stroke="#F7CBCA"
+                        strokeWidth="12"
+                        strokeDasharray={`${(blockedPct / 100) * 238.76} 238.76`}
+                        strokeDashoffset={`${-(((donePct + inProgressPct + todoPct) / 100) * 238.76)}`}
+                      />
+                    )}
+                  </svg>
 
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <span className="text-xl font-black text-[#2C3636] leading-none">456</span>
-                  <span className="text-[9px] text-[#5D6B6B] font-medium mt-0.5">Total Tasks</span>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <span className="text-xl font-black text-[#2C3636] leading-none">{totalTasks}</span>
+                    <span className="text-[9px] text-[#5D6B6B] font-medium mt-0.5">Total Tasks</span>
+                  </div>
+                </div>
+
+                {/* Legend */}
+                <div className="space-y-2 text-xs flex-1 min-w-0 pl-1">
+                  <div className="flex items-center justify-between">
+                    <span className="flex items-center space-x-1.5 text-[#2C3636] truncate">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#5D6B6B] shrink-0" />
+                      <span>Done</span>
+                    </span>
+                    <span className="font-semibold text-[#2C3636] pl-1">{donePct.toFixed(1)}% <span className="text-[#5D6B6B] font-normal text-[11px]">({doneTasks})</span></span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="flex items-center space-x-1.5 text-[#2C3636] truncate">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#719495] shrink-0" />
+                      <span>In Progress</span>
+                    </span>
+                    <span className="font-semibold text-[#2C3636] pl-1">{inProgressPct.toFixed(1)}% <span className="text-[#5D6B6B] font-normal text-[11px]">({inProgressTasks})</span></span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="flex items-center space-x-1.5 text-[#2C3636] truncate">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#B0D7D8] shrink-0" />
+                      <span>To Do</span>
+                    </span>
+                    <span className="font-semibold text-[#2C3636] pl-1">{todoPct.toFixed(1)}% <span className="text-[#5D6B6B] font-normal text-[11px]">({todoTasks})</span></span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="flex items-center space-x-1.5 text-[#2C3636] truncate">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#F7CBCA] shrink-0" />
+                      <span>Blocked</span>
+                    </span>
+                    <span className="font-semibold text-[#2C3636] pl-1">{blockedPct.toFixed(1)}% <span className="text-[#5D6B6B] font-normal text-[11px]">({blockedTasks})</span></span>
+                  </div>
                 </div>
               </div>
-
-              {/* Legend */}
-              <div className="space-y-2 text-xs flex-1 min-w-0 pl-1">
-                <div className="flex items-center justify-between">
-                  <span className="flex items-center space-x-1.5 text-[#2C3636] truncate">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#5D6B6B] shrink-0" />
-                    <span>Done</span>
-                  </span>
-                  <span className="font-semibold text-[#2C3636] pl-1">68.4% <span className="text-[#5D6B6B] font-normal text-[11px]">(312)</span></span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="flex items-center space-x-1.5 text-[#2C3636] truncate">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#719495] shrink-0" />
-                    <span>In Progress</span>
-                  </span>
-                  <span className="font-semibold text-[#2C3636] pl-1">21.0% <span className="text-[#5D6B6B] font-normal text-[11px]">(96)</span></span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="flex items-center space-x-1.5 text-[#2C3636] truncate">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#B0D7D8] shrink-0" />
-                    <span>To Do</span>
-                  </span>
-                  <span className="font-semibold text-[#2C3636] pl-1">8.0% <span className="text-[#5D6B6B] font-normal text-[11px]">(36)</span></span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="flex items-center space-x-1.5 text-[#2C3636] truncate">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#F7CBCA] shrink-0" />
-                    <span>Blocked</span>
-                  </span>
-                  <span className="font-semibold text-[#2C3636] pl-1">2.6% <span className="text-[#5D6B6B] font-normal text-[11px]">(12)</span></span>
-                </div>
-              </div>
-            </div>
+            )}
           </div>
         </div>
 
@@ -448,58 +489,40 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               <h3 className="text-sm font-bold text-[#2C3636]">Attention Required</h3>
             </div>
 
-            <div className="space-y-2.5">
-              {/* Item 1 */}
-              <div 
-                onClick={() => onNavigateTab('materials')}
-                className="p-2.5 rounded-xl bg-white border border-[#F7CBCA]/50 hover:border-[#F7CBCA] flex items-center justify-between transition-all cursor-pointer shadow-2xs"
-              >
-                <div className="flex items-center space-x-2.5 min-w-0">
-                  <div className="w-7 h-7 rounded-lg bg-[#FCF1F1] border border-[#F7CBCA] flex items-center justify-center text-[#C84B31] shrink-0">
-                    <Boxes className="w-3.5 h-3.5" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#2C3636] truncate">Rebar (Grade 60) low stock</p>
-                    <p className="text-[10px] text-[#5D6B6B] truncate">Harbor Bay Warehouse</p>
-                  </div>
-                </div>
-                <ChevronRight className="w-3.5 h-3.5 text-[#5D6B6B] shrink-0" />
+            {criticalIssues.length === 0 ? (
+              <div className="p-4 rounded-xl bg-white border border-[#F7CBCA]/50 text-center space-y-1.5 my-auto shadow-2xs">
+                <CheckCircle2 className="w-5 h-5 text-emerald-600 mx-auto" />
+                <p className="text-xs font-bold text-[#2C3636]">All Operations Clear</p>
+                <p className="text-[11px] text-[#5D6B6B]">No blocked tasks, stock depletion alerts, or equipment breakdowns detected.</p>
               </div>
-
-              {/* Item 2 */}
-              <div 
-                onClick={() => onNavigateTab('tasks')}
-                className="p-2.5 rounded-xl bg-white border border-[#F7CBCA]/50 hover:border-[#F7CBCA] flex items-center justify-between transition-all cursor-pointer shadow-2xs"
-              >
-                <div className="flex items-center space-x-2.5 min-w-0">
-                  <div className="w-7 h-7 rounded-lg bg-[#FCF1F1] border border-[#F7CBCA] flex items-center justify-center text-[#C84B31] shrink-0">
-                    <AlertTriangle className="w-3.5 h-3.5" />
+            ) : (
+              <div className="space-y-2.5">
+                {criticalIssues.slice(0, 3).map((issue) => (
+                  <div 
+                    key={issue.id}
+                    onClick={() => onNavigateTab(issue.linkTab)}
+                    className="p-2.5 rounded-xl bg-white border border-[#F7CBCA]/50 hover:border-[#F7CBCA] flex items-center justify-between transition-all cursor-pointer shadow-2xs"
+                  >
+                    <div className="flex items-center space-x-2.5 min-w-0">
+                      <div className="w-7 h-7 rounded-lg bg-[#FCF1F1] border border-[#F7CBCA] flex items-center justify-center text-[#C84B31] shrink-0">
+                        {issue.type === 'low_stock' ? (
+                          <Boxes className="w-3.5 h-3.5" />
+                        ) : issue.type === 'equipment_down' ? (
+                          <Truck className="w-3.5 h-3.5" />
+                        ) : (
+                          <AlertTriangle className="w-3.5 h-3.5" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-[#2C3636] truncate">{issue.title}</p>
+                        <p className="text-[10px] text-[#5D6B6B] truncate">{issue.subtitle}</p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-3.5 h-3.5 text-[#5D6B6B] shrink-0" />
                   </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#2C3636] truncate">3 blocked tasks</p>
-                    <p className="text-[10px] text-[#5D6B6B] truncate">Across 2 sites</p>
-                  </div>
-                </div>
-                <ChevronRight className="w-3.5 h-3.5 text-[#5D6B6B] shrink-0" />
+                ))}
               </div>
-
-              {/* Item 3 */}
-              <div 
-                onClick={() => onNavigateTab('resources')}
-                className="p-2.5 rounded-xl bg-white border border-[#F7CBCA]/50 hover:border-[#F7CBCA] flex items-center justify-between transition-all cursor-pointer shadow-2xs"
-              >
-                <div className="flex items-center space-x-2.5 min-w-0">
-                  <div className="w-7 h-7 rounded-lg bg-[#FCF1F1] border border-[#F7CBCA] flex items-center justify-center text-[#C84B31] shrink-0">
-                    <Truck className="w-3.5 h-3.5" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#2C3636] truncate">Equipment under maintenance</p>
-                    <p className="text-[10px] text-[#5D6B6B] truncate">Excavator EX-03 · Metro Station</p>
-                  </div>
-                </div>
-                <ChevronRight className="w-3.5 h-3.5 text-[#5D6B6B] shrink-0" />
-              </div>
-            </div>
+            )}
           </div>
         </div>
       </div>
@@ -535,43 +558,57 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E5EDED]">
-                  {recentTasks.map((t) => (
-                    <tr key={t.id} className="hover:bg-[#F1F7F7]/50 transition-colors">
-                      <td className="py-3 font-semibold text-[#2C3636] pr-2">
-                        {t.title}
-                      </td>
-                      <td className="py-3 text-[#5D6B6B] pr-2">
-                        {t.site}
-                      </td>
-                      <td className="py-3 pr-2">
-                        {t.priority === 'HIGH' ? (
-                          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FCF1F1] text-[#C84B31] border border-[#F7CBCA]">
-                            <Flame className="w-3 h-3 text-[#C84B31]" />
-                            <span>High</span>
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F4F4] text-[#5D6B6B] border border-[#B0D7D8]">
-                            <Flame className="w-3 h-3 text-[#5D6B6B]" />
-                            <span>Medium</span>
-                          </span>
-                        )}
-                      </td>
-                      <td className={`py-3 pr-2 text-xs ${t.isOverdue ? 'text-[#C84B31] font-bold' : 'text-[#5D6B6B]'}`}>
-                        {t.dueDate}
-                      </td>
-                      <td className="py-3">
-                        {t.status === 'IN_PROGRESS' ? (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F4F4] text-[#5D6B6B] border border-[#B0D7D8]">
-                            In Progress
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#F1F7F7] text-[#5D6B6B] border border-[#D5E5E5]">
-                            To Do
-                          </span>
-                        )}
+                  {recentTasks.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="py-8 text-center text-[#5D6B6B]">
+                        <ClipboardList className="w-6 h-6 mx-auto mb-1.5 opacity-40" />
+                        <span className="font-semibold block text-xs">No tasks recorded yet</span>
+                        <span className="text-[11px] text-[#5D6B6B]/80 block mt-0.5">Tasks created for active jobsites will appear here.</span>
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    recentTasks.map((t) => (
+                      <tr key={t.id} className="hover:bg-[#F1F7F7]/50 transition-colors">
+                        <td className="py-3 font-semibold text-[#2C3636] pr-2">
+                          {t.title}
+                        </td>
+                        <td className="py-3 text-[#5D6B6B] pr-2">
+                          {t.site}
+                        </td>
+                        <td className="py-3 pr-2">
+                          {t.priority === 'HIGH' ? (
+                            <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FCF1F1] text-[#C84B31] border border-[#F7CBCA]">
+                              <Flame className="w-3 h-3 text-[#C84B31]" />
+                              <span>High</span>
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F4F4] text-[#5D6B6B] border border-[#B0D7D8]">
+                              <Flame className="w-3 h-3 text-[#5D6B6B]" />
+                              <span>Medium</span>
+                            </span>
+                          )}
+                        </td>
+                        <td className={`py-3 pr-2 text-xs ${t.isOverdue ? 'text-[#C84B31] font-bold' : 'text-[#5D6B6B]'}`}>
+                          {t.dueDate}
+                        </td>
+                        <td className="py-3">
+                          {t.status === 'IN_PROGRESS' || t.status === 'in_progress' ? (
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F4F4] text-[#5D6B6B] border border-[#B0D7D8]">
+                              In Progress
+                            </span>
+                          ) : t.status === 'done' ? (
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F4F4] text-[#5D6B6B] border border-[#B0D7D8]">
+                              Done
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#F1F7F7] text-[#5D6B6B] border border-[#D5E5E5]">
+                              To Do
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
@@ -584,19 +621,27 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             <h3 className="text-sm font-bold text-[#2C3636]">Site Activity</h3>
             <p className="text-[11px] text-[#5D6B6B] mt-0.5 mb-4">Latest updates across all sites</p>
 
-            <div className="relative pl-6 space-y-5 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-[#E5EDED]">
-              {activityItems.map((item) => (
-                <div key={item.id} className="relative flex items-start space-x-3 text-xs">
-                  <div className={`absolute -left-6 top-0.5 w-6 h-6 rounded-full ${item.bg} border border-[#D5E5E5] flex items-center justify-center shrink-0`}>
-                    {item.icon}
+            {activityItems.length === 0 ? (
+              <div className="py-8 text-center text-[#5D6B6B] my-auto">
+                <Clock className="w-6 h-6 mx-auto mb-1.5 opacity-40" />
+                <span className="font-semibold block text-xs">No recent field activity</span>
+                <span className="text-[11px] text-[#5D6B6B]/80 block mt-0.5">Daily reports, material transfers, and equipment logs will appear here.</span>
+              </div>
+            ) : (
+              <div className="relative pl-6 space-y-5 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-[#E5EDED]">
+                {activityItems.map((item) => (
+                  <div key={item.id} className="relative flex items-start space-x-3 text-xs">
+                    <div className={`absolute -left-6 top-0.5 w-6 h-6 rounded-full ${item.bg} border border-[#D5E5E5] flex items-center justify-center shrink-0`}>
+                      {item.icon}
+                    </div>
+                    <div className="min-w-0 pl-1">
+                      <p className="font-bold text-[#2C3636] leading-tight">{item.title}</p>
+                      <p className="text-[10px] text-[#5D6B6B] mt-0.5">{item.subtitle}</p>
+                    </div>
                   </div>
-                  <div className="min-w-0 pl-1">
-                    <p className="font-bold text-[#2C3636] leading-tight">{item.title}</p>
-                    <p className="text-[10px] text-[#5D6B6B] mt-0.5">{item.subtitle}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
