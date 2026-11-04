@@ -181,7 +181,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
   const activityItems = (siteData?.equipmentAnalytics?.recentBreakdowns || []).slice(0, 3).map(b => ({
     id: b.id,
     title: `Breakdown: ${b.equipmentName}`,
-    subtitle: `${b.siteName} · ${b.serviceDate}`,
+    subtitle: `${b.code ? `${b.code} · ` : ''}${b.type || 'Maintenance'} · ${b.date}`,
     icon: <AlertTriangle className="w-3.5 h-3.5 text-[#C84B31]" />,
     bg: 'bg-[#FCF1F1]',
   }));
@@ -643,6 +643,32 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               </div>
             )}
           </div>
+        </div>
+      </div>
+
+      {/* Creator Credit Card */}
+      <div className="bg-white border border-[#D5E5E5] rounded-2xl p-5 sm:p-6 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all hover:border-[#B0D7D8]">
+        <div className="flex items-center space-x-3.5">
+          <div className="w-11 h-11 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5] p-1.5 flex items-center justify-center shrink-0">
+            <img
+              src="/assets/sitepoint-logo-circular.png"
+              alt="SITEPOINT"
+              className="w-full h-full object-contain"
+            />
+          </div>
+          <div>
+            <p className="text-sm sm:text-base font-bold text-[#2C3636] flex items-center gap-1.5">
+              Built with <span className="text-[#C84B31] inline-block select-none">❤️</span> by Aksh Bhayani
+            </p>
+            <p className="text-xs sm:text-sm text-[#5D6B6B] font-medium mt-0.5">
+              Founder &amp; Creator of SITEPOINT
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <span className="inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#F1F7F7] text-[#5D6B6B] border border-[#D5E5E5]">
+            Enterprise Construction Platform
+          </span>
         </div>
       </div>
     </div>

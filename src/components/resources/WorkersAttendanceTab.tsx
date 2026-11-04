@@ -8,13 +8,12 @@ import {
   AlertCircle, 
   UserPlus, 
   ArrowRightLeft, 
-  History, 
   ChevronLeft, 
   ChevronRight,
-  Filter,
   Search,
   HardHat,
-  ShieldAlert
+  ShieldAlert,
+  Building2
 } from 'lucide-react';
 import { Worker, DailyAttendance, AttendanceStatus, AttendanceSummary, WorkerTrade } from '../../types/resource.ts';
 import { Site } from '../../types/site.ts';
@@ -60,9 +59,11 @@ export const WorkersAttendanceTab: React.FC<WorkersAttendanceTabProps> = ({
   const [correctingRecord, setCorrectingRecord] = useState<DailyAttendance | null>(null);
 
   const isBossOrPM = userRole === 'boss' || userRole === 'project_manager';
+  const isAllSites = !selectedSiteId || selectedSiteId === 'all';
+  const isUnassigned = selectedSiteId === 'unassigned';
+  const isSpecificSite = !isAllSites && !isUnassigned;
 
   const fetchData = async () => {
-    if (!selectedSiteId) return;
     setLoading(true);
     setError(null);
     try {
@@ -74,25 +75,37 @@ export const WorkersAttendanceTab: React.FC<WorkersAttendanceTabProps> = ({
 
       const headers = { Authorization: `Bearer ${token}` };
 
-      const [workersRes, attRes, sumRes] = await Promise.all([
-        fetch(`/api/resources/workers?siteId=${selectedSiteId}`, { headers }),
-        fetch(`/api/resources/attendance?siteId=${selectedSiteId}&date=${currentDate}`, { headers }),
-        fetch(`/api/resources/attendance/summary?siteId=${selectedSiteId}&date=${currentDate}`, { headers }),
-      ]);
+      // Build workers query URL
+      let workersUrl = '/api/resources/workers';
+      if (selectedSiteId && selectedSiteId !== 'all') {
+        workersUrl += `?siteId=${encodeURIComponent(selectedSiteId)}`;
+      }
 
-      const [workersData, attData, sumData] = await Promise.all([
-        workersRes.json(),
-        attRes.json(),
-        sumRes.json(),
-      ]);
+      const promises: Promise<Response>[] = [fetch(workersUrl, { headers })];
+
+      if (isSpecificSite) {
+        promises.push(
+          fetch(`/api/resources/attendance?siteId=${selectedSiteId}&date=${currentDate}`, { headers }),
+          fetch(`/api/resources/attendance/summary?siteId=${selectedSiteId}&date=${currentDate}`, { headers })
+        );
+      }
+
+      const results = await Promise.all(promises);
+      const workersRes = results[0];
+      const workersData = await workersRes.json();
 
       if (!workersRes.ok) throw new Error(workersData.error || 'Failed to load workers');
-      if (!attRes.ok) throw new Error(attData.error || 'Failed to load attendance');
-
       setWorkers(workersData.workers || []);
-      setAttendanceRecords(attData.attendance || []);
-      if (sumRes.ok) {
-        setSummary(sumData.summary);
+
+      if (isSpecificSite && results[1] && results[2]) {
+        const attData = await results[1].json();
+        const sumData = await results[2].json();
+
+        if (results[1].ok) setAttendanceRecords(attData.attendance || []);
+        if (results[2].ok) setSummary(sumData.summary || null);
+      } else {
+        setAttendanceRecords([]);
+        setSummary(null);
       }
     } catch (err: any) {
       setError(err.message || 'Error loading attendance data.');
@@ -116,6 +129,11 @@ export const WorkersAttendanceTab: React.FC<WorkersAttendanceTabProps> = ({
   };
 
   const handleMarkStatus = async (workerId: string, status: AttendanceStatus) => {
+    if (!isSpecificSite) {
+      setError('Please select a specific jobsite to record daily attendance roll-call.');
+      return;
+    }
+
     try {
       setError(null);
       const token = await getValidAuthToken();
@@ -144,7 +162,12 @@ export const WorkersAttendanceTab: React.FC<WorkersAttendanceTabProps> = ({
   };
 
   const handleMarkAllPresent = async () => {
+    if (!isSpecificSite) {
+      setError('Please select a specific jobsite to record daily attendance roll-call.');
+      return;
+    }
     if (workers.length === 0) return;
+
     try {
       setLoading(true);
       setError(null);
@@ -203,6 +226,21 @@ export const WorkersAttendanceTab: React.FC<WorkersAttendanceTabProps> = ({
     await fetchData();
   };
 
+  const handleWorkerCreated = (newWorker?: Worker) => {
+    const name = newWorker?.fullName || 'Worker';
+    const code = newWorker?.workerCode ? `[${newWorker.workerCode}] ` : '';
+    setSuccessMessage(`${code}${name} successfully registered.`);
+    setTimeout(() => setSuccessMessage(null), 4000);
+
+    // If worker assigned to a site and user is currently viewing a different specific site,
+    // switch to the newly created worker's site so they see the record immediately!
+    if (newWorker?.currentSiteId && isSpecificSite && selectedSiteId !== newWorker.currentSiteId) {
+      onSelectSiteId(newWorker.currentSiteId);
+    } else {
+      fetchData();
+    }
+  };
+
   // Map attendance record by workerId
   const attendanceMap = new Map<string, DailyAttendance>();
   attendanceRecords.forEach((r) => attendanceMap.set(r.workerId, r));
@@ -214,6 +252,19 @@ export const WorkersAttendanceTab: React.FC<WorkersAttendanceTabProps> = ({
     const matchesTrade = tradeFilter === 'all' || w.trade === tradeFilter;
     return matchesSearch && matchesTrade;
   });
+
+  const siteOptions = [
+    ...(userRole === 'boss'
+      ? [
+          { label: 'All Jobsites (Company Roster)', value: '' },
+          ...sites.map((s) => ({ label: `${s.code} - ${s.name}`, value: s.id })),
+          { label: 'Unassigned / Central Pool', value: 'unassigned' },
+        ]
+      : [
+          ...(sites.length > 1 ? [{ label: 'All Assigned Jobsites', value: '' }] : []),
+          ...sites.map((s) => ({ label: `${s.code} - ${s.name}`, value: s.id })),
+        ]),
+  ];
 
   const activeSite = sites.find((s) => s.id === selectedSiteId);
 
@@ -231,46 +282,48 @@ export const WorkersAttendanceTab: React.FC<WorkersAttendanceTabProps> = ({
               value={selectedSiteId}
               onChange={(e) => onSelectSiteId(e.target.value)}
               options={
-                sites.length === 0
+                siteOptions.length === 0
                   ? [{ label: 'No active jobsites yet', value: '' }]
-                  : sites.map((s) => ({ label: `${s.code} - ${s.name}`, value: s.id }))
+                  : siteOptions
               }
             />
           </div>
 
-          <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-              Attendance Date
-            </label>
-            <div className="flex items-center space-x-1.5 bg-slate-50 border border-slate-200 rounded-lg p-1">
-              <button
-                onClick={() => handleStepDate(-1)}
-                className="p-1 rounded text-slate-500 hover:text-slate-800 hover:bg-slate-200 transition-colors cursor-pointer"
-                title="Previous Day"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <input
-                type="date"
-                value={currentDate}
-                onChange={(e) => setCurrentDate(e.target.value)}
-                className="text-xs font-semibold text-slate-800 bg-transparent border-none focus:outline-none px-1"
-              />
-              <button
-                onClick={() => handleStepDate(1)}
-                className="p-1 rounded text-slate-500 hover:text-slate-800 hover:bg-slate-200 transition-colors cursor-pointer"
-                title="Next Day"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-              <button
-                onClick={handleSetToday}
-                className="px-2 py-0.5 text-[11px] font-semibold text-amber-800 bg-amber-100 hover:bg-amber-200 rounded transition-colors cursor-pointer ml-1"
-              >
-                Today
-              </button>
+          {isSpecificSite && (
+            <div>
+              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                Attendance Date
+              </label>
+              <div className="flex items-center space-x-1.5 bg-slate-50 border border-slate-200 rounded-lg p-1">
+                <button
+                  onClick={() => handleStepDate(-1)}
+                  className="p-1 rounded text-slate-500 hover:text-slate-800 hover:bg-slate-200 transition-colors cursor-pointer"
+                  title="Previous Day"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <input
+                  type="date"
+                  value={currentDate}
+                  onChange={(e) => setCurrentDate(e.target.value)}
+                  className="text-xs font-semibold text-slate-800 bg-transparent border-none focus:outline-none px-1"
+                />
+                <button
+                  onClick={() => handleStepDate(1)}
+                  className="p-1 rounded text-slate-500 hover:text-slate-800 hover:bg-slate-200 transition-colors cursor-pointer"
+                  title="Next Day"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={handleSetToday}
+                  className="px-2 py-0.5 text-[11px] font-semibold text-amber-800 bg-amber-100 hover:bg-amber-200 rounded transition-colors cursor-pointer ml-1"
+                >
+                  Today
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Action Buttons */}
@@ -287,16 +340,18 @@ export const WorkersAttendanceTab: React.FC<WorkersAttendanceTabProps> = ({
             </Button>
           )}
 
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={handleMarkAllPresent}
-            disabled={loading || workers.length === 0}
-            className="flex items-center space-x-1.5"
-          >
-            <CheckCircle2 className="w-4 h-4" />
-            <span>Mark All Present</span>
-          </Button>
+          {isSpecificSite && (
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleMarkAllPresent}
+              disabled={loading || workers.length === 0}
+              className="flex items-center space-x-1.5"
+            >
+              <CheckCircle2 className="w-4 h-4" />
+              <span>Mark All Present</span>
+            </Button>
+          )}
         </div>
       </div>
 
@@ -314,8 +369,8 @@ export const WorkersAttendanceTab: React.FC<WorkersAttendanceTabProps> = ({
         </div>
       )}
 
-      {/* Summary KPI Strip */}
-      {summary && (
+      {/* Summary KPI Strip (Only on specific site attendance view) */}
+      {summary && isSpecificSite && (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-2xs">
             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Assigned Crew</span>
@@ -383,6 +438,7 @@ export const WorkersAttendanceTab: React.FC<WorkersAttendanceTabProps> = ({
               <option value="plumber">Plumber</option>
               <option value="welder">Welder</option>
               <option value="bar_bender">Bar Bender</option>
+              <option value="painter">Painter</option>
               <option value="helper">Helper</option>
               <option value="foreman">Foreman</option>
             </select>
@@ -390,10 +446,11 @@ export const WorkersAttendanceTab: React.FC<WorkersAttendanceTabProps> = ({
 
           <span className="text-xs text-slate-500">
             Showing <strong>{filteredWorkers.length}</strong> of {workers.length} workers
+            {isAllSites ? ' (Company Roster)' : isUnassigned ? ' (Unassigned Pool)' : ` (${activeSite?.code || 'Site'})`}
           </span>
         </div>
 
-        {/* Roll-call Table */}
+        {/* Roll-call / Roster Table */}
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -402,7 +459,9 @@ export const WorkersAttendanceTab: React.FC<WorkersAttendanceTabProps> = ({
                 <th className="py-3 px-4">Full Name</th>
                 <th className="py-3 px-4">Trade / Craft</th>
                 <th className="py-3 px-4">Contact</th>
-                <th className="py-3 px-4 text-center">Daily Roll-Call ({currentDate})</th>
+                <th className="py-3 px-4 text-center">
+                  {isSpecificSite ? `Daily Roll-Call (${currentDate})` : 'Site Assignment'}
+                </th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
@@ -411,11 +470,17 @@ export const WorkersAttendanceTab: React.FC<WorkersAttendanceTabProps> = ({
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-slate-400">
                     <Users className="w-8 h-8 mx-auto mb-2 opacity-40" />
-                    <span>No active workers found on this site.</span>
+                    <span>
+                      {isUnassigned
+                        ? 'No unassigned workers in central pool.'
+                        : isAllSites
+                        ? 'No active workers registered in company roster.'
+                        : 'No active workers found on this site.'}
+                    </span>
                     {isBossOrPM && (
                       <div className="mt-3">
                         <Button size="sm" variant="outline" onClick={() => setIsRegisterOpen(true)}>
-                          Register First Worker
+                          Register Worker
                         </Button>
                       </div>
                     )}
@@ -442,72 +507,87 @@ export const WorkersAttendanceTab: React.FC<WorkersAttendanceTabProps> = ({
                       <td className="py-3 px-4 text-slate-500 font-mono text-[11px]">
                         {w.phone || '—'}
                       </td>
-                      <td className="py-3 px-4">
-                        <div className="flex items-center justify-center space-x-1.5">
-                          {/* Present Button */}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (status && status !== 'present') {
-                                setCorrectingRecord(record);
-                              } else {
-                                handleMarkStatus(w.id, 'present');
-                              }
-                            }}
-                            className={`px-3 py-1 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center space-x-1 ${
-                              status === 'present'
-                                ? 'bg-emerald-600 text-white shadow-2xs'
-                                : 'bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700'
-                            }`}
-                          >
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>Present</span>
-                          </button>
+                      <td className="py-3 px-4 text-center">
+                        {isSpecificSite ? (
+                          <div className="flex items-center justify-center space-x-1.5">
+                            {/* Present Button */}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (status && status !== 'present') {
+                                  setCorrectingRecord(record);
+                                } else {
+                                  handleMarkStatus(w.id, 'present');
+                                }
+                              }}
+                              className={`px-3 py-1 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center space-x-1 ${
+                                status === 'present'
+                                  ? 'bg-emerald-600 text-white shadow-2xs'
+                                  : 'bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700'
+                              }`}
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              <span>Present</span>
+                            </button>
 
-                          {/* Half Day Button */}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (status && status !== 'half_day') {
-                                setCorrectingRecord(record);
-                              } else {
-                                handleMarkStatus(w.id, 'half_day');
-                              }
-                            }}
-                            className={`px-2.5 py-1 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center space-x-1 ${
-                              status === 'half_day'
-                                ? 'bg-amber-500 text-white shadow-2xs'
-                                : 'bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-700'
-                            }`}
-                          >
-                            <Clock className="w-3.5 h-3.5" />
-                            <span>Half Day</span>
-                          </button>
+                            {/* Half Day Button */}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (status && status !== 'half_day') {
+                                  setCorrectingRecord(record);
+                                } else {
+                                  handleMarkStatus(w.id, 'half_day');
+                                }
+                              }}
+                              className={`px-2.5 py-1 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center space-x-1 ${
+                                status === 'half_day'
+                                  ? 'bg-amber-500 text-white shadow-2xs'
+                                  : 'bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-700'
+                              }`}
+                            >
+                              <Clock className="w-3.5 h-3.5" />
+                              <span>Half Day</span>
+                            </button>
 
-                          {/* Absent Button */}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (status && status !== 'absent') {
-                                setCorrectingRecord(record);
-                              } else {
-                                handleMarkStatus(w.id, 'absent');
-                              }
-                            }}
-                            className={`px-2.5 py-1 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center space-x-1 ${
-                              status === 'absent'
-                                ? 'bg-rose-600 text-white shadow-2xs'
-                                : 'bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-700'
-                            }`}
-                          >
-                            <XCircle className="w-3.5 h-3.5" />
-                            <span>Absent</span>
-                          </button>
-                        </div>
+                            {/* Absent Button */}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (status && status !== 'absent') {
+                                  setCorrectingRecord(record);
+                                } else {
+                                  handleMarkStatus(w.id, 'absent');
+                                }
+                              }}
+                              className={`px-2.5 py-1 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center space-x-1 ${
+                                status === 'absent'
+                                  ? 'bg-rose-600 text-white shadow-2xs'
+                                  : 'bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-700'
+                              }`}
+                            >
+                              <XCircle className="w-3.5 h-3.5" />
+                              <span>Absent</span>
+                            </button>
+                          </div>
+                        ) : (
+                          <div>
+                            {w.currentSiteName ? (
+                              <span className="inline-flex items-center px-2.5 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700">
+                                <Building2 className="w-3 h-3 mr-1 text-slate-400" />
+                                {w.currentSiteName}
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center px-2.5 py-0.5 rounded text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200">
+                                Unassigned Pool
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </td>
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end space-x-2">
-                          {record && (
+                          {record && isSpecificSite && (
                             <button
                               onClick={() => setCorrectingRecord(record)}
                               title="Correct with audit log"
@@ -519,7 +599,7 @@ export const WorkersAttendanceTab: React.FC<WorkersAttendanceTabProps> = ({
                           {isBossOrPM && (
                             <button
                               onClick={() => setTransferWorker(w)}
-                              title="Transfer to another site"
+                              title={w.currentSiteId ? "Transfer to another site" : "Assign to site"}
                               className="p-1 rounded text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors cursor-pointer"
                             >
                               <ArrowRightLeft className="w-4 h-4" />
@@ -542,7 +622,7 @@ export const WorkersAttendanceTab: React.FC<WorkersAttendanceTabProps> = ({
         onClose={() => setIsRegisterOpen(false)}
         sites={sites}
         initialSiteId={selectedSiteId}
-        onSuccess={fetchData}
+        onSuccess={handleWorkerCreated}
       />
 
       <TransferWorkerModal

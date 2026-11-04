@@ -526,3 +526,9 @@ USING (
     WHERE eq.current_site_id IS NOT NULL AND public.has_site_access(eq.current_site_id)
   )
 );
+
+-- ------------------------------------------------------------------------------
+-- 8. Refresh PostgREST Schema Cache
+-- ------------------------------------------------------------------------------
+NOTIFY pgrst, 'reload schema';
+

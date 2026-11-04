@@ -139,6 +139,38 @@ class MockResourcesDatabase {
     return { status: 201, worker };
   }
 
+  // List Workers
+  public listWorkers(actorRole: string, actorId: string, companyId: string, siteId?: string): { status: number; workers?: Worker[]; error?: string } {
+    if (siteId && siteId !== 'all' && siteId.trim() !== '') {
+      if (siteId === 'unassigned') {
+        if (actorRole !== 'boss') {
+          return { status: 403, error: 'Forbidden: Only company executives can view unassigned resource pool.' };
+        }
+        const workers = Array.from(this.workers.values()).filter(
+          w => w.companyId === companyId && !w.currentSiteId
+        );
+        return { status: 200, workers };
+      }
+      const access = this.checkSiteAccess(companyId, actorId, actorRole, siteId);
+      if (!access.allowed) return { status: access.status, error: access.error };
+      const workers = Array.from(this.workers.values()).filter(
+        w => w.companyId === companyId && w.currentSiteId === siteId
+      );
+      return { status: 200, workers };
+    }
+    if (actorRole === 'boss') {
+      const workers = Array.from(this.workers.values()).filter(w => w.companyId === companyId);
+      return { status: 200, workers };
+    }
+    const assignedSiteIds = this.assignments
+      .filter(a => a.companyId === companyId && a.userId === actorId && a.status === 'active')
+      .map(a => a.siteId);
+    const workers = Array.from(this.workers.values()).filter(
+      w => w.companyId === companyId && w.currentSiteId && assignedSiteIds.includes(w.currentSiteId)
+    );
+    return { status: 200, workers };
+  }
+
   // 2. Transfer Worker
   public transferWorker(actorRole: string, actorId: string, companyId: string, workerId: string, toSiteId: string, reason?: string): { status: number; worker?: Worker; error?: string } {
     if (actorRole === 'site_engineer') {
@@ -759,6 +791,93 @@ test('SITEPOINT Phase 5C: Workforce, Attendance, Equipment & Resource Suite', as
     const pmRes = db.getOverview('project_manager', pmA, companyA, 'all');
     assert.equal(pmRes.status, 200);
     assert.equal(pmRes.overviews.some(o => o.siteId === siteArchived.id), false, 'PM cannot see archived sites in overview');
+  });
+
+  await t.test('17. Worker registration & listing: Newly registered worker immediately appears in site worker list', () => {
+    const regRes = db.registerWorker('boss', bossA, companyA, {
+      workerCode: 'MAS-501',
+      fullName: 'Vikram Singh',
+      trade: 'mason',
+      currentSiteId: siteA1.id,
+    });
+    assert.equal(regRes.status, 201);
+    assert.ok(regRes.worker);
+
+    // Query siteA1 worker list
+    const listRes = db.listWorkers('boss', bossA, companyA, siteA1.id);
+    assert.equal(listRes.status, 200);
+    assert.ok(listRes.workers);
+    const found = listRes.workers.find(w => w.workerCode === 'MAS-501');
+    assert.ok(found, 'Newly registered worker must immediately appear in site worker list');
+    assert.equal(found?.fullName, 'Vikram Singh');
+    assert.equal(found?.trade, 'mason');
+  });
+
+  await t.test('18. Two different workers with IDENTICAL name and trade but DIFFERENT worker codes are both accepted and listed', () => {
+    // Worker A: Ramesh Kumar, Mason, code MAS-701
+    const resA = db.registerWorker('boss', bossA, companyA, {
+      workerCode: 'MAS-701',
+      fullName: 'Ramesh Kumar',
+      trade: 'mason',
+      currentSiteId: siteA1.id,
+    });
+    assert.equal(resA.status, 201);
+
+    // Worker B: Ramesh Kumar, Mason, code MAS-702
+    const resB = db.registerWorker('boss', bossA, companyA, {
+      workerCode: 'MAS-702',
+      fullName: 'Ramesh Kumar',
+      trade: 'mason',
+      currentSiteId: siteA1.id,
+    });
+    assert.equal(resB.status, 201, 'Identical full_name and trade must be accepted when workerCode differs');
+
+    // Both workers must appear in the site listing
+    const listRes = db.listWorkers('boss', bossA, companyA, siteA1.id);
+    assert.equal(listRes.status, 200);
+    const workerA = listRes.workers?.find(w => w.workerCode === 'MAS-701');
+    const workerB = listRes.workers?.find(w => w.workerCode === 'MAS-702');
+    assert.ok(workerA, 'Worker MAS-701 must exist');
+    assert.ok(workerB, 'Worker MAS-702 must exist');
+    assert.equal(workerA?.fullName, workerB?.fullName);
+    assert.equal(workerA?.trade, workerB?.trade);
+  });
+
+  await t.test('19. Attempting to register worker with an already existing worker code returns 409 Conflict', () => {
+    const res = db.registerWorker('boss', bossA, companyA, {
+      workerCode: 'MAS-701',
+      fullName: 'Another Person',
+      trade: 'mason',
+      currentSiteId: siteA1.id,
+    });
+    assert.equal(res.status, 409);
+    assert.match(res.error || '', /already exists/i);
+  });
+
+  await t.test('20. Unassigned worker registration: appears in company roster and unassigned pool, but excluded from site roll-call', () => {
+    const regRes = db.registerWorker('boss', bossA, companyA, {
+      workerCode: 'POOL-01',
+      fullName: 'Central Reserve Craftsman',
+      trade: 'carpenter',
+    });
+    assert.equal(regRes.status, 201);
+    assert.equal(regRes.worker?.currentSiteId, null);
+
+    // Excluded from siteA1 query
+    const site1Res = db.listWorkers('boss', bossA, companyA, siteA1.id);
+    assert.equal(site1Res.workers?.some(w => w.workerCode === 'POOL-01'), false);
+
+    // Included in Boss all-sites roster
+    const allRes = db.listWorkers('boss', bossA, companyA, 'all');
+    assert.ok(allRes.workers?.some(w => w.workerCode === 'POOL-01'));
+
+    // Included in Boss unassigned pool query
+    const unassignedRes = db.listWorkers('boss', bossA, companyA, 'unassigned');
+    assert.ok(unassignedRes.workers?.some(w => w.workerCode === 'POOL-01'));
+
+    // PM is forbidden from querying unassigned pool directly (403)
+    const pmUnassignedRes = db.listWorkers('project_manager', pmA, companyA, 'unassigned');
+    assert.equal(pmUnassignedRes.status, 403);
   });
 });
 

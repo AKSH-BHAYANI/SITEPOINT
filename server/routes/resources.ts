@@ -68,15 +68,22 @@ resourcesRouter.get('/resources/workers', async (req: Request, res: Response) =>
 
     let query = serverSupabase
       .from('workers')
-      .select('*, sites:current_site_id(id, name, code)')
+      .select('*')
       .eq('company_id', companyId);
 
-    if (siteId && typeof siteId === 'string') {
-      const access = await verifyCallerSiteAccess(serverSupabase, companyId, user.id, role, siteId);
-      if (!access.hasAccess) {
-        return res.status(access.statusCode).json({ error: access.error });
+    if (siteId && typeof siteId === 'string' && siteId !== 'all' && siteId.trim() !== '') {
+      if (siteId === 'unassigned') {
+        if (role !== 'boss') {
+          return res.status(403).json({ error: 'Forbidden: Only company executives can view unassigned resource pool.' });
+        }
+        query = query.is('current_site_id', null);
+      } else {
+        const access = await verifyCallerSiteAccess(serverSupabase, companyId, user.id, role, siteId);
+        if (!access.hasAccess) {
+          return res.status(access.statusCode).json({ error: access.error });
+        }
+        query = query.eq('current_site_id', siteId);
       }
-      query = query.eq('current_site_id', siteId);
     } else if (role !== 'boss') {
       // Filter to workers on sites assigned to PM/SE
       const { data: assignments } = await serverSupabase
@@ -104,20 +111,43 @@ resourcesRouter.get('/resources/workers', async (req: Request, res: Response) =>
       return res.status(500).json({ error: `Failed to fetch workers: ${error.message}` });
     }
 
-    const formatted: Worker[] = (workers || []).map((w: any) => ({
-      id: w.id,
-      companyId: w.company_id,
-      workerCode: w.worker_code,
-      fullName: w.full_name,
-      trade: w.trade,
-      phone: w.phone,
-      status: w.status,
-      currentSiteId: w.current_site_id,
-      currentSiteName: w.sites ? `${w.sites.code} - ${w.sites.name}` : undefined,
-      createdBy: w.created_by,
-      createdAt: w.created_at,
-      updatedAt: w.updated_at,
-    }));
+    const workerList = workers || [];
+    const siteIds = Array.from(new Set(
+      workerList
+        .map((w: any) => w.current_site_id)
+        .filter((sid: any): sid is string => Boolean(sid))
+    ));
+
+    const siteMap = new Map<string, { id: string; name: string; code: string }>();
+    if (siteIds.length > 0) {
+      const { data: sitesData } = await serverSupabase
+        .from('sites')
+        .select('id, name, code')
+        .eq('company_id', companyId)
+        .in('id', siteIds);
+
+      (sitesData || []).forEach((s: any) => {
+        siteMap.set(s.id, s);
+      });
+    }
+
+    const formatted: Worker[] = workerList.map((w: any) => {
+      const site = w.current_site_id ? siteMap.get(w.current_site_id) : undefined;
+      return {
+        id: w.id,
+        companyId: w.company_id,
+        workerCode: w.worker_code,
+        fullName: w.full_name,
+        trade: w.trade,
+        phone: w.phone,
+        status: w.status,
+        currentSiteId: w.current_site_id,
+        currentSiteName: site ? `${site.code} - ${site.name}` : undefined,
+        createdBy: w.created_by,
+        createdAt: w.created_at,
+        updatedAt: w.updated_at,
+      };
+    });
 
     return res.status(200).json({ success: true, workers: formatted });
   } catch (error: any) {
@@ -174,7 +204,7 @@ resourcesRouter.post('/resources/workers', async (req: Request, res: Response) =
       .maybeSingle();
 
     if (existing) {
-      return res.status(409).json({ error: `Worker code '${normalizedCode}' already exists in this company.` });
+      return res.status(409).json({ error: `Worker code '${normalizedCode}' already exists in this company. Please choose a different worker code.` });
     }
 
     const { data: created, error: insertError } = await serverSupabase
@@ -193,7 +223,11 @@ resourcesRouter.post('/resources/workers', async (req: Request, res: Response) =
       .single();
 
     if (insertError || !created) {
-      return res.status(500).json({ error: `Failed to register worker: ${insertError?.message || 'Database error'}` });
+      const errDetail = insertError?.message || 'Database error';
+      const hint = errDetail.includes('schema cache')
+        ? " Please run migration 00013_workforce_equipment_resource_management.sql in your Supabase SQL Editor to initialize workforce tables and reload PostgREST schema cache."
+        : "";
+      return res.status(500).json({ error: `Failed to register worker: ${errDetail}.${hint}`.trim() });
     }
 
     // Log initial site assignment if applicable
@@ -409,9 +443,9 @@ resourcesRouter.get('/resources/workers/:id/history', async (req: Request, res: 
     const { companyId, serverSupabase } = auth;
     const { id } = req.params;
 
-    const { data: history, error } = await serverSupabase
+    const { data: rawHistory, error } = await serverSupabase
       .from('worker_site_history')
-      .select('*, from_site:from_site_id(name, code), to_site:to_site_id(name, code), transferred_by_user:transferred_by(full_name)')
+      .select('*, transferred_by_user:transferred_by(full_name)')
       .eq('company_id', companyId)
       .eq('worker_id', id)
       .order('transferred_at', { ascending: false });
@@ -420,19 +454,43 @@ resourcesRouter.get('/resources/workers/:id/history', async (req: Request, res: 
       return res.status(500).json({ error: `Failed to fetch history: ${error.message}` });
     }
 
-    const formatted: WorkerSiteHistory[] = (history || []).map((h: any) => ({
-      id: h.id,
-      companyId: h.company_id,
-      workerId: h.worker_id,
-      fromSiteId: h.from_site_id,
-      fromSiteName: h.from_site ? `${h.from_site.code} - ${h.from_site.name}` : undefined,
-      toSiteId: h.to_site_id,
-      toSiteName: h.to_site ? `${h.to_site.code} - ${h.to_site.name}` : undefined,
-      transferredBy: h.transferred_by,
-      transferredByName: h.transferred_by_user?.full_name,
-      reason: h.reason,
-      transferredAt: h.transferred_at,
-    }));
+    const historyItems = rawHistory || [];
+    const siteIds = Array.from(new Set(
+      historyItems
+        .flatMap((h: any) => [h.from_site_id, h.to_site_id])
+        .filter((sid: any): sid is string => Boolean(sid))
+    ));
+
+    const siteMap = new Map<string, { id: string; name: string; code: string }>();
+    if (siteIds.length > 0) {
+      const { data: sitesData } = await serverSupabase
+        .from('sites')
+        .select('id, name, code')
+        .eq('company_id', companyId)
+        .in('id', siteIds);
+
+      (sitesData || []).forEach((s: any) => {
+        siteMap.set(s.id, s);
+      });
+    }
+
+    const formatted: WorkerSiteHistory[] = historyItems.map((h: any) => {
+      const fromSite = h.from_site_id ? siteMap.get(h.from_site_id) : undefined;
+      const toSite = h.to_site_id ? siteMap.get(h.to_site_id) : undefined;
+      return {
+        id: h.id,
+        companyId: h.company_id,
+        workerId: h.worker_id,
+        fromSiteId: h.from_site_id,
+        fromSiteName: fromSite ? `${fromSite.code} - ${fromSite.name}` : undefined,
+        toSiteId: h.to_site_id,
+        toSiteName: toSite ? `${toSite.code} - ${toSite.name}` : undefined,
+        transferredBy: h.transferred_by,
+        transferredByName: h.transferred_by_user?.full_name,
+        reason: h.reason,
+        transferredAt: h.transferred_at,
+      };
+    });
 
     return res.status(200).json({ success: true, history: formatted });
   } catch (error: any) {
@@ -469,7 +527,7 @@ resourcesRouter.get('/resources/attendance', async (req: Request, res: Response)
 
     let query = serverSupabase
       .from('daily_attendance')
-      .select('*, worker:worker_id(id, worker_code, full_name, trade), recorder:recorded_by(full_name)')
+      .select('*, recorder:recorded_by(full_name)')
       .eq('company_id', companyId)
       .eq('site_id', siteId);
 
@@ -485,22 +543,45 @@ resourcesRouter.get('/resources/attendance', async (req: Request, res: Response)
       return res.status(500).json({ error: `Failed to fetch attendance: ${error.message}` });
     }
 
-    const formatted: DailyAttendance[] = (records || []).map((r: any) => ({
-      id: r.id,
-      companyId: r.company_id,
-      siteId: r.site_id,
-      workerId: r.worker_id,
-      workerName: r.worker?.full_name,
-      workerCode: r.worker?.worker_code,
-      workerTrade: r.worker?.trade,
-      attendanceDate: r.attendance_date,
-      status: r.status,
-      recordedBy: r.recorded_by,
-      recordedByName: r.recorder?.full_name,
-      notes: r.notes,
-      createdAt: r.created_at,
-      updatedAt: r.updated_at,
-    }));
+    const rawRecords = records || [];
+    const workerIds = Array.from(new Set(
+      rawRecords
+        .map((r: any) => r.worker_id)
+        .filter((wid: any): wid is string => Boolean(wid))
+    ));
+
+    const workerMap = new Map<string, { id: string; worker_code: string; full_name: string; trade: string }>();
+    if (workerIds.length > 0) {
+      const { data: workersData } = await serverSupabase
+        .from('workers')
+        .select('id, worker_code, full_name, trade')
+        .eq('company_id', companyId)
+        .in('id', workerIds);
+
+      (workersData || []).forEach((w: any) => {
+        workerMap.set(w.id, w);
+      });
+    }
+
+    const formatted: DailyAttendance[] = rawRecords.map((r: any) => {
+      const worker = r.worker_id ? workerMap.get(r.worker_id) : undefined;
+      return {
+        id: r.id,
+        companyId: r.company_id,
+        siteId: r.site_id,
+        workerId: r.worker_id,
+        workerName: worker?.full_name,
+        workerCode: worker?.worker_code,
+        workerTrade: worker?.trade,
+        attendanceDate: r.attendance_date,
+        status: r.status,
+        recordedBy: r.recorded_by,
+        recordedByName: r.recorder?.full_name,
+        notes: r.notes,
+        createdAt: r.created_at,
+        updatedAt: r.updated_at,
+      };
+    });
 
     return res.status(200).json({ success: true, attendance: formatted });
   } catch (error: any) {
@@ -961,15 +1042,22 @@ resourcesRouter.get('/resources/equipment', async (req: Request, res: Response) 
 
     let query = serverSupabase
       .from('equipment')
-      .select('*, sites:current_site_id(id, name, code)')
+      .select('*')
       .eq('company_id', companyId);
 
-    if (siteId && typeof siteId === 'string') {
-      const access = await verifyCallerSiteAccess(serverSupabase, companyId, user.id, role, siteId);
-      if (!access.hasAccess) {
-        return res.status(access.statusCode).json({ error: access.error });
+    if (siteId && typeof siteId === 'string' && siteId !== 'all' && siteId.trim() !== '') {
+      if (siteId === 'unassigned') {
+        if (role !== 'boss') {
+          return res.status(403).json({ error: 'Forbidden: Only company executives can view unassigned equipment pool.' });
+        }
+        query = query.is('current_site_id', null);
+      } else {
+        const access = await verifyCallerSiteAccess(serverSupabase, companyId, user.id, role, siteId);
+        if (!access.hasAccess) {
+          return res.status(access.statusCode).json({ error: access.error });
+        }
+        query = query.eq('current_site_id', siteId);
       }
-      query = query.eq('current_site_id', siteId);
     } else if (role !== 'boss') {
       const { data: assignments } = await serverSupabase
         .from('site_assignments')
@@ -992,23 +1080,46 @@ resourcesRouter.get('/resources/equipment', async (req: Request, res: Response) 
       return res.status(500).json({ error: `Failed to fetch equipment: ${error.message}` });
     }
 
-    const formatted: Equipment[] = (items || []).map((e: any) => ({
-      id: e.id,
-      companyId: e.company_id,
-      assetCode: e.asset_code,
-      name: e.name,
-      category: e.category,
-      serialNumber: e.serial_number,
-      ownershipType: e.ownership_type,
-      currentSiteId: e.current_site_id,
-      currentSiteName: e.sites ? `${e.sites.code} - ${e.sites.name}` : undefined,
-      operationalStatus: e.operational_status,
-      nextMaintenanceDue: e.next_maintenance_due,
-      notes: e.notes,
-      createdBy: e.created_by,
-      createdAt: e.created_at,
-      updatedAt: e.updated_at,
-    }));
+    const rawItems = items || [];
+    const siteIds = Array.from(new Set(
+      rawItems
+        .map((e: any) => e.current_site_id)
+        .filter((sid: any): sid is string => Boolean(sid))
+    ));
+
+    const siteMap = new Map<string, { id: string; name: string; code: string }>();
+    if (siteIds.length > 0) {
+      const { data: sitesData } = await serverSupabase
+        .from('sites')
+        .select('id, name, code')
+        .eq('company_id', companyId)
+        .in('id', siteIds);
+
+      (sitesData || []).forEach((s: any) => {
+        siteMap.set(s.id, s);
+      });
+    }
+
+    const formatted: Equipment[] = rawItems.map((e: any) => {
+      const site = e.current_site_id ? siteMap.get(e.current_site_id) : undefined;
+      return {
+        id: e.id,
+        companyId: e.company_id,
+        assetCode: e.asset_code,
+        name: e.name,
+        category: e.category,
+        serialNumber: e.serial_number,
+        ownershipType: e.ownership_type,
+        currentSiteId: e.current_site_id,
+        currentSiteName: site ? `${site.code} - ${site.name}` : undefined,
+        operationalStatus: e.operational_status,
+        nextMaintenanceDue: e.next_maintenance_due,
+        notes: e.notes,
+        createdBy: e.created_by,
+        createdAt: e.created_at,
+        updatedAt: e.updated_at,
+      };
+    });
 
     return res.status(200).json({ success: true, equipment: formatted });
   } catch (error: any) {
@@ -1419,7 +1530,7 @@ resourcesRouter.get('/resources/equipment/:id/logs', async (req: Request, res: R
     const [movementsRes, logsRes] = await Promise.all([
       serverSupabase
         .from('equipment_movements')
-        .select('*, from_site:from_site_id(name, code), to_site:to_site_id(name, code), dispatcher:dispatched_by(full_name)')
+        .select('*, dispatcher:dispatched_by(full_name)')
         .eq('company_id', companyId)
         .eq('equipment_id', id)
         .order('created_at', { ascending: false }),
@@ -1431,21 +1542,52 @@ resourcesRouter.get('/resources/equipment/:id/logs', async (req: Request, res: R
         .order('created_at', { ascending: false })
     ]);
 
-    const movements: EquipmentMovement[] = (movementsRes.data || []).map((m: any) => ({
-      id: m.id,
-      companyId: m.company_id,
-      equipmentId: m.equipment_id,
-      fromSiteId: m.from_site_id,
-      fromSiteName: m.from_site ? `${m.from_site.code} - ${m.from_site.name}` : undefined,
-      toSiteId: m.to_site_id,
-      toSiteName: m.to_site ? `${m.to_site.code} - ${m.to_site.name}` : undefined,
-      dispatchedBy: m.dispatched_by,
-      dispatchedByName: m.dispatcher?.full_name,
-      receivedBy: m.received_by,
-      movementDate: m.movement_date,
-      notes: m.notes,
-      createdAt: m.created_at,
-    }));
+    if (movementsRes.error) {
+      return res.status(500).json({ error: `Failed to fetch equipment movements: ${movementsRes.error.message}` });
+    }
+    if (logsRes.error) {
+      return res.status(500).json({ error: `Failed to fetch maintenance logs: ${logsRes.error.message}` });
+    }
+
+    const rawMovements = movementsRes.data || [];
+    const moveSiteIds = Array.from(new Set(
+      rawMovements
+        .flatMap((m: any) => [m.from_site_id, m.to_site_id])
+        .filter((sid: any): sid is string => Boolean(sid))
+    ));
+
+    const siteMap = new Map<string, { id: string; name: string; code: string }>();
+    if (moveSiteIds.length > 0) {
+      const { data: sitesData } = await serverSupabase
+        .from('sites')
+        .select('id, name, code')
+        .eq('company_id', companyId)
+        .in('id', moveSiteIds);
+
+      (sitesData || []).forEach((s: any) => {
+        siteMap.set(s.id, s);
+      });
+    }
+
+    const movements: EquipmentMovement[] = rawMovements.map((m: any) => {
+      const fromSite = m.from_site_id ? siteMap.get(m.from_site_id) : undefined;
+      const toSite = m.to_site_id ? siteMap.get(m.to_site_id) : undefined;
+      return {
+        id: m.id,
+        companyId: m.company_id,
+        equipmentId: m.equipment_id,
+        fromSiteId: m.from_site_id,
+        fromSiteName: fromSite ? `${fromSite.code} - ${fromSite.name}` : undefined,
+        toSiteId: m.to_site_id,
+        toSiteName: toSite ? `${toSite.code} - ${toSite.name}` : undefined,
+        dispatchedBy: m.dispatched_by,
+        dispatchedByName: m.dispatcher?.full_name,
+        receivedBy: m.received_by,
+        movementDate: m.movement_date,
+        notes: m.notes,
+        createdAt: m.created_at,
+      };
+    });
 
     const maintenanceLogs: EquipmentMaintenanceLog[] = (logsRes.data || []).map((l: any) => ({
       id: l.id,
