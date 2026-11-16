@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
-import { Lock, Mail, ArrowRight, AlertCircle, Loader2 } from 'lucide-react';
-import { getSupabaseClient, isSupabaseConfigured } from '../lib/supabase.ts';
+import { Lock, Mail, ArrowRight, AlertCircle, Loader2, CheckCircle2 } from 'lucide-react';
+import { getSupabaseClient, isSupabaseConfigured, ensureSupabaseConfigured } from '../lib/supabase.ts';
 
 interface SignInFormProps {
   onSuccess: (accessToken: string) => Promise<void>;
   onSwitchToRegister: () => void;
+  notice?: string | null;
 }
 
-export const SignInForm: React.FC<SignInFormProps> = ({ onSuccess, onSwitchToRegister }) => {
+export const SignInForm: React.FC<SignInFormProps> = ({ onSuccess, onSwitchToRegister, notice }) => {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -28,6 +29,7 @@ export const SignInForm: React.FC<SignInFormProps> = ({ onSuccess, onSwitchToReg
       return;
     }
 
+    await ensureSupabaseConfigured();
     if (!isSupabaseConfigured) {
       setError('Supabase connection is not configured yet. Please configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your environment.');
       return;
@@ -106,6 +108,13 @@ export const SignInForm: React.FC<SignInFormProps> = ({ onSuccess, onSwitchToReg
           Enter your login handle and password to access your field operations workspace.
         </p>
       </div>
+
+      {notice && !error && (
+        <div className="mb-5 p-3 rounded-xl bg-[#E8F4F4] border border-[#B0D7D8] text-[#5D6B6B] text-xs flex items-start space-x-2">
+          <CheckCircle2 className="w-4 h-4 text-[#5D6B6B] shrink-0 mt-0.5" />
+          <span>{notice}</span>
+        </div>
+      )}
 
       {error && (
         <div className="mb-5 p-3 rounded-xl bg-[#FCF1F1] border border-[#F7CBCA] text-[#C84B31] text-xs flex items-start space-x-2">

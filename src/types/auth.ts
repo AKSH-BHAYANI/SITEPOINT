@@ -88,6 +88,7 @@ export interface RegisterBossResponse {
   user: {
     id: string;
     loginIdentifier: string;
+    email?: string;
     fullName: string;
   };
   company: {
@@ -101,6 +102,7 @@ export interface RegisterBossResponse {
 
 export interface AuthSessionState {
   authenticated: boolean;
+  accessToken?: string;
   user: {
     id: string;
     email?: string;

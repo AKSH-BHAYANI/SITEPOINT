@@ -28,6 +28,11 @@ export function getSupabaseCredentials(bindings?: CloudflareBindings) {
     bindings?.SUPABASE_SERVICE_ROLE_KEY || 
     (typeof process !== 'undefined' ? process.env?.SUPABASE_SERVICE_ROLE_KEY : undefined);
 
+  const anonKey = 
+    bindings?.SUPABASE_ANON_KEY || 
+    bindings?.VITE_SUPABASE_ANON_KEY || 
+    (typeof process !== 'undefined' ? process.env?.SUPABASE_ANON_KEY || process.env?.VITE_SUPABASE_ANON_KEY : undefined);
+
   const isConfigured = Boolean(
     isValidHttpUrl(url) &&
     serviceRoleKey &&
@@ -35,7 +40,7 @@ export function getSupabaseCredentials(bindings?: CloudflareBindings) {
     serviceRoleKey.length > 20
   );
 
-  return { url, serviceRoleKey, isConfigured };
+  return { url, serviceRoleKey, anonKey, isConfigured };
 }
 
 export function getServerSupabaseClient(bindings?: CloudflareBindings): SupabaseClient | null {

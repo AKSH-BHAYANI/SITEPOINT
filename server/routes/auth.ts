@@ -376,6 +376,7 @@ authRouter.post('/auth/register-boss', async (req: Request, res: Response) => {
       user: {
         id: userId,
         loginIdentifier: shortIdentifier,
+        email: normalizedIdentifier,
         fullName: fullName.trim()
       },
       company: {
@@ -402,6 +403,21 @@ authRouter.post('/auth/register-boss', async (req: Request, res: Response) => {
       correlationId: resources.correlationId
     });
   }
+});
+
+/**
+ * GET /api/auth/config
+ * Returns public, client-safe Supabase configuration for browser clients.
+ * NEVER exposes SUPABASE_SERVICE_ROLE_KEY.
+ */
+authRouter.get('/auth/config', (_req: Request, res: Response) => {
+  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || null;
+  const anonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || null;
+  return res.json({
+    supabaseUrl: url,
+    supabaseAnonKey: anonKey,
+    isConfigured: Boolean(url && anonKey),
+  });
 });
 
 /**

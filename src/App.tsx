@@ -8,7 +8,8 @@ import {
   ArrowRight, 
   CheckCircle2, 
   KeyRound,
-  Building
+  Building,
+  Loader2
 } from 'lucide-react';
 import { AuthSessionState, RegisterBossResponse, UserRole } from './types/auth.ts';
 import { Header } from './components/Header.tsx';
@@ -18,13 +19,20 @@ import { MasterRecoveryCodeModal } from './components/MasterRecoveryCodeModal.ts
 import { AuthenticatedWorkspace } from './components/AuthenticatedWorkspace.tsx';
 import { UnconfiguredNotice } from './components/UnconfiguredNotice.tsx';
 import { AcceptInvitationView } from './components/AcceptInvitationView.tsx';
-import { getSupabaseClient, isSupabaseConfigured } from './lib/supabase.ts';
+import { 
+  getSupabaseClient, 
+  isSupabaseConfigured, 
+  getValidAuthToken, 
+  ensureSupabaseConfigured 
+} from './lib/supabase.ts';
 
 export function App() {
   const [authSession, setAuthSession] = useState<AuthSessionState | null>(null);
   const [authMode, setAuthMode] = useState<'overview' | 'signin' | 'register'>('overview');
   const [registrationSuccessData, setRegistrationSuccessData] = useState<RegisterBossResponse | null>(null);
   const [invitationToken, setInvitationToken] = useState<string | null>(null);
+  const [isInitializingAuth, setIsInitializingAuth] = useState<boolean>(true);
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
 
   // Check URL parameters for invitation token on initial load
   useEffect(() => {
@@ -53,6 +61,7 @@ export function App() {
       const data = await res.json();
       return {
         authenticated: true,
+        accessToken: token,
         user: data.user,
         membership: data.membership,
       };
@@ -62,37 +71,58 @@ export function App() {
     }
   }, []);
 
-  // Proactively check existing Supabase session on app initialization
+  // Proactively check existing Supabase session and restore on page load/reload
   useEffect(() => {
+    let isMounted = true;
+
+    async function initSession() {
+      try {
+        await ensureSupabaseConfigured();
+        const token = await getValidAuthToken();
+        if (token && isMounted) {
+          const verified = await fetchAuthMe(token);
+          if (verified && isMounted) {
+            setAuthSession(verified);
+          }
+        }
+      } catch (err) {
+        console.warn('[SITEPOINT_AUTH] Session restore error:', err);
+      } finally {
+        if (isMounted) {
+          setIsInitializingAuth(false);
+        }
+      }
+    }
+
+    initSession();
+
     const supabase = getSupabaseClient();
-    if (!supabase) return;
-
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
-      if (session?.access_token) {
-        const verifiedSession = await fetchAuthMe(session.access_token);
-        if (verifiedSession) {
-          setAuthSession(verifiedSession);
+    if (supabase) {
+      const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+        if (!isMounted) return;
+        if (session?.access_token && (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED')) {
+          const verified = await fetchAuthMe(session.access_token);
+          if (verified && isMounted) {
+            setAuthSession(verified);
+          }
+        } else if (event === 'SIGNED_OUT') {
+          setAuthSession(null);
         }
-      }
-    });
+      });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      if (session?.access_token) {
-        const verifiedSession = await fetchAuthMe(session.access_token);
-        if (verifiedSession) {
-          setAuthSession(verifiedSession);
-        }
-      } else {
-        setAuthSession(null);
-      }
-    });
+      return () => {
+        isMounted = false;
+        subscription.unsubscribe();
+      };
+    }
 
     return () => {
-      subscription.unsubscribe();
+      isMounted = false;
     };
   }, [fetchAuthMe]);
 
   const handleSignInSuccess = async (accessToken: string) => {
+    setAuthNotice(null);
     const verified = await fetchAuthMe(accessToken);
     if (verified) {
       setAuthSession(verified);
@@ -101,35 +131,58 @@ export function App() {
 
   const handleRegistrationSuccess = async (regData: RegisterBossResponse, plaintextPassword?: string) => {
     setRegistrationSuccessData(regData);
+    setAuthNotice(null);
+
+    await ensureSupabaseConfigured();
     const supabase = getSupabaseClient();
+
     if (supabase && plaintextPassword) {
       try {
-        const { data: signinData } = await supabase.auth.signInWithPassword({
-          email: regData.user.loginIdentifier.includes('@')
+        let targetEmail = regData.user.email;
+        if (!targetEmail) {
+          try {
+            const res = await fetch('/api/auth/resolve-identifier', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ identifier: regData.user.loginIdentifier }),
+            });
+            if (res.ok) {
+              const resolved = await res.json();
+              if (resolved.email) targetEmail = resolved.email;
+            }
+          } catch {
+            // Fallback to deterministic email
+          }
+        }
+
+        if (!targetEmail) {
+          targetEmail = regData.user.loginIdentifier.includes('@')
             ? regData.user.loginIdentifier
-            : `${regData.user.loginIdentifier}@sitepoint.internal`,
+            : `${regData.user.loginIdentifier}@${regData.company.slug}.sitepoint.internal`.toLowerCase();
+        }
+
+        const { data: signinData, error: signinError } = await supabase.auth.signInWithPassword({
+          email: targetEmail,
           password: plaintextPassword,
         });
+
         if (signinData?.session?.access_token) {
           const verified = await fetchAuthMe(signinData.session.access_token);
           if (verified) {
             setAuthSession(verified);
             return;
           }
+        } else if (signinError) {
+          console.warn('[SITEPOINT_AUTH] Post-registration automatic sign-in rejected:', signinError.message);
         }
       } catch (e) {
-        console.warn('Auto signin failed post-registration:', e);
+        console.warn('[SITEPOINT_AUTH] Auto signin failed post-registration:', e);
       }
     }
-    setAuthSession({
-      authenticated: true,
-      user: regData.user,
-      membership: {
-        role: 'boss',
-        status: 'active',
-        company: regData.company,
-      },
-    });
+
+    // Never set a phantom unauthenticated state without valid Supabase session
+    setAuthMode('signin');
+    setAuthNotice(`Company "${regData.company.name}" registered successfully! Please sign in with your password to access your workspace.`);
   };
 
   const handleAcknowledgeRecoveryCode = () => {
@@ -172,6 +225,25 @@ export function App() {
     },
   ];
 
+  // Session Initialization Loading Screen
+  if (isInitializingAuth) {
+    return (
+      <div className="min-h-screen bg-[#F1F7F7] flex flex-col items-center justify-center p-4">
+        <div className="flex flex-col items-center space-y-4">
+          <img
+            src="/assets/logos/sitepoint-circular.png"
+            alt="SITEPOINT"
+            className="w-16 h-16 object-contain rounded-full animate-pulse shadow-sm"
+          />
+          <div className="flex items-center space-x-2 text-[#5D6B6B] text-xs font-semibold">
+            <Loader2 className="w-4 h-4 animate-spin text-[#5D6B6B]" />
+            <span>Verifying session...</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // Authenticated Enterprise Workspace Flow
   if (authSession?.authenticated) {
     return (
@@ -180,13 +252,10 @@ export function App() {
         <AuthenticatedWorkspace
           authSession={authSession}
           onRefresh={async () => {
-            const supabase = getSupabaseClient();
-            if (supabase) {
-              const { data } = await supabase.auth.getSession();
-              if (data.session?.access_token) {
-                const verified = await fetchAuthMe(data.session.access_token);
-                if (verified) setAuthSession(verified);
-              }
+            const token = await getValidAuthToken();
+            if (token) {
+              const verified = await fetchAuthMe(token);
+              if (verified) setAuthSession(verified);
             }
           }}
           onSignOut={handleSignOut}
@@ -356,6 +425,7 @@ export function App() {
               <SignInForm
                 onSuccess={handleSignInSuccess}
                 onSwitchToRegister={() => setAuthMode('register')}
+                notice={authNotice}
               />
             )}
 

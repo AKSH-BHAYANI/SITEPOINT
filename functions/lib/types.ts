@@ -48,7 +48,9 @@ export interface R2BucketBinding {
 export type CloudflareBindings = {
   SUPABASE_URL?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
+  SUPABASE_ANON_KEY?: string;
   VITE_SUPABASE_URL?: string;
+  VITE_SUPABASE_ANON_KEY?: string;
   EVIDENCE_BUCKET?: R2BucketBinding;
   NODE_ENV?: string;
 };
