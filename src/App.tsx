@@ -11,10 +11,12 @@ import {
   Building,
   Loader2
 } from 'lucide-react';
-import { AuthSessionState, RegisterBossResponse, UserRole } from './types/auth.ts';
+import { AuthSessionState, RegisterBossResponse } from './types/auth.ts';
 import { Header } from './components/Header.tsx';
 import { SignInForm } from './components/SignInForm.tsx';
-import { RegisterBossForm } from './components/RegisterBossForm.tsx';
+import { CompanyAccessRequestForm } from './components/CompanyAccessRequestForm.tsx';
+import { AcceptCompanyOnboardingView } from './components/AcceptCompanyOnboardingView.tsx';
+import { SuperAdminDashboard } from './components/admin/SuperAdminDashboard.tsx';
 import { MasterRecoveryCodeModal } from './components/MasterRecoveryCodeModal.tsx';
 import { AuthenticatedWorkspace } from './components/AuthenticatedWorkspace.tsx';
 import { UnconfiguredNotice } from './components/UnconfiguredNotice.tsx';
@@ -28,24 +30,46 @@ import {
 
 export function App() {
   const [authSession, setAuthSession] = useState<AuthSessionState | null>(null);
-  const [authMode, setAuthMode] = useState<'overview' | 'signin' | 'register'>('overview');
+  const [authMode, setAuthMode] = useState<'overview' | 'signin' | 'request-access'>('overview');
   const [registrationSuccessData, setRegistrationSuccessData] = useState<RegisterBossResponse | null>(null);
   const [invitationToken, setInvitationToken] = useState<string | null>(null);
+  const [onboardingToken, setOnboardingToken] = useState<string | null>(null);
   const [isInitializingAuth, setIsInitializingAuth] = useState<boolean>(true);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
 
-  // Check URL parameters for invitation token on initial load
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const token = params.get('token');
-      if (token) {
-        setInvitationToken(token);
-      }
+  const clearUrlQueryParams = useCallback(() => {
+    if (typeof window !== 'undefined' && window.location.search) {
+      window.history.replaceState({}, '', window.location.pathname);
     }
   }, []);
 
-  // Fetch verified user profile & company membership from backend
+  // Capture Boss onboarding token or PM/SE invitation token on initial load and strip from browser history immediately
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.location.search) {
+      return;
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const onbToken = params.get('onboarding_token');
+    const inviteToken = params.get('token') || params.get('invite');
+
+    if (onbToken) {
+      setOnboardingToken((prev) => prev || onbToken);
+    } else if (inviteToken) {
+      setInvitationToken((prev) => prev || inviteToken);
+    }
+
+    if (onbToken || inviteToken) {
+      params.delete('onboarding_token');
+      params.delete('token');
+      params.delete('invite');
+      const remaining = params.toString();
+      const scrubbedUrl = `${window.location.pathname}${remaining ? `?${remaining}` : ''}${window.location.hash || ''}`;
+      window.history.replaceState({}, '', scrubbedUrl);
+    }
+  }, []);
+
+  // Fetch verified user profile, Super Admin status & company membership from backend
   const fetchAuthMe = useCallback(async (token: string): Promise<AuthSessionState | null> => {
     try {
       const res = await fetch('/api/auth/me', {
@@ -61,6 +85,7 @@ export function App() {
       const data = await res.json();
       return {
         authenticated: true,
+        isSuperAdmin: Boolean(data.isSuperAdmin),
         accessToken: token,
         user: data.user,
         membership: data.membership,
@@ -71,13 +96,37 @@ export function App() {
     }
   }, []);
 
-  // Proactively check existing Supabase session and restore on page load/reload
+  // Proactively initialize runtime Supabase config, restore session, and register a single auth listener
   useEffect(() => {
     let isMounted = true;
+    let authSubscription: { unsubscribe: () => void } | null = null;
 
     async function initSession() {
       try {
         await ensureSupabaseConfigured();
+        if (!isMounted) return;
+
+        const supabase = getSupabaseClient();
+        if (supabase && !authSubscription) {
+          const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+            if (!isMounted) return;
+            if (session?.access_token && (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED')) {
+              const verified = await fetchAuthMe(session.access_token);
+              if (verified && isMounted) {
+                setAuthSession(verified);
+              }
+            } else if (event === 'SIGNED_OUT') {
+              setAuthSession(null);
+            }
+          });
+
+          if (!isMounted) {
+            subscription.unsubscribe();
+            return;
+          }
+          authSubscription = subscription;
+        }
+
         const token = await getValidAuthToken();
         if (token && isMounted) {
           const verified = await fetchAuthMe(token);
@@ -96,28 +145,12 @@ export function App() {
 
     initSession();
 
-    const supabase = getSupabaseClient();
-    if (supabase) {
-      const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-        if (!isMounted) return;
-        if (session?.access_token && (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED')) {
-          const verified = await fetchAuthMe(session.access_token);
-          if (verified && isMounted) {
-            setAuthSession(verified);
-          }
-        } else if (event === 'SIGNED_OUT') {
-          setAuthSession(null);
-        }
-      });
-
-      return () => {
-        isMounted = false;
-        subscription.unsubscribe();
-      };
-    }
-
     return () => {
       isMounted = false;
+      if (authSubscription) {
+        authSubscription.unsubscribe();
+        authSubscription = null;
+      }
     };
   }, [fetchAuthMe]);
 
@@ -131,6 +164,8 @@ export function App() {
 
   const handleRegistrationSuccess = async (regData: RegisterBossResponse, plaintextPassword?: string) => {
     setRegistrationSuccessData(regData);
+    setOnboardingToken(null);
+    clearUrlQueryParams();
     setAuthNotice(null);
 
     await ensureSupabaseConfigured();
@@ -138,28 +173,7 @@ export function App() {
 
     if (supabase && plaintextPassword) {
       try {
-        let targetEmail = regData.user.email;
-        if (!targetEmail) {
-          try {
-            const res = await fetch('/api/auth/resolve-identifier', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ identifier: regData.user.loginIdentifier }),
-            });
-            if (res.ok) {
-              const resolved = await res.json();
-              if (resolved.email) targetEmail = resolved.email;
-            }
-          } catch {
-            // Fallback to deterministic email
-          }
-        }
-
-        if (!targetEmail) {
-          targetEmail = regData.user.loginIdentifier.includes('@')
-            ? regData.user.loginIdentifier
-            : `${regData.user.loginIdentifier}@${regData.company.slug}.sitepoint.internal`.toLowerCase();
-        }
+        const targetEmail = regData.user.email || regData.user.loginIdentifier;
 
         const { data: signinData, error: signinError } = await supabase.auth.signInWithPassword({
           email: targetEmail,
@@ -173,16 +187,16 @@ export function App() {
             return;
           }
         } else if (signinError) {
-          console.warn('[SITEPOINT_AUTH] Post-registration automatic sign-in rejected:', signinError.message);
+          console.warn('[SITEPOINT_AUTH] Post-onboarding automatic sign-in rejected:', signinError.message);
         }
       } catch (e) {
-        console.warn('[SITEPOINT_AUTH] Auto signin failed post-registration:', e);
+        console.warn('[SITEPOINT_AUTH] Auto signin failed post-onboarding:', e);
       }
     }
 
     // Never set a phantom unauthenticated state without valid Supabase session
     setAuthMode('signin');
-    setAuthNotice(`Company "${regData.company.name}" registered successfully! Please sign in with your password to access your workspace.`);
+    setAuthNotice(`Company "${regData.company.name}" provisioned successfully! Please sign in with your business email and password.`);
   };
 
   const handleAcknowledgeRecoveryCode = () => {
@@ -244,6 +258,37 @@ export function App() {
     );
   }
 
+  // Authenticated Super Admin Console Flow (isolated from tenant workspace)
+  if (authSession?.authenticated && authSession.isSuperAdmin) {
+    return (
+      <>
+        {!isSupabaseConfigured && <UnconfiguredNotice />}
+        <SuperAdminDashboard authSession={authSession} onSignOut={handleSignOut} />
+      </>
+    );
+  }
+
+  // Authenticated User without an Active Company Membership
+  if (authSession?.authenticated && !authSession.membership) {
+    return (
+      <div className="min-h-screen bg-[#F1F7F7] flex flex-col items-center justify-center p-4 text-[#2C3636]">
+        <div className="bg-white border border-[#D5E5E5] rounded-2xl p-6 sm:p-8 max-w-md w-full text-center space-y-4">
+          <h2 className="text-base font-extrabold text-[#2C3636]">No Active Organization Membership</h2>
+          <p className="text-xs text-[#5D6B6B] leading-relaxed">
+            Your account ({authSession.user?.email || authSession.user?.loginIdentifier}) does not currently have an active company role assigned.
+          </p>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="px-4 py-2 rounded-xl bg-[#5D6B6B] hover:bg-[#4A5757] text-white text-xs font-bold cursor-pointer"
+          >
+            Sign Out
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   // Authenticated Enterprise Workspace Flow
   if (authSession?.authenticated) {
     return (
@@ -276,7 +321,11 @@ export function App() {
       <Header
         authSession={authSession}
         authMode={authMode}
-        onSelectMode={(mode) => setAuthMode(mode)}
+        onSelectMode={(mode) => {
+          setOnboardingToken(null);
+          setInvitationToken(null);
+          setAuthMode(mode);
+        }}
         onSignOut={handleSignOut}
         isConfigured={isSupabaseConfigured}
       />
@@ -286,12 +335,29 @@ export function App() {
         {/* Unconfigured Alert banner if credentials are not in environment */}
         {!isSupabaseConfigured && <UnconfiguredNotice />}
 
-        {/* Invitation Acceptance Flow */}
-        {invitationToken ? (
+        {/* Approved Boss Company Onboarding Flow (?onboarding_token=...) */}
+        {onboardingToken ? (
+          <AcceptCompanyOnboardingView
+            token={onboardingToken}
+            onSuccess={handleRegistrationSuccess}
+            onCancel={() => {
+              setOnboardingToken(null);
+              clearUrlQueryParams();
+              setAuthMode('overview');
+            }}
+            onSwitchToSignIn={() => {
+              setOnboardingToken(null);
+              clearUrlQueryParams();
+              setAuthMode('signin');
+            }}
+          />
+        ) : invitationToken ? (
+          /* PM / SE Team Invitation Acceptance Flow (?token=...) */
           <AcceptInvitationView
             token={invitationToken}
             onSuccess={(token) => {
               setInvitationToken(null);
+              clearUrlQueryParams();
               if (token) {
                 fetchAuthMe(token).then((session) => {
                   if (session) setAuthSession(session);
@@ -302,10 +368,12 @@ export function App() {
             }}
             onCancel={() => {
               setInvitationToken(null);
+              clearUrlQueryParams();
               setAuthMode('overview');
             }}
             onSwitchToSignIn={() => {
               setInvitationToken(null);
+              clearUrlQueryParams();
               setAuthMode('signin');
             }}
           />
@@ -340,11 +408,11 @@ export function App() {
 
                     <div className="flex flex-wrap items-center gap-3">
                       <button
-                        onClick={() => setAuthMode('register')}
+                        onClick={() => setAuthMode('request-access')}
                         className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#5D6B6B] hover:bg-[#4A5757] text-white font-bold text-xs shadow-2xs transition-colors cursor-pointer"
                       >
                         <KeyRound className="w-4 h-4" />
-                        <span>Register Company & Boss</span>
+                        <span>Request Company Access</span>
                         <ArrowRight className="w-4 h-4" />
                       </button>
                       <button
@@ -424,15 +492,15 @@ export function App() {
             {authMode === 'signin' && (
               <SignInForm
                 onSuccess={handleSignInSuccess}
-                onSwitchToRegister={() => setAuthMode('register')}
+                onSwitchToRegister={() => setAuthMode('request-access')}
                 notice={authNotice}
               />
             )}
 
-            {authMode === 'register' && (
-              <RegisterBossForm
-                onSuccess={handleRegistrationSuccess}
+            {authMode === 'request-access' && (
+              <CompanyAccessRequestForm
                 onSwitchToSignIn={() => setAuthMode('signin')}
+                onBackToOverview={() => setAuthMode('overview')}
               />
             )}
           </>

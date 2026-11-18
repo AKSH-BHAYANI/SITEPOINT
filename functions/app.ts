@@ -9,6 +9,8 @@ import { AppEnv } from './lib/types.ts';
 
 import { healthRoute } from './routes/health.ts';
 import { authRoute } from './routes/auth.ts';
+import { onboardingRoute } from './routes/onboarding.ts';
+import { adminOnboardingRoute } from './routes/admin-onboarding.ts';
 import { invitationsRoute } from './routes/invitations.ts';
 import { sitesRoute } from './routes/sites.ts';
 import { tasksRoute } from './routes/tasks.ts';
@@ -44,6 +46,8 @@ app.onError((err, c) => {
 const api = new Hono<AppEnv>();
 api.route('/', healthRoute);
 api.route('/', authRoute);
+api.route('/', onboardingRoute);
+api.route('/', adminOnboardingRoute);
 api.route('/', invitationsRoute);
 api.route('/', sitesRoute);
 api.route('/', tasksRoute);

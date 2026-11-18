@@ -43,37 +43,63 @@ export const SignInForm: React.FC<SignInFormProps> = ({ onSuccess, onSwitchToReg
 
     setLoading(true);
     try {
-      // 1. Resolve short or legacy identifier to the underlying GoTrue email
-      let targetEmail = cleanIdentifier;
-      try {
-        const resolveRes = await fetch('/api/auth/resolve-identifier', {
+      // Short handles without '@' and internal handles authenticate via password-verified /api/auth/sign-in
+      // so account existence and real emails are never exposed to unauthenticated callers.
+      if (!cleanIdentifier.includes('@')) {
+        const signInRes = await fetch('/api/auth/sign-in', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ identifier: cleanIdentifier }),
+          body: JSON.stringify({ identifier: cleanIdentifier, password }),
         });
-        if (resolveRes.ok) {
-          const resolveData = await resolveRes.json();
-          if (resolveData.email) {
-            targetEmail = resolveData.email;
-          }
-        } else {
-          const errorData = await resolveRes.json().catch(() => ({}));
-          if (errorData.error) {
-            setError(errorData.error);
-            setLoading(false);
-            return;
-          }
+
+        const signInBody = await signInRes.json().catch(() => ({}));
+        if (!signInRes.ok || !signInBody?.session?.access_token || !signInBody?.session?.refresh_token) {
+          setError(signInBody?.error || 'Invalid login credentials.');
+          return;
         }
-      } catch (resErr) {
-        // Fallback: proceed with cleanIdentifier directly
+
+        const { data: sessionData, error: setSessionErr } = await supabase.auth.setSession({
+          access_token: signInBody.session.access_token,
+          refresh_token: signInBody.session.refresh_token,
+        });
+
+        if (setSessionErr || !sessionData.session) {
+          setError(setSessionErr?.message || 'Unable to establish authenticated session.');
+          return;
+        }
+
+        await onSuccess(sessionData.session.access_token);
+        return;
       }
 
+      // Direct email or full company-scoped identifier sign-in
       const { data, error: signInError } = await supabase.auth.signInWithPassword({
-        email: targetEmail,
+        email: cleanIdentifier,
         password,
       });
 
       if (signInError || !data.session) {
+        // Fallback for legacy `.sitepoint.internal` handles whose Auth email differs from login_identifier
+        if (cleanIdentifier.endsWith('.sitepoint.internal')) {
+          const signInRes = await fetch('/api/auth/sign-in', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ identifier: cleanIdentifier, password }),
+          });
+
+          const signInBody = await signInRes.json().catch(() => ({}));
+          if (signInRes.ok && signInBody?.session?.access_token && signInBody?.session?.refresh_token) {
+            const { data: sessionData, error: setSessionErr } = await supabase.auth.setSession({
+              access_token: signInBody.session.access_token,
+              refresh_token: signInBody.session.refresh_token,
+            });
+            if (!setSessionErr && sessionData.session) {
+              await onSuccess(sessionData.session.access_token);
+              return;
+            }
+          }
+        }
+
         setError(signInError?.message || 'Authentication failed. Please check your credentials.');
         return;
       }
@@ -143,7 +169,7 @@ export const SignInForm: React.FC<SignInFormProps> = ({ onSuccess, onSwitchToReg
             />
           </div>
           <span className="block text-[11px] text-[#5D6B6B] mt-1">
-            Short identifier (e.g. aksh-boss) or legacy email.
+            Business email, short identifier (e.g. aksh-boss), or legacy handle.
           </span>
         </div>
 
@@ -188,13 +214,13 @@ export const SignInForm: React.FC<SignInFormProps> = ({ onSuccess, onSwitchToReg
 
       <div className="mt-6 pt-5 border-t border-[#D5E5E5] text-center">
         <p className="text-xs text-[#5D6B6B]">
-          Need to register a new construction company?{' '}
+          Need to onboard a new construction company?{' '}
           <button
             type="button"
             onClick={onSwitchToRegister}
             className="font-semibold text-[#2C3636] hover:text-[#5D6B6B] hover:underline inline-block cursor-pointer"
           >
-            Register as Company Boss
+            Request Company Access
           </button>
         </p>
       </div>

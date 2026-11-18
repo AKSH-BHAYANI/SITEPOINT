@@ -4,8 +4,8 @@ import { AuthSessionState } from '../types/auth.ts';
 
 interface HeaderProps {
   authSession: AuthSessionState | null;
-  authMode: 'overview' | 'signin' | 'register';
-  onSelectMode: (mode: 'overview' | 'signin' | 'register') => void;
+  authMode: 'overview' | 'signin' | 'request-access';
+  onSelectMode: (mode: 'overview' | 'signin' | 'request-access') => void;
   onSignOut: () => void;
   isConfigured: boolean;
 }
@@ -19,7 +19,6 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="bg-white border-b border-[#D5E5E5] sticky top-0 z-50 shadow-2xs font-sans">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        {/* Brand identity with construction mark */}
         {/* Brand identity with official SITEPOINT logo */}
         <div 
           className="flex items-center space-x-2.5 cursor-pointer group py-1"
@@ -102,15 +101,15 @@ export const Header: React.FC<HeaderProps> = ({
                 Sign In
               </button>
               <button
-                onClick={() => onSelectMode('register')}
+                onClick={() => onSelectMode('request-access')}
                 className={`inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shadow-2xs cursor-pointer ${
-                  authMode === 'register'
+                  authMode === 'request-access'
                     ? 'bg-[#4A5757] text-white'
                     : 'bg-[#5D6B6B] hover:bg-[#4A5757] text-white'
                 }`}
               >
                 <KeyRound className="w-3.5 h-3.5 text-white" />
-                <span>Register Company</span>
+                <span>Request Access</span>
               </button>
             </div>
           )}

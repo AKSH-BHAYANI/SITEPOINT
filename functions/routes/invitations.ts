@@ -7,6 +7,7 @@ import { Hono } from 'hono';
 import { AppEnv } from '../lib/types.ts';
 import { getServerSupabaseClient, getSupabaseCredentials } from '../lib/supabase.ts';
 import { sha256Hex } from './auth.ts';
+import { AppBaseUrlError, buildTokenLink, resolveValidatedAppBaseUrl } from '../lib/url.ts';
 
 export const invitationsRoute = new Hono<AppEnv>();
 
@@ -184,6 +185,16 @@ invitationsRoute.post('/invitations', async (c) => {
       }, 400);
     }
 
+    let baseOrigin: string;
+    try {
+      baseOrigin = resolveValidatedAppBaseUrl(c.env, c.req.url);
+    } catch (urlErr: any) {
+      return c.json({
+        error: urlErr instanceof AppBaseUrlError ? urlErr.message : 'Invalid application base URL configuration.',
+        code: 'APP_BASE_URL_INVALID',
+      }, 503);
+    }
+
     const rawToken = generateRandomTokenHex(32);
     const tokenHash = await sha256Hex(rawToken);
     const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
@@ -222,9 +233,7 @@ invitationsRoute.post('/invitations', async (c) => {
         },
       });
 
-    const host = c.req.header('host') || 'localhost:3000';
-    const proto = c.req.header('x-forwarded-proto') || 'https';
-    const inviteLink = `${proto}://${host}/?token=${rawToken}`;
+    const inviteLink = buildTokenLink(baseOrigin, 'token', rawToken);
 
     return c.json({
       success: true,

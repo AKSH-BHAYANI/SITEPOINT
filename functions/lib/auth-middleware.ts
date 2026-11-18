@@ -59,6 +59,64 @@ export async function verifyActiveSession(c: Context<AppEnv>): Promise<VerifySes
   };
 }
 
+export type VerifySuperAdminResult =
+  | { success: true; user: any; adminRecord: { user_id: string; email: string; full_name: string }; serverSupabase: any }
+  | { success: false; error: string; status: 401 | 403 | 503 };
+
+/**
+ * Validates session bearer token and verifies caller is an active platform Super Admin
+ * in public.sitepoint_admins. Never trusts user_metadata or client headers.
+ */
+export async function verifySuperAdmin(c: Context<AppEnv>): Promise<VerifySuperAdminResult> {
+  const authHeader = c.req.header('authorization');
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return { success: false, error: 'Missing or malformed Authorization header.', status: 401 };
+  }
+
+  const token = authHeader.replace(/^Bearer\s+/i, '').trim();
+  if (!token) {
+    return { success: false, error: 'Empty bearer token in Authorization header.', status: 401 };
+  }
+
+  const serverSupabase = getServerSupabaseClient(c.env);
+  if (!serverSupabase) {
+    return { success: false, error: 'Supabase server configuration is missing.', status: 503 };
+  }
+
+  const { data: userData, error: userError } = await serverSupabase.auth.getUser(token);
+  if (userError || !userData?.user) {
+    return { success: false, error: 'Session token is invalid or expired.', status: 401 };
+  }
+
+  const user = userData.user;
+
+  const { data: adminRecord, error: adminError } = await serverSupabase
+    .from('sitepoint_admins')
+    .select('user_id, email, full_name, is_active')
+    .eq('user_id', user.id)
+    .eq('is_active', true)
+    .maybeSingle();
+
+  if (adminError || !adminRecord) {
+    return {
+      success: false,
+      error: 'Forbidden. SITEPOINT Super Admin authorization required.',
+      status: 403,
+    };
+  }
+
+  return {
+    success: true,
+    user,
+    adminRecord: {
+      user_id: adminRecord.user_id,
+      email: adminRecord.email,
+      full_name: adminRecord.full_name,
+    },
+    serverSupabase,
+  };
+}
+
 /**
  * Safely writes security audit logs.
  * Never logs passwords, auth tokens, invitation tokens, or recovery codes.

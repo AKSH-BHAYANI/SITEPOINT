@@ -55,3 +55,19 @@ export function getServerSupabaseClient(): SupabaseClient | null {
 
   return cachedServerClient;
 }
+
+export function getAnonSupabaseClient(): SupabaseClient | null {
+  const anonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
+  const authKey = anonKey || serviceRoleKey;
+
+  if (!isValidHttpUrl(supabaseUrl) || !supabaseUrl || !authKey || authKey.length <= 20) {
+    return null;
+  }
+
+  return createClient(supabaseUrl, authKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+    },
+  });
+}

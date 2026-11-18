@@ -45,20 +45,37 @@ export interface R2BucketBinding {
   head?(key: string): Promise<R2ObjectMetadata | null>;
 }
 
+export interface CloudflareRateLimiterBinding {
+  limit(options: { key: string }): Promise<{ success: boolean }>;
+}
+
+export interface CloudflareKVNamespaceBinding {
+  get(key: string): Promise<string | null>;
+  put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
+}
+
 export type CloudflareBindings = {
   SUPABASE_URL?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
   SUPABASE_ANON_KEY?: string;
   VITE_SUPABASE_URL?: string;
   VITE_SUPABASE_ANON_KEY?: string;
+  APP_BASE_URL?: string;
+  APP_URL?: string;
+  ALLOWED_APP_ORIGINS?: string;
   EVIDENCE_BUCKET?: R2BucketBinding;
+  RATE_LIMITER?: CloudflareRateLimiterBinding;
+  RATE_LIMIT_KV?: CloudflareKVNamespaceBinding;
   NODE_ENV?: string;
+  ENVIRONMENT?: string;
+  __mockSupabaseClient?: SupabaseClient;
 };
 
 export type CloudflareVariables = {
   user?: any;
   companyId?: string;
   role?: UserRole;
+  isSuperAdmin?: boolean;
   serverSupabase?: SupabaseClient;
 };
 

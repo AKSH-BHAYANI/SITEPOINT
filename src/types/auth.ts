@@ -102,6 +102,7 @@ export interface RegisterBossResponse {
 
 export interface AuthSessionState {
   authenticated: boolean;
+  isSuperAdmin?: boolean;
   accessToken?: string;
   user: {
     id: string;
@@ -119,6 +120,87 @@ export interface AuthSessionState {
       slug: string;
     };
   } | null;
+}
+
+export type OnboardingRequestStatus = 'pending' | 'approved' | 'rejected' | 'completed';
+
+export interface CompanyAccessRequestPayload {
+  companyName: string;
+  requestedSlug: string;
+  bossFullName: string;
+  businessEmail: string;
+  phoneNumber?: string;
+  notes?: string;
+}
+
+export interface OnboardingTokenSummary {
+  id: string;
+  boundEmail?: string;
+  status: InvitationStatus;
+  expiresAt: string;
+  usedAt?: string | null;
+  revokedAt?: string | null;
+  createdAt: string;
+}
+
+export interface OnboardingRequestItem {
+  id: string;
+  companyName: string;
+  requestedSlug: string;
+  bossFullName: string;
+  businessEmail: string;
+  phoneNumber?: string | null;
+  notes?: string | null;
+  status: OnboardingRequestStatus;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
+  rejectionReason?: string | null;
+  approvedCompanyId?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  latestToken?: OnboardingTokenSummary | null;
+}
+
+export interface OnboardingAuditLogItem {
+  id: string;
+  actorUserId?: string | null;
+  action: string;
+  metadata: Record<string, unknown>;
+  createdAt: string;
+}
+
+export interface AdminOnboardingCounts {
+  all: number;
+  pending: number;
+  approved: number;
+  rejected: number;
+  completed: number;
+}
+
+export interface ApproveOnboardingResponse {
+  success: boolean;
+  message: string;
+  request: OnboardingRequestItem;
+  onboardingUrl: string;
+  expiresAt: string;
+  tokenId: string | null;
+  invalidatedPriorTokens?: number;
+  emailSent: boolean;
+  deliveryMode: 'manual_copy';
+}
+
+export interface ValidateOnboardingResponse {
+  valid: boolean;
+  onboarding?: {
+    companyName: string;
+    companySlug: string;
+    bossFullName: string;
+    businessEmail: string;
+    phoneNumber?: string | null;
+    expiresAt: string;
+  };
+  error?: string;
+  reason?: 'NOT_FOUND' | 'REVOKED' | 'EXPIRED' | 'ALREADY_USED' | 'REQUEST_NOT_APPROVED' | 'RATE_LIMITED';
 }
 
 export interface CreateInvitationRequest {

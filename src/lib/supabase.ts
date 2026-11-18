@@ -11,8 +11,10 @@
 
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
-let configuredUrl: string | undefined = import.meta.env.VITE_SUPABASE_URL;
-let configuredAnonKey: string | undefined = import.meta.env.VITE_SUPABASE_ANON_KEY;
+let configuredUrl: string | undefined =
+  typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env.VITE_SUPABASE_URL : undefined;
+let configuredAnonKey: string | undefined =
+  typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env.VITE_SUPABASE_ANON_KEY : undefined;
 
 export const isValidHttpUrl = (str?: string): boolean => {
   if (!str) return false;
@@ -45,6 +47,11 @@ let configPromise: Promise<boolean> | null = null;
 export function initSupabaseClient(url: string, anonKey: string): SupabaseClient | null {
   if (!checkIsConfigured(url, anonKey)) {
     return null;
+  }
+
+  if (cachedClient && configuredUrl === url && configuredAnonKey === anonKey) {
+    isSupabaseConfigured = true;
+    return cachedClient;
   }
 
   configuredUrl = url;

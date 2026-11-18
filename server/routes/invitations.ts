@@ -6,6 +6,7 @@
 import { Router, Request, Response } from 'express';
 import crypto from 'crypto';
 import { getServerSupabaseClient, isServerSupabaseConfigured } from '../lib/supabase.ts';
+import { AppBaseUrlError, buildTokenLink, resolveValidatedAppBaseUrl } from '../lib/url.ts';
 
 export const invitationsRouter = Router();
 
@@ -192,6 +193,16 @@ invitationsRouter.post('/invitations', async (req: Request, res: Response) => {
       });
     }
 
+    let baseOrigin: string;
+    try {
+      baseOrigin = resolveValidatedAppBaseUrl();
+    } catch (urlErr: any) {
+      return res.status(503).json({
+        error: urlErr instanceof AppBaseUrlError ? urlErr.message : 'Invalid application base URL configuration.',
+        code: 'APP_BASE_URL_INVALID',
+      });
+    }
+
     // 7. Cryptographically secure 256-bit random token generation
     const rawToken = crypto.randomBytes(32).toString('hex'); // 64 hex characters
     const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
@@ -235,8 +246,7 @@ invitationsRouter.post('/invitations', async (req: Request, res: Response) => {
       });
 
     // 10. Generate full invite link
-    const appUrl = process.env.APP_URL || 'http://localhost:3000';
-    const inviteLink = `${appUrl}/?invite=${rawToken}`;
+    const inviteLink = buildTokenLink(baseOrigin, 'token', rawToken);
 
     return res.status(201).json({
       success: true,

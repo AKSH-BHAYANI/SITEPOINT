@@ -6,9 +6,41 @@
 import { Router, Request, Response } from 'express';
 import crypto from 'crypto';
 import { SupabaseClient } from '@supabase/supabase-js';
-import { getServerSupabaseClient, isServerSupabaseConfigured } from '../lib/supabase.ts';
+import { getAnonSupabaseClient, getServerSupabaseClient, isServerSupabaseConfigured } from '../lib/supabase.ts';
+import { AUTH_RATE_LIMITS, checkRateLimit, getExpressClientIp } from '../lib/rate-limit.ts';
 
 export const authRouter = Router();
+
+export function escapeSqlLikePattern(input: string): string {
+  return input.replace(/[\\%_]/g, '\\$&');
+}
+
+export function validateLoginIdentifierInput(raw: unknown):
+  | { valid: true; cleanInput: string }
+  | { valid: false; error: string; code: 'MISSING_IDENTIFIER' | 'INVALID_IDENTIFIER' } {
+  if (typeof raw !== 'string') {
+    return { valid: false, error: 'Login identifier is required.', code: 'MISSING_IDENTIFIER' };
+  }
+
+  const cleanInput = raw.trim().toLowerCase();
+  if (!cleanInput) {
+    return { valid: false, error: 'Login identifier is required.', code: 'MISSING_IDENTIFIER' };
+  }
+
+  if (cleanInput.length > 254) {
+    return { valid: false, error: 'Invalid login identifier format.', code: 'INVALID_IDENTIFIER' };
+  }
+
+  if (/[%\\\s\x00-\x1f\x7f]/.test(cleanInput)) {
+    return { valid: false, error: 'Invalid login identifier format.', code: 'INVALID_IDENTIFIER' };
+  }
+
+  if (!/^[a-z0-9._+-]+(?:@[a-z0-9.-]+)?$/.test(cleanInput)) {
+    return { valid: false, error: 'Invalid login identifier format.', code: 'INVALID_IDENTIFIER' };
+  }
+
+  return { valid: true, cleanInput };
+}
 
 /**
  * Tracks resources provisioned during the registration attempt.
@@ -167,242 +199,13 @@ export async function rollbackProvisionedResources(
 
 /**
  * POST /api/auth/register-boss
- * Provisions a new Company and Boss account using an orchestrated multi-service workflow
- * with strict failure compensation and mandatory recovery key persistence.
+ * Disabled in favor of Super Admin approval-based company onboarding.
  */
-authRouter.post('/auth/register-boss', async (req: Request, res: Response) => {
-  const correlationId = crypto.randomUUID();
-  const resources: ProvisionedRegistrationResources = { correlationId };
-  let serverSupabase: SupabaseClient | null = null;
-
-  try {
-    const { companyName, companySlug, fullName, identifierPrefix, password } = req.body;
-
-    // 1. Input Validation
-    if (!companyName || typeof companyName !== 'string' || companyName.trim().length < 2) {
-      return res.status(400).json({ error: 'Company name must be at least 2 characters.', correlationId });
-    }
-
-    if (!fullName || typeof fullName !== 'string' || fullName.trim().length < 2) {
-      return res.status(400).json({ error: 'Boss full name must be at least 2 characters.', correlationId });
-    }
-
-    if (!password || typeof password !== 'string' || password.length < 8) {
-      return res.status(400).json({ error: 'Password must be at least 8 characters.', correlationId });
-    }
-
-    const cleanSlug = normalizeSlug(companySlug || companyName);
-    if (!cleanSlug || cleanSlug.length < 2) {
-      return res.status(400).json({
-        error: 'Valid company slug could not be determined. Minimum 2 alphanumeric characters required.',
-        correlationId
-      });
-    }
-
-    const cleanPrefix = normalizeIdentifierPrefix(identifierPrefix || fullName);
-    if (!cleanPrefix || cleanPrefix.length < 2) {
-      return res.status(400).json({
-        error: 'Valid identifier prefix could not be determined. Minimum 2 characters required.',
-        correlationId
-      });
-    }
-
-    // Short readable identifier: <prefix>-boss (e.g. aksh-boss)
-    const shortIdentifier = `${cleanPrefix}-boss`.toLowerCase();
-    // Synthetic GoTrue email for Supabase Auth compliance
-    const normalizedIdentifier = `${cleanPrefix}-boss@${cleanSlug}.sitepoint.internal`.toLowerCase();
-
-    // 2. Ensure Server Supabase is Configured
-    if (!isServerSupabaseConfigured) {
-      return res.status(503).json({
-        error: 'Supabase server configuration is missing. Ensure SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are set in environment variables.',
-        code: 'SUPABASE_UNCONFIGURED',
-        correlationId
-      });
-    }
-
-    serverSupabase = getServerSupabaseClient();
-    if (!serverSupabase) {
-      return res.status(503).json({ error: 'Failed to initialize server Supabase client.', correlationId });
-    }
-
-    // 3. Collision Pre-checks (Unique Slug & Identifier)
-    const { data: existingCompany } = await serverSupabase
-      .from('companies')
-      .select('id')
-      .eq('slug', cleanSlug)
-      .maybeSingle();
-
-    if (existingCompany) {
-      return res.status(400).json({
-        error: `Company slug '${cleanSlug}' is already registered. Please choose another name or slug.`,
-        correlationId
-      });
-    }
-
-    const { data: existingProfile } = await serverSupabase
-      .from('user_profiles')
-      .select('id')
-      .or(`login_identifier.eq.${shortIdentifier},login_identifier.eq.${normalizedIdentifier}`)
-      .maybeSingle();
-
-    if (existingProfile) {
-      return res.status(400).json({
-        error: `Login identifier '${shortIdentifier}' is already registered. Please choose another prefix.`,
-        correlationId
-      });
-    }
-
-    // 4. Create Auth User in Supabase Auth via Admin API
-    const { data: authData, error: authError } = await serverSupabase.auth.admin.createUser({
-      email: normalizedIdentifier,
-      password: password,
-      email_confirm: true,
-      user_metadata: {
-        full_name: fullName.trim(),
-        role: 'boss',
-        short_identifier: shortIdentifier
-      }
-    });
-
-    if (authError || !authData.user) {
-      return res.status(400).json({
-        error: authError?.message || 'Failed to create authentication user in Supabase.',
-        correlationId
-      });
-    }
-
-    const userId = authData.user.id;
-    resources.authUserId = userId;
-
-    // 5. Insert User Profile with short identifier
-    const { error: profileError } = await serverSupabase
-      .from('user_profiles')
-      .insert({
-        id: userId,
-        login_identifier: shortIdentifier,
-        full_name: fullName.trim()
-      });
-
-    if (profileError) {
-      const rollback = await rollbackProvisionedResources(serverSupabase, resources);
-      return res.status(500).json({
-        error: rollback.allSucceeded
-          ? `Failed to create user profile: ${profileError.message}. Registration was safely rolled back.`
-          : `Failed to create user profile and compensating cleanup encountered errors. Reference ID: ${correlationId}`,
-        correlationId
-      });
-    }
-    resources.profileCreated = true;
-
-    // 6. Generate Master Boss Recovery Code (6 random bytes -> 48-bit CSPRNG)
-    const rawRecoveryCode = 'SP-' + crypto.randomBytes(6).toString('hex').toUpperCase().match(/.{1,4}/g)!.join('-');
-    const codeHash = crypto.createHash('sha256').update(rawRecoveryCode).digest('hex');
-
-    // 7. Insert Company (Postgres trigger 'on_company_created_assign_boss' assigns Boss membership atomically)
-    const { data: newCompany, error: companyError } = await serverSupabase
-      .from('companies')
-      .insert({
-        name: companyName.trim(),
-        slug: cleanSlug,
-        created_by: userId
-      })
-      .select('id, name, slug')
-      .single();
-
-    if (companyError || !newCompany) {
-      const rollback = await rollbackProvisionedResources(serverSupabase, resources);
-      return res.status(500).json({
-        error: rollback.allSucceeded
-          ? `Failed to create company: ${companyError?.message || 'Unknown database error'}. Registration was safely rolled back.`
-          : `Failed to create company and compensating cleanup encountered errors. Reference ID: ${correlationId}`,
-        correlationId
-      });
-    }
-    resources.companyId = newCompany.id;
-
-    // 8. MANDATORY: Store Hashed Recovery Code
-    // If storing the recovery code hash fails, registration CANNOT succeed.
-    const { error: recoveryError } = await serverSupabase
-      .from('boss_recovery_codes')
-      .insert({
-        company_id: newCompany.id,
-        user_id: userId,
-        code_hash: codeHash
-      });
-
-    if (recoveryError) {
-      const rollback = await rollbackProvisionedResources(serverSupabase, resources);
-      return res.status(500).json({
-        error: rollback.allSucceeded
-          ? `Failed to store master recovery key: ${recoveryError.message}. Registration was safely rolled back.`
-          : `Failed to store master recovery key and compensating cleanup encountered errors. Reference ID: ${correlationId}`,
-        correlationId
-      });
-    }
-    resources.recoveryCodeStored = true;
-
-    // 9. Write Security Audit Log
-    const { error: auditError } = await serverSupabase
-      .from('security_audit_logs')
-      .insert({
-        company_id: newCompany.id,
-        actor_id: userId,
-        action: 'COMPANY_REGISTERED',
-        metadata: {
-          company_name: companyName.trim(),
-          slug: cleanSlug,
-          login_identifier: normalizedIdentifier,
-          correlation_id: correlationId
-        }
-      });
-
-    if (auditError) {
-      const rollback = await rollbackProvisionedResources(serverSupabase, resources);
-      return res.status(500).json({
-        error: rollback.allSucceeded
-          ? `Failed to record audit trail: ${auditError.message}. Registration was safely rolled back.`
-          : `Failed to record audit trail and compensating cleanup encountered errors. Reference ID: ${correlationId}`,
-        correlationId
-      });
-    }
-    resources.auditLogStored = true;
-
-    // 10. Success: Return HTTP 201 only when ALL provisioned components and hashes are persisted
-    return res.status(201).json({
-      success: true,
-      message: 'Company and Boss account successfully registered.',
-      correlationId,
-      user: {
-        id: userId,
-        loginIdentifier: shortIdentifier,
-        email: normalizedIdentifier,
-        fullName: fullName.trim()
-      },
-      company: {
-        id: newCompany.id,
-        name: newCompany.name,
-        slug: newCompany.slug
-      },
-      recoveryCode: rawRecoveryCode
-    });
-
-  } catch (err: any) {
-    console.error(`[SITEPOINT] Unhandled exception during Boss registration (CorrelationId=${resources.correlationId}):`, err?.message || err);
-
-    let rollbackSucceeded = true;
-    if (serverSupabase && (resources.authUserId || resources.companyId || resources.profileCreated)) {
-      const rollback = await rollbackProvisionedResources(serverSupabase, resources);
-      rollbackSucceeded = rollback.allSucceeded;
-    }
-
-    return res.status(500).json({
-      error: rollbackSucceeded
-        ? 'Internal server error during registration. All provisioned resources were safely rolled back.'
-        : `Internal server error during registration and rollback had errors. Reference ID: ${resources.correlationId}`,
-      correlationId: resources.correlationId
-    });
-  }
+authRouter.post('/auth/register-boss', (_req: Request, res: Response) => {
+  return res.status(403).json({
+    error: 'Direct company registration is disabled. Please submit a company access request for SITEPOINT administrator approval.',
+    code: 'DIRECT_REGISTRATION_DISABLED',
+  });
 });
 
 /**
@@ -471,13 +274,23 @@ authRouter.get('/auth/me', async (req: Request, res: Response) => {
       .eq('status', 'active')
       .maybeSingle();
 
+    const { data: adminRecord } = await serverSupabase
+      .from('sitepoint_admins')
+      .select('user_id, full_name, is_active')
+      .eq('user_id', user.id)
+      .eq('is_active', true)
+      .maybeSingle();
+
+    const isSuperAdmin = Boolean(adminRecord?.is_active);
+
     return res.status(200).json({
       authenticated: true,
+      isSuperAdmin,
       user: {
         id: user.id,
         email: user.email,
         loginIdentifier: profile?.login_identifier || user.email,
-        fullName: profile?.full_name || user.user_metadata?.full_name || 'User',
+        fullName: profile?.full_name || adminRecord?.full_name || user.user_metadata?.full_name || 'User',
         phoneNumber: profile?.phone_number || null
       },
       membership: membership ? {
@@ -495,28 +308,76 @@ authRouter.get('/auth/me', async (req: Request, res: Response) => {
 
 /**
  * POST /api/auth/resolve-identifier
- * Resolves a login identifier (short handle like 'aksh-boss', 'aksh-pm' or full legacy email)
- * to the corresponding Supabase Auth email address.
+ * Normalizes login identifiers with rate limiting and strict SQL wildcard rejection.
+ * Security: NEVER reveals whether an account exists and NEVER exposes real emails.
  */
 authRouter.post('/auth/resolve-identifier', async (req: Request, res: Response) => {
   try {
-    const { identifier } = req.body;
-    if (!identifier || typeof identifier !== 'string') {
-      return res.status(400).json({ error: 'Login identifier is required.' });
+    const clientIp = getExpressClientIp(req);
+    const rate = checkRateLimit('auth:resolve-identifier', clientIp, AUTH_RATE_LIMITS.RESOLVE_IDENTIFIER);
+    if (!rate.allowed) {
+      res.setHeader('Retry-After', String(rate.retryAfterSeconds));
+      return res.status(429).json({
+        error: 'Too many login identifier requests. Please try again later.',
+        code: 'RATE_LIMITED',
+      });
     }
 
-    const cleanInput = identifier.trim().toLowerCase();
+    const validation = validateLoginIdentifierInput(req.body?.identifier);
+    if (!validation.valid) {
+      return res.status(400).json({
+        error: validation.error,
+        code: validation.code,
+      });
+    }
+
+    const { cleanInput } = validation;
+    return res.status(200).json({ email: cleanInput, identifier: cleanInput });
+  } catch (err: any) {
+    console.error('[SITEPOINT] Error in /api/auth/resolve-identifier:', err?.message || err);
+    return res.status(400).json({ error: 'Unable to process login identifier.' });
+  }
+});
+
+/**
+ * POST /api/auth/sign-in
+ * Password-verified sign-in for short handles, legacy identifiers, real emails, and Super Admins.
+ */
+authRouter.post('/auth/sign-in', async (req: Request, res: Response) => {
+  try {
+    const clientIp = getExpressClientIp(req);
+    const rate = checkRateLimit('auth:sign-in', clientIp, AUTH_RATE_LIMITS.SIGN_IN);
+    if (!rate.allowed) {
+      res.setHeader('Retry-After', String(rate.retryAfterSeconds));
+      return res.status(429).json({
+        error: 'Too many sign-in attempts. Please try again later.',
+        code: 'RATE_LIMITED',
+      });
+    }
+
+    const validation = validateLoginIdentifierInput(req.body?.identifier);
+    if (!validation.valid) {
+      return res.status(400).json({ error: validation.error, code: validation.code });
+    }
+
+    const password = req.body?.password;
+    if (!password || typeof password !== 'string') {
+      return res.status(400).json({ error: 'Password is required.' });
+    }
 
     if (!isServerSupabaseConfigured) {
-      return res.status(200).json({ email: cleanInput, identifier: cleanInput });
+      return res.status(503).json({ error: 'Supabase server configuration is missing.' });
     }
 
     const serverSupabase = getServerSupabaseClient();
-    if (!serverSupabase) {
-      return res.status(200).json({ email: cleanInput, identifier: cleanInput });
+    const authSupabase = getAnonSupabaseClient();
+    if (!serverSupabase || !authSupabase) {
+      return res.status(503).json({ error: 'Supabase server configuration is missing.' });
     }
 
-    // 1. Direct match on user_profiles.login_identifier
+    const { cleanInput } = validation;
+    let targetEmail: string | null = null;
+
     const { data: directProfile } = await serverSupabase
       .from('user_profiles')
       .select('id, login_identifier')
@@ -526,39 +387,51 @@ authRouter.post('/auth/resolve-identifier', async (req: Request, res: Response) 
     if (directProfile) {
       const { data: authUser } = await serverSupabase.auth.admin.getUserById(directProfile.id);
       if (authUser?.user?.email) {
-        return res.status(200).json({
-          email: authUser.user.email,
-          loginIdentifier: directProfile.login_identifier
-        });
+        targetEmail = authUser.user.email;
       }
-    }
-
-    // 2. Prefix-only match for legacy accounts (e.g. user enters 'aksh-boss' for 'aksh-boss@company.sitepoint.internal')
-    if (!cleanInput.includes('@')) {
+    } else if (!cleanInput.includes('@')) {
+      const escapedPrefix = escapeSqlLikePattern(cleanInput);
       const { data: matchedProfiles } = await serverSupabase
         .from('user_profiles')
         .select('id, login_identifier')
-        .like('login_identifier', `${cleanInput}@%`);
+        .like('login_identifier', `${escapedPrefix}@%`)
+        .limit(2);
 
       if (matchedProfiles && matchedProfiles.length === 1) {
         const { data: authUser } = await serverSupabase.auth.admin.getUserById(matchedProfiles[0].id);
         if (authUser?.user?.email) {
-          return res.status(200).json({
-            email: authUser.user.email,
-            loginIdentifier: matchedProfiles[0].login_identifier
-          });
+          targetEmail = authUser.user.email;
         }
-      } else if (matchedProfiles && matchedProfiles.length > 1) {
-        return res.status(400).json({
-          error: `Multiple accounts found matching '${cleanInput}'. Please enter your full company-scoped identifier.`
-        });
       }
+    } else {
+      targetEmail = cleanInput;
     }
 
-    // 3. Fallback: return input as-is for standard email / test users
-    return res.status(200).json({ email: cleanInput, identifier: cleanInput });
+    if (!targetEmail) {
+      return res.status(401).json({ error: 'Invalid login credentials.' });
+    }
+
+    const { data: signInData, error: signInError } = await authSupabase.auth.signInWithPassword({
+      email: targetEmail,
+      password,
+    });
+
+    if (signInError || !signInData?.session?.access_token || !signInData?.session?.refresh_token) {
+      return res.status(401).json({ error: 'Invalid login credentials.' });
+    }
+
+    return res.status(200).json({
+      success: true,
+      session: {
+        access_token: signInData.session.access_token,
+        refresh_token: signInData.session.refresh_token,
+        expires_at: signInData.session.expires_at,
+        expires_in: signInData.session.expires_in,
+        token_type: signInData.session.token_type || 'bearer',
+      },
+    });
   } catch (err: any) {
-    console.error('[SITEPOINT] Error in /api/auth/resolve-identifier:', err);
-    return res.status(200).json({ email: req.body?.identifier?.trim()?.toLowerCase() || '' });
+    console.error('[SITEPOINT] Error in /api/auth/sign-in:', err?.message || err);
+    return res.status(401).json({ error: 'Invalid login credentials.' });
   }
 });
