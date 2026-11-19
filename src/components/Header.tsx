@@ -49,7 +49,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <div className="flex items-center space-x-1 px-2.5 py-1 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5] text-[#2C3636]">
                   <Building2 className="w-3.5 h-3.5 text-[#5D6B6B]" />
                   <span className="font-bold text-[#2C3636]">
-                    {authSession.membership?.company.name || 'Company'}
+                    {authSession.membership?.company?.name || 'Company'}
                   </span>
                 </div>
                 <div className="flex items-center space-x-1 px-2 py-0.5 rounded-full bg-[#E8F4F4] border border-[#B0D7D8] text-[#5D6B6B] font-bold uppercase text-[10px]">

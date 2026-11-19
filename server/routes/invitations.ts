@@ -6,6 +6,7 @@
 import { Router, Request, Response } from 'express';
 import crypto from 'crypto';
 import { getServerSupabaseClient, isServerSupabaseConfigured } from '../lib/supabase.ts';
+import { verifyActiveSession } from '../lib/auth-middleware.ts';
 import { AppBaseUrlError, buildTokenLink, resolveValidatedAppBaseUrl } from '../lib/url.ts';
 
 export const invitationsRouter = Router();
@@ -23,53 +24,37 @@ function normalizeIdentifierPrefix(input: string): string {
 
 type VerifyBossResult = 
   | { success: true; user: any; companyId: string; serverSupabase: any }
-  | { success: false; error: string; status: number };
+  | { success: false; error: string; code?: string; status: number };
 
 /**
- * Helper to verify calling user is an active Boss and resolve their company.
+ * Helper to verify calling user is an active Boss of an active company.
  * Strictly derives authority from the cryptographic session token and database state.
  */
 async function verifyActiveBoss(req: Request): Promise<VerifyBossResult> {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return { success: false, error: 'Missing or malformed Authorization header.', status: 401 };
+  const session = await verifyActiveSession(req);
+  if (!session.success) {
+    return {
+      success: false,
+      error: session.error,
+      code: session.code,
+      status: session.status,
+    };
   }
 
-  const token = authHeader.replace(/^Bearer\s+/i, '');
-  if (!token) {
-    return { success: false, error: 'Empty bearer token.', status: 401 };
+  if (session.role !== 'boss') {
+    return {
+      success: false,
+      error: 'Access denied. Only an active Company Boss can manage invitations.',
+      status: 403,
+    };
   }
 
-  if (!isServerSupabaseConfigured) {
-    return { success: false, error: 'Supabase server configuration is missing.', status: 503 };
-  }
-
-  const serverSupabase = getServerSupabaseClient();
-  if (!serverSupabase) {
-    return { success: false, error: 'Failed to initialize server Supabase client.', status: 503 };
-  }
-
-  const { data: userData, error: userError } = await serverSupabase.auth.getUser(token);
-  if (userError || !userData.user) {
-    return { success: false, error: 'Session token is invalid or expired.', status: 401 };
-  }
-
-  const user = userData.user;
-
-  // Resolve verified active Boss membership
-  const { data: membership, error: memberError } = await serverSupabase
-    .from('company_members')
-    .select('company_id, role, status')
-    .eq('user_id', user.id)
-    .eq('role', 'boss')
-    .eq('status', 'active')
-    .maybeSingle();
-
-  if (memberError || !membership) {
-    return { success: false, error: 'Access denied. Only an active Company Boss can manage invitations.', status: 403 };
-  }
-
-  return { success: true, user, companyId: membership.company_id, serverSupabase };
+  return {
+    success: true,
+    user: session.user,
+    companyId: session.companyId,
+    serverSupabase: session.serverSupabase,
+  };
 }
 
 /**
@@ -370,7 +355,7 @@ invitationsRouter.get('/invitations/validate', async (req: Request, res: Respons
 
     const { data: invitation, error } = await serverSupabase
       .from('invitations')
-      .select('id, company_id, login_identifier, assigned_role, status, expires_at, company:companies(name, slug)')
+      .select('id, company_id, login_identifier, assigned_role, status, expires_at, company:companies(name, slug, status)')
       .eq('token_hash', tokenHash)
       .maybeSingle();
 
@@ -410,6 +395,31 @@ invitationsRouter.get('/invitations/validate', async (req: Request, res: Respons
     }
 
     const comp = Array.isArray(invitation.company) ? invitation.company[0] : invitation.company;
+
+    if (!comp || comp.status !== 'active') {
+      if (comp?.status === 'suspended') {
+        return res.status(403).json({
+          valid: false,
+          error: 'This company account is currently suspended. Invitations cannot be accepted while suspended.',
+          reason: 'COMPANY_SUSPENDED',
+          code: 'COMPANY_SUSPENDED',
+        });
+      }
+      if (comp?.status === 'archived') {
+        return res.status(403).json({
+          valid: false,
+          error: 'This company account has been archived. Invitations are no longer active.',
+          reason: 'COMPANY_ARCHIVED',
+          code: 'COMPANY_ARCHIVED',
+        });
+      }
+      return res.status(403).json({
+        valid: false,
+        error: 'This company account is unavailable or not active. Invitations cannot be accepted.',
+        reason: 'COMPANY_INACTIVE',
+        code: 'COMPANY_INACTIVE',
+      });
+    }
 
     return res.status(200).json({
       valid: true,
@@ -491,6 +501,31 @@ invitationsRouter.post('/invitations/accept', async (req: Request, res: Response
 
     if (invitation.status === 'expired' || expiresAt <= now) {
       return res.status(400).json({ error: 'This invitation has expired.' });
+    }
+
+    // Enforce company lifecycle status before creating any Supabase Auth account (strictly fail-closed)
+    const { data: parentCompany, error: parentCompErr } = await serverSupabase
+      .from('companies')
+      .select('id, status')
+      .eq('id', invitation.company_id)
+      .maybeSingle();
+
+    if (parentCompErr || !parentCompany || parentCompany.status !== 'active') {
+      const code =
+        !parentCompErr && parentCompany?.status === 'suspended'
+          ? 'COMPANY_SUSPENDED'
+          : !parentCompErr && parentCompany?.status === 'archived'
+          ? 'COMPANY_ARCHIVED'
+          : 'COMPANY_INACTIVE';
+      return res.status(403).json({
+        error:
+          code === 'COMPANY_SUSPENDED'
+            ? 'This company account is currently suspended. Invitations cannot be accepted.'
+            : code === 'COMPANY_ARCHIVED'
+            ? 'This company account has been archived. Invitations cannot be accepted.'
+            : 'Unable to verify active company status for this invitation.',
+        code,
+      });
     }
 
     // 3. Create Auth user in Supabase GoTrue Auth

@@ -16,6 +16,7 @@ import {
   AlertCircle,
   Loader2,
   History,
+  ClipboardCheck,
 } from 'lucide-react';
 import {
   AdminOnboardingCounts,
@@ -27,12 +28,15 @@ import {
   OnboardingTokenSummary,
 } from '../../types/auth.ts';
 import { getValidAuthToken } from '../../lib/supabase.ts';
+import { CompanyManagementPanel } from './CompanyManagementPanel.tsx';
+import { PlatformAuditLogsPanel } from './PlatformAuditLogsPanel.tsx';
 
 interface SuperAdminDashboardProps {
   authSession: AuthSessionState;
   onSignOut: () => void;
 }
 
+type AdminSection = 'onboarding' | 'companies' | 'audit-logs';
 type FilterTab = 'all' | OnboardingRequestStatus;
 
 const STATUS_LABEL: Record<OnboardingRequestStatus, string> = {
@@ -53,6 +57,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
   authSession,
   onSignOut,
 }) => {
+  const [activeSection, setActiveSection] = useState<AdminSection>('onboarding');
   const [filter, setFilter] = useState<FilterTab>('all');
   const [requests, setRequests] = useState<OnboardingRequestItem[]>([]);
   const [counts, setCounts] = useState<AdminOnboardingCounts>({
@@ -135,9 +140,11 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
         setDetailRequest(data.request);
         setDetailTokens(data.tokens || []);
         setDetailAuditLogs(data.auditLogs || []);
+      } else if (!res.ok) {
+        setError(data.error || 'Failed to load onboarding request details.');
       }
     } catch {
-      // Non-fatal; list item data remains visible
+      setError('Network error loading onboarding request details.');
     } finally {
       setDetailLoading(false);
     }
@@ -295,27 +302,80 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
               <p className="text-xs font-bold text-[#2C3636]">{authSession.user?.fullName || 'Super Admin'}</p>
               <p className="text-[11px] font-mono text-[#5D6B6B]">{authSession.user?.email}</p>
             </div>
-            <button
-              type="button"
-              onClick={() => fetchRequests(filter)}
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-[#F1F7F7] hover:bg-[#E8F4F4] border border-[#D5E5E5] text-[#2C3636] text-xs font-semibold transition-colors cursor-pointer"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-              <span className="hidden sm:inline">Refresh</span>
-            </button>
+            {activeSection === 'onboarding' && (
+              <button
+                type="button"
+                onClick={() => fetchRequests(filter)}
+                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-[#F1F7F7] hover:bg-[#E8F4F4] border border-[#D5E5E5] text-[#2C3636] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+                <span className="hidden sm:inline">Refresh</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={onSignOut}
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#FCF1F1] border border-[#D5E5E5] text-[#C84B31] text-xs font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#FCF1F1] border border-[#D5E5E5] text-[#C84B31] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Sign Out</span>
             </button>
           </div>
         </div>
+
+        {/* Primary Super Admin Console Section Tabs */}
+        <div className="border-t border-[#D5E5E5] bg-[#F1F7F7]/70">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto">
+            <button
+              type="button"
+              onClick={() => setActiveSection('onboarding')}
+              className={`inline-flex items-center space-x-1.5 px-3.5 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                activeSection === 'onboarding'
+                  ? 'border-[#5D6B6B] text-[#2C3636]'
+                  : 'border-transparent text-[#5D6B6B] hover:text-[#2C3636]'
+              }`}
+            >
+              <ClipboardCheck className="w-3.5 h-3.5" />
+              <span>Onboarding Requests</span>
+              <span className="font-mono text-[11px] tabular-nums px-1.5 py-0.5 rounded bg-white border border-[#D5E5E5] text-[#5D6B6B]">
+                {counts.pending}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveSection('companies')}
+              className={`inline-flex items-center space-x-1.5 px-3.5 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                activeSection === 'companies'
+                  ? 'border-[#5D6B6B] text-[#2C3636]'
+                  : 'border-transparent text-[#5D6B6B] hover:text-[#2C3636]'
+              }`}
+            >
+              <Building2 className="w-3.5 h-3.5" />
+              <span>Companies</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveSection('audit-logs')}
+              className={`inline-flex items-center space-x-1.5 px-3.5 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                activeSection === 'audit-logs'
+                  ? 'border-[#5D6B6B] text-[#2C3636]'
+                  : 'border-transparent text-[#5D6B6B] hover:text-[#2C3636]'
+              }`}
+            >
+              <History className="w-3.5 h-3.5" />
+              <span>Platform Audit Logs</span>
+            </button>
+          </div>
+        </div>
       </header>
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
+        {activeSection === 'companies' ? (
+          <CompanyManagementPanel authSession={authSession} />
+        ) : activeSection === 'audit-logs' ? (
+          <PlatformAuditLogsPanel authSession={authSession} />
+        ) : (
+        <>
         {/* Top Summary & Filter Strip */}
         <div className="bg-white border border-[#D5E5E5] rounded-2xl p-5 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -694,6 +754,8 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
             )}
           </div>
         </div>
+        </>
+        )}
       </main>
     </div>
   );

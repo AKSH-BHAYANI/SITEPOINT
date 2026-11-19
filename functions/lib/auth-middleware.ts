@@ -7,12 +7,22 @@ import { Context } from 'hono';
 import { AppEnv, UserRole } from './types.ts';
 import { getServerSupabaseClient } from './supabase.ts';
 
-export type VerifySessionResult = 
-  | { success: true; user: any; companyId: string; role: UserRole; serverSupabase: any }
-  | { success: false; error: string; status: 401 | 403 | 503 };
+export type CompanyStatus = 'active' | 'suspended' | 'archived';
+
+export type VerifySessionResult =
+  | {
+      success: true;
+      user: any;
+      companyId: string;
+      companyStatus: CompanyStatus;
+      role: UserRole;
+      serverSupabase: any;
+    }
+  | { success: false; error: string; code?: string; status: 401 | 403 | 503 };
 
 /**
- * Validates session bearer token and derives verified active membership.
+ * Validates session bearer token, derives verified active membership, and enforces
+ * Migration 00020 company lifecycle status (must be 'active').
  * Never trusts client-supplied actor ID, company ID, or role.
  */
 export async function verifyActiveSession(c: Context<AppEnv>): Promise<VerifySessionResult> {
@@ -50,22 +60,62 @@ export async function verifyActiveSession(c: Context<AppEnv>): Promise<VerifySes
     return { success: false, error: 'Access denied. Active company membership required.', status: 403 };
   }
 
-  return { 
-    success: true, 
-    user, 
-    companyId: membership.company_id, 
-    role: membership.role as UserRole, 
-    serverSupabase 
+  // Enforce company lifecycle status (Migration 00020: service_role bypasses RLS, so backend MUST verify).
+  // Strictly fail-closed: only exact status === 'active' is permitted.
+  const { data: company, error: companyError } = await serverSupabase
+    .from('companies')
+    .select('id, status')
+    .eq('id', membership.company_id)
+    .maybeSingle();
+
+  if (companyError || !company || company.status !== 'active') {
+    if (!companyError && company?.status === 'suspended') {
+      return {
+        success: false,
+        error: 'Access denied. This company account is currently suspended.',
+        code: 'COMPANY_SUSPENDED',
+        status: 403,
+      };
+    }
+    if (!companyError && company?.status === 'archived') {
+      return {
+        success: false,
+        error: 'Access denied. This company account has been archived.',
+        code: 'COMPANY_ARCHIVED',
+        status: 403,
+      };
+    }
+    return {
+      success: false,
+      error: 'Access denied. Active company account required.',
+      code: 'COMPANY_INACTIVE',
+      status: 403,
+    };
+  }
+
+  return {
+    success: true,
+    user,
+    companyId: membership.company_id,
+    companyStatus: 'active',
+    role: membership.role as UserRole,
+    serverSupabase,
   };
 }
 
 export type VerifySuperAdminResult =
-  | { success: true; user: any; adminRecord: { user_id: string; email: string; full_name: string }; serverSupabase: any }
-  | { success: false; error: string; status: 401 | 403 | 503 };
+  | {
+      success: true;
+      user: any;
+      adminRecord: { user_id: string; email: string; full_name: string };
+      serverSupabase: any;
+    }
+  | { success: false; error: string; code?: string; status: 401 | 403 | 503 };
 
 /**
  * Validates session bearer token and verifies caller is an active platform Super Admin
- * in public.sitepoint_admins. Never trusts user_metadata or client headers.
+ * in public.sitepoint_admins. Strictly matches verified JWT user.id with adminRecord.user_id.
+ * Never trusts user_metadata, client headers, or client-supplied admin IDs.
  */
 export async function verifySuperAdmin(c: Context<AppEnv>): Promise<VerifySuperAdminResult> {
   const authHeader = c.req.header('authorization');
@@ -84,7 +134,7 @@ export async function verifySuperAdmin(c: Context<AppEnv>): Promise<VerifySuperA
   }
 
   const { data: userData, error: userError } = await serverSupabase.auth.getUser(token);
-  if (userError || !userData?.user) {
+  if (userError || !userData?.user?.id) {
     return { success: false, error: 'Session token is invalid or expired.', status: 401 };
   }
 
@@ -97,10 +147,11 @@ export async function verifySuperAdmin(c: Context<AppEnv>): Promise<VerifySuperA
     .eq('is_active', true)
     .maybeSingle();
 
-  if (adminError || !adminRecord) {
+  if (adminError || !adminRecord || !adminRecord.is_active || adminRecord.user_id !== user.id) {
     return {
       success: false,
       error: 'Forbidden. SITEPOINT Super Admin authorization required.',
+      code: 'UNAUTHORIZED_ADMIN',
       status: 403,
     };
   }

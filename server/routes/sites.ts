@@ -16,7 +16,7 @@
  */
 
 import { Router, Request, Response } from 'express';
-import { getServerSupabaseClient, isServerSupabaseConfigured } from '../lib/supabase.ts';
+import { verifyActiveSession } from '../lib/auth-middleware.ts';
 import { 
   Site, 
   SiteStatus, 
@@ -25,62 +25,6 @@ import {
 } from '../../src/types/site.ts';
 
 export const sitesRouter = Router();
-
-type VerifySessionResult = 
-  | { success: true; user: any; companyId: string; role: string; serverSupabase: any }
-  | { success: false; error: string; status: number };
-
-/**
- * Validates session bearer token and derives verified active membership.
- * Never trusts client-supplied actor ID, company ID, or role.
- */
-async function verifyActiveSession(req: Request): Promise<VerifySessionResult> {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return { success: false, error: 'Missing or malformed Authorization header.', status: 401 };
-  }
-
-  const token = authHeader.replace(/^Bearer\s+/i, '');
-  if (!token) {
-    return { success: false, error: 'Empty bearer token.', status: 401 };
-  }
-
-  if (!isServerSupabaseConfigured) {
-    return { success: false, error: 'Supabase server configuration is missing.', status: 503 };
-  }
-
-  const serverSupabase = getServerSupabaseClient();
-  if (!serverSupabase) {
-    return { success: false, error: 'Failed to initialize server Supabase client.', status: 503 };
-  }
-
-  const { data: userData, error: userError } = await serverSupabase.auth.getUser(token);
-  if (userError || !userData.user) {
-    return { success: false, error: 'Session token is invalid or expired.', status: 401 };
-  }
-
-  const user = userData.user;
-
-  // Resolve verified active membership
-  const { data: membership, error: memberError } = await serverSupabase
-    .from('company_members')
-    .select('company_id, role, status')
-    .eq('user_id', user.id)
-    .eq('status', 'active')
-    .maybeSingle();
-
-  if (memberError || !membership) {
-    return { success: false, error: 'Access denied. Active company membership required.', status: 403 };
-  }
-
-  return { 
-    success: true, 
-    user, 
-    companyId: membership.company_id, 
-    role: membership.role, 
-    serverSupabase 
-  };
-}
 
 function mapSiteRow(row: any): Site {
   return {

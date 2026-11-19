@@ -266,10 +266,10 @@ authRouter.get('/auth/me', async (req: Request, res: Response) => {
       .eq('id', user.id)
       .maybeSingle();
 
-    // Fetch Active Company Membership & Company details
+    // Fetch Active Company Membership & Company lifecycle details
     const { data: membership } = await serverSupabase
       .from('company_members')
-      .select('role, status, company:companies(id, name, slug)')
+      .select('role, status, company:companies(id, name, slug, status, status_reason, status_updated_at, archived_at, archive_reason)')
       .eq('user_id', user.id)
       .eq('status', 'active')
       .maybeSingle();
@@ -281,11 +281,20 @@ authRouter.get('/auth/me', async (req: Request, res: Response) => {
       .eq('is_active', true)
       .maybeSingle();
 
-    const isSuperAdmin = Boolean(adminRecord?.is_active);
+    const isSuperAdmin = Boolean(adminRecord?.is_active && adminRecord.user_id === user.id);
+    const rawCompany = membership
+      ? (Array.isArray(membership.company) ? membership.company[0] : membership.company)
+      : null;
+    const companyStatus =
+      rawCompany && typeof rawCompany.status === 'string' ? rawCompany.status : null;
+    const companyAccessBlocked = Boolean(
+      membership && (!rawCompany || rawCompany.status !== 'active')
+    );
 
     return res.status(200).json({
       authenticated: true,
       isSuperAdmin,
+      companyAccessBlocked,
       user: {
         id: user.id,
         email: user.email,
@@ -296,7 +305,16 @@ authRouter.get('/auth/me', async (req: Request, res: Response) => {
       membership: membership ? {
         role: membership.role,
         status: membership.status,
-        company: membership.company
+        company: rawCompany ? {
+          id: rawCompany.id,
+          name: rawCompany.name,
+          slug: rawCompany.slug,
+          status: companyStatus,
+          statusReason: rawCompany.status_reason ?? null,
+          statusUpdatedAt: rawCompany.status_updated_at ?? null,
+          archivedAt: rawCompany.archived_at ?? null,
+          archiveReason: rawCompany.archive_reason ?? null,
+        } : null
       } : null
     });
 

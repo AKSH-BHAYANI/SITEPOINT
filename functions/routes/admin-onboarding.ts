@@ -214,7 +214,10 @@ async function handleApproveOrRegenerate(c: any, isRegeneration: boolean) {
     return c.json({ error: auth.error }, auth.status);
   }
 
-  const { user, serverSupabase } = auth;
+  const { user, adminRecord, serverSupabase } = auth;
+  if (!user?.id || user.id !== adminRecord.user_id) {
+    return c.json({ error: 'Forbidden. Super Admin identity mismatch.', code: 'UNAUTHORIZED_ADMIN' }, 403);
+  }
   const requestId = c.req.param('id');
   if (!isValidUuid(requestId)) {
     return c.json({ error: 'Invalid onboarding request ID format.', code: 'INVALID_REQUEST_ID' }, 400);
@@ -333,7 +336,10 @@ adminOnboardingRoute.post('/admin/onboarding/requests/:id/reject', async (c) => 
       return c.json({ error: auth.error }, auth.status);
     }
 
-    const { user, serverSupabase } = auth;
+    const { user, adminRecord, serverSupabase } = auth;
+    if (!user?.id || user.id !== adminRecord.user_id) {
+      return c.json({ error: 'Forbidden. Super Admin identity mismatch.', code: 'UNAUTHORIZED_ADMIN' }, 403);
+    }
     const requestId = c.req.param('id');
     if (!isValidUuid(requestId)) {
       return c.json({ error: 'Invalid onboarding request ID format.', code: 'INVALID_REQUEST_ID' }, 400);

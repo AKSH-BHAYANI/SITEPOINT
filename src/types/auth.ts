@@ -9,10 +9,21 @@ export type MemberStatus = 'active' | 'suspended' | 'deactivated';
 
 export type InvitationStatus = 'pending' | 'accepted' | 'revoked' | 'expired';
 
+export type CompanyStatus = 'active' | 'suspended' | 'archived';
+
+export type AdminCompanyStatus = CompanyStatus | 'unknown';
+
 export interface Company {
   id: string;
   name: string;
   slug: string;
+  status?: CompanyStatus;
+  statusReason?: string | null;
+  statusUpdatedAt?: string | null;
+  statusUpdatedBy?: string | null;
+  archivedAt?: string | null;
+  archivedBy?: string | null;
+  archiveReason?: string | null;
   createdBy: string;
   createdAt: string;
   updatedAt: string;
@@ -103,6 +114,7 @@ export interface RegisterBossResponse {
 export interface AuthSessionState {
   authenticated: boolean;
   isSuperAdmin?: boolean;
+  companyAccessBlocked?: boolean;
   accessToken?: string;
   user: {
     id: string;
@@ -118,7 +130,12 @@ export interface AuthSessionState {
       id: string;
       name: string;
       slug: string;
-    };
+      status?: CompanyStatus | null;
+      statusReason?: string | null;
+      statusUpdatedAt?: string | null;
+      archivedAt?: string | null;
+      archiveReason?: string | null;
+    } | null;
   } | null;
 }
 
@@ -237,7 +254,14 @@ export interface ValidateInvitationResponse {
     status: InvitationStatus;
   };
   error?: string;
-  reason?: 'NOT_FOUND' | 'REVOKED' | 'EXPIRED' | 'ALREADY_ACCEPTED';
+  reason?:
+    | 'NOT_FOUND'
+    | 'REVOKED'
+    | 'EXPIRED'
+    | 'ALREADY_ACCEPTED'
+    | 'COMPANY_SUSPENDED'
+    | 'COMPANY_ARCHIVED'
+    | 'COMPANY_INACTIVE';
 }
 
 export interface AcceptInvitationRequest {
@@ -271,4 +295,126 @@ export interface InvitationListItem {
   createdAt: string;
   acceptedAt?: string | null;
 }
+
+export interface AdminActorSummary {
+  userId: string;
+  fullName: string;
+  email: string;
+}
+
+export interface AdminCompanyOwnerSummary {
+  id: string;
+  fullName: string;
+  loginIdentifier: string;
+  phoneNumber?: string | null;
+}
+
+export interface AdminCompanyCounts {
+  all: number;
+  active: number;
+  suspended: number;
+  archived: number;
+  unknown: number;
+}
+
+export interface AdminCompanyListItem {
+  id: string;
+  name: string;
+  slug: string;
+  status: AdminCompanyStatus;
+  statusReason: string | null;
+  statusUpdatedAt: string | null;
+  statusUpdatedBy: string | null;
+  statusUpdatedByAdmin?: AdminActorSummary | null;
+  archivedAt: string | null;
+  archivedBy: string | null;
+  archivedByAdmin?: AdminActorSummary | null;
+  archiveReason: string | null;
+  createdBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+  owner: AdminCompanyOwnerSummary | null;
+  memberCount: number;
+  activeMemberCount: number;
+  siteCount: number;
+  activeSiteCount: number;
+}
+
+export interface AdminCompanyMemberItem {
+  id: string;
+  userId: string;
+  role: UserRole;
+  status: MemberStatus;
+  fullName: string;
+  loginIdentifier: string;
+  phoneNumber?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PlatformAuditLogItem {
+  id: string;
+  actorUserId: string | null;
+  actorAdmin?: AdminActorSummary | null;
+  action: string;
+  targetType: string;
+  targetId: string | null;
+  metadata: Record<string, unknown>;
+  createdAt: string;
+}
+
+export interface AdminCompanyDetailResponse {
+  success: boolean;
+  company: {
+    id: string;
+    name: string;
+    slug: string;
+    status: AdminCompanyStatus;
+    statusReason: string | null;
+    statusUpdatedAt: string | null;
+    statusUpdatedBy: string | null;
+    statusUpdatedByAdmin?: AdminActorSummary | null;
+    archivedAt: string | null;
+    archivedBy: string | null;
+    archivedByAdmin?: AdminActorSummary | null;
+    archiveReason: string | null;
+    createdBy: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+  owner: AdminCompanyOwnerSummary | null;
+  members: AdminCompanyMemberItem[];
+  sitesSummary: {
+    total: number;
+    active: number;
+    archived: number;
+  };
+  onboardingRequest: {
+    id: string;
+    businessEmail: string;
+    bossFullName: string;
+    status: OnboardingRequestStatus;
+    reviewedAt: string | null;
+    createdAt: string;
+  } | null;
+  auditLogs: PlatformAuditLogItem[];
+}
+
+export interface UpdateCompanyStatusResponse {
+  success: boolean;
+  message: string;
+  auditAction: 'COMPANY_SUSPENDED' | 'COMPANY_ARCHIVED' | 'COMPANY_REACTIVATED' | 'COMPANY_RESTORED';
+  company: {
+    id: string;
+    name: string;
+    slug: string;
+    previousStatus: CompanyStatus;
+    status: CompanyStatus;
+    statusReason: string | null;
+    statusUpdatedAt: string | null;
+    statusUpdatedBy: string | null;
+    archivedAt: string | null;
+  };
+}
+
 

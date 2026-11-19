@@ -9,7 +9,10 @@ import {
   CheckCircle2, 
   KeyRound,
   Building,
-  Loader2
+  Loader2,
+  ShieldAlert,
+  Archive,
+  RefreshCw,
 } from 'lucide-react';
 import { AuthSessionState, RegisterBossResponse } from './types/auth.ts';
 import { Header } from './components/Header.tsx';
@@ -86,6 +89,7 @@ export function App() {
       return {
         authenticated: true,
         isSuperAdmin: Boolean(data.isSuperAdmin),
+        companyAccessBlocked: Boolean(data.companyAccessBlocked),
         accessToken: token,
         user: data.user,
         membership: data.membership,
@@ -284,6 +288,99 @@ export function App() {
           >
             Sign Out
           </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Authenticated User whose Company is Missing, Inactive, Suspended, or Archived (Fail-Closed Enforcement)
+  const memberCompany = authSession?.membership?.company;
+  const memberCompanyStatus = memberCompany?.status;
+  if (
+    authSession?.authenticated &&
+    !authSession.isSuperAdmin &&
+    (authSession.companyAccessBlocked || !memberCompany || memberCompanyStatus !== 'active')
+  ) {
+    const isArchived = memberCompanyStatus === 'archived';
+    const isSuspended = memberCompanyStatus === 'suspended';
+    const displayedReason = isArchived
+      ? memberCompany?.archiveReason || memberCompany?.statusReason
+      : memberCompany?.statusReason;
+
+    const statusHeading = isArchived
+      ? 'Organization Account Archived'
+      : isSuspended
+      ? 'Organization Access Suspended'
+      : 'Organization Access Unavailable';
+
+    const statusDescription = isArchived
+      ? 'This organization has been archived by the SITEPOINT platform administrator. All project records remain safely preserved, and workspace access is disabled until the organization is restored.'
+      : isSuspended
+      ? 'Workspace access for this organization is currently suspended by the SITEPOINT platform administrator. All existing project data remains preserved.'
+      : 'Your organization status could not be verified as active. Workspace access is restricted until the organization record is verified by a SITEPOINT platform administrator.';
+
+    return (
+      <div className="min-h-screen bg-[#F1F7F7] flex flex-col items-center justify-center p-4 text-[#2C3636]">
+        <div className="bg-white border border-[#D5E5E5] rounded-2xl p-6 sm:p-8 max-w-md w-full space-y-5">
+          <div className="flex items-start space-x-3">
+            <div
+              className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${
+                isArchived
+                  ? 'bg-[#F1F7F7] border-[#D5E5E5] text-[#5D6B6B]'
+                  : 'bg-[#FDF6EC] border-[#F3D9B1] text-[#8E5B15]'
+              }`}
+            >
+              {isArchived ? <Archive className="w-5 h-5" /> : <ShieldAlert className="w-5 h-5" />}
+            </div>
+            <div>
+              <h2 className="text-base font-extrabold text-[#2C3636]">
+                {statusHeading}
+              </h2>
+              <p className="text-xs text-[#5D6B6B] mt-0.5">
+                {memberCompany?.name || 'Your organization'}{' '}
+                {memberCompany?.slug ? (
+                  <span className="font-mono text-[11px]">({memberCompany.slug})</span>
+                ) : null}
+              </p>
+            </div>
+          </div>
+
+          <p className="text-xs text-[#5D6B6B] leading-relaxed">
+            {statusDescription}
+          </p>
+
+          {displayedReason && (
+            <div className="p-3 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5] text-xs space-y-1">
+              <span className="text-[11px] font-bold text-[#5D6B6B] uppercase tracking-wider block">
+                Administrative Note
+              </span>
+              <p className="text-[#2C3636] leading-relaxed">{displayedReason}</p>
+            </div>
+          )}
+
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#D5E5E5]">
+            <button
+              type="button"
+              onClick={async () => {
+                const token = await getValidAuthToken();
+                if (token) {
+                  const verified = await fetchAuthMe(token);
+                  if (verified) setAuthSession(verified);
+                }
+              }}
+              className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-[#F1F7F7] hover:bg-[#E8F4F4] border border-[#D5E5E5] text-[#2C3636] text-xs font-semibold cursor-pointer whitespace-nowrap"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Check Status</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="px-4 py-2 rounded-xl bg-[#5D6B6B] hover:bg-[#4A5757] text-white text-xs font-bold cursor-pointer whitespace-nowrap"
+            >
+              Sign Out
+            </button>
+          </div>
         </div>
       </div>
     );

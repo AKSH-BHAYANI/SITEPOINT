@@ -11,74 +11,28 @@ import { getServerSupabaseClient, isServerSupabaseConfigured } from './supabase.
 
 export type UserRole = 'boss' | 'project_manager' | 'site_engineer';
 
-export type VerifySessionResult = 
-  | { success: true; user: any; companyId: string; role: UserRole; serverSupabase: any }
-  | { success: false; error: string; status: number };
+export type CompanyStatus = 'active' | 'suspended' | 'archived';
+
+export type VerifySessionResult =
+  | {
+      success: true;
+      user: any;
+      companyId: string;
+      companyStatus: CompanyStatus;
+      role: UserRole;
+      serverSupabase: any;
+    }
+  | { success: false; error: string; code?: string; status: number };
 
 /**
- * Validates session bearer token and derives verified active membership.
+ * Validates session bearer token, derives verified active membership, and enforces
+ * Migration 00020 company lifecycle status (must be 'active').
  * Never trusts client-supplied actor ID, company ID, or role.
  */
-export async function verifyActiveSession(req: Request): Promise<VerifySessionResult> {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return { success: false, error: 'Missing or malformed Authorization header.', status: 401 };
-  }
-
-  const token = authHeader.replace(/^Bearer\s+/i, '');
-  if (!token) {
-    return { success: false, error: 'Empty bearer token.', status: 401 };
-  }
-
-  if (!isServerSupabaseConfigured) {
-    return { success: false, error: 'Supabase server configuration is missing.', status: 503 };
-  }
-
-  const serverSupabase = getServerSupabaseClient();
-  if (!serverSupabase) {
-    return { success: false, error: 'Failed to initialize server Supabase client.', status: 503 };
-  }
-
-  const { data: userData, error: userError } = await serverSupabase.auth.getUser(token);
-  if (userError || !userData.user) {
-    return { success: false, error: 'Session token is invalid or expired.', status: 401 };
-  }
-
-  const user = userData.user;
-
-  // Resolve verified active membership
-  const { data: membership, error: memberError } = await serverSupabase
-    .from('company_members')
-    .select('company_id, role, status')
-    .eq('user_id', user.id)
-    .eq('status', 'active')
-    .maybeSingle();
-
-  if (memberError || !membership) {
-    return { success: false, error: 'Access denied. Active company membership required.', status: 403 };
-  }
-
-  return { 
-    success: true, 
-    user, 
-    companyId: membership.company_id, 
-    role: membership.role as UserRole, 
-    serverSupabase 
-  };
-}
-
-export type VerifySuperAdminResult =
-  | { success: true; user: any; adminRecord: { user_id: string; email: string; full_name: string }; serverSupabase: any }
-  | { success: false; error: string; status: 401 | 403 | 503 };
-
-/**
- * Validates session bearer token and verifies caller is an active platform Super Admin
- * in public.sitepoint_admins. Never trusts user_metadata or client headers.
- */
-export async function verifySuperAdmin(
+export async function verifyActiveSession(
   req: Request,
   overrideClient?: any
-): Promise<VerifySuperAdminResult> {
+): Promise<VerifySessionResult> {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return { success: false, error: 'Missing or malformed Authorization header.', status: 401 };
@@ -101,6 +55,101 @@ export async function verifySuperAdmin(
 
   const user = userData.user;
 
+  // Resolve verified active membership
+  const { data: membership, error: memberError } = await serverSupabase
+    .from('company_members')
+    .select('company_id, role, status')
+    .eq('user_id', user.id)
+    .eq('status', 'active')
+    .maybeSingle();
+
+  if (memberError || !membership) {
+    return { success: false, error: 'Access denied. Active company membership required.', status: 403 };
+  }
+
+  // Enforce company lifecycle status (Migration 00020: service_role bypasses RLS, so backend MUST verify).
+  // Strictly fail-closed: only exact status === 'active' is permitted.
+  const { data: company, error: companyError } = await serverSupabase
+    .from('companies')
+    .select('id, status')
+    .eq('id', membership.company_id)
+    .maybeSingle();
+
+  if (companyError || !company || company.status !== 'active') {
+    if (!companyError && company?.status === 'suspended') {
+      return {
+        success: false,
+        error: 'Access denied. This company account is currently suspended.',
+        code: 'COMPANY_SUSPENDED',
+        status: 403,
+      };
+    }
+    if (!companyError && company?.status === 'archived') {
+      return {
+        success: false,
+        error: 'Access denied. This company account has been archived.',
+        code: 'COMPANY_ARCHIVED',
+        status: 403,
+      };
+    }
+    return {
+      success: false,
+      error: 'Access denied. Active company account required.',
+      code: 'COMPANY_INACTIVE',
+      status: 403,
+    };
+  }
+
+  return {
+    success: true,
+    user,
+    companyId: membership.company_id,
+    companyStatus: 'active',
+    role: membership.role as UserRole,
+    serverSupabase,
+  };
+}
+
+export type VerifySuperAdminResult =
+  | {
+      success: true;
+      user: any;
+      adminRecord: { user_id: string; email: string; full_name: string };
+      serverSupabase: any;
+    }
+  | { success: false; error: string; code?: string; status: 401 | 403 | 503 };
+
+/**
+ * Validates session bearer token and verifies caller is an active platform Super Admin
+ * in public.sitepoint_admins. Strictly matches verified JWT user.id with adminRecord.user_id.
+ * Never trusts user_metadata, client headers, or client-supplied admin IDs.
+ */
+export async function verifySuperAdmin(
+  req: Request,
+  overrideClient?: any
+): Promise<VerifySuperAdminResult> {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return { success: false, error: 'Missing or malformed Authorization header.', status: 401 };
+  }
+
+  const token = authHeader.replace(/^Bearer\s+/i, '').trim();
+  if (!token) {
+    return { success: false, error: 'Empty bearer token.', status: 401 };
+  }
+
+  const serverSupabase = overrideClient || (isServerSupabaseConfigured ? getServerSupabaseClient() : null);
+  if (!serverSupabase) {
+    return { success: false, error: 'Supabase server configuration is missing.', status: 503 };
+  }
+
+  const { data: userData, error: userError } = await serverSupabase.auth.getUser(token);
+  if (userError || !userData?.user?.id) {
+    return { success: false, error: 'Session token is invalid or expired.', status: 401 };
+  }
+
+  const user = userData.user;
+
   const { data: adminRecord, error: adminError } = await serverSupabase
     .from('sitepoint_admins')
     .select('user_id, email, full_name, is_active')
@@ -108,10 +157,11 @@ export async function verifySuperAdmin(
     .eq('is_active', true)
     .maybeSingle();
 
-  if (adminError || !adminRecord) {
+  if (adminError || !adminRecord || !adminRecord.is_active || adminRecord.user_id !== user.id) {
     return {
       success: false,
       error: 'Forbidden. SITEPOINT Super Admin authorization required.',
+      code: 'UNAUTHORIZED_ADMIN',
       status: 403,
     };
   }

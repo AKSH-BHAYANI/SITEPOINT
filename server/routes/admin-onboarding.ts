@@ -205,7 +205,10 @@ export function createAdminOnboardingRouter(clientProvider?: () => any): Router 
       return res.status(auth.status).json({ error: auth.error });
     }
 
-    const { user, serverSupabase } = auth;
+    const { user, adminRecord, serverSupabase } = auth;
+    if (!user?.id || user.id !== adminRecord.user_id) {
+      return res.status(403).json({ error: 'Forbidden. Super Admin identity mismatch.', code: 'UNAUTHORIZED_ADMIN' });
+    }
     const requestId = req.params.id;
     if (!isValidUuid(requestId)) {
       return res.status(400).json({ error: 'Invalid onboarding request ID format.', code: 'INVALID_REQUEST_ID' });
@@ -320,7 +323,10 @@ export function createAdminOnboardingRouter(clientProvider?: () => any): Router 
         return res.status(auth.status).json({ error: auth.error });
       }
 
-      const { user, serverSupabase } = auth;
+      const { user, adminRecord, serverSupabase } = auth;
+      if (!user?.id || user.id !== adminRecord.user_id) {
+        return res.status(403).json({ error: 'Forbidden. Super Admin identity mismatch.', code: 'UNAUTHORIZED_ADMIN' });
+      }
       const requestId = req.params.id;
       if (!isValidUuid(requestId)) {
         return res.status(400).json({ error: 'Invalid onboarding request ID format.', code: 'INVALID_REQUEST_ID' });

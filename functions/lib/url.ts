@@ -37,22 +37,163 @@ function isProductionRuntime(bindings?: CloudflareBindings): boolean {
   return false;
 }
 
-function parseAllowedOrigins(raw?: string): Set<string> | null {
+const SINGLE_DNS_LABEL_REGEX = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+const SAFE_WILDCARD_ORIGIN_REGEX = /^https:\/\/\*\.([a-z0-9-]+(?:\.[a-z0-9-]+)+)$/i;
+
+interface ParsedOriginAllowlist {
+  exactOrigins: Set<string>;
+  wildcardBaseDomains: Set<string>;
+}
+
+function isValidHostnameLabels(domain: string): string[] | null {
+  const labels = domain.toLowerCase().split('.');
+  if (labels.some((label) => !SINGLE_DNS_LABEL_REGEX.test(label))) {
+    return null;
+  }
+  return labels;
+}
+
+export function parseOriginAllowlist(
+  raw?: string,
+  options?: { isProd?: boolean }
+): ParsedOriginAllowlist | null {
   if (!raw || !raw.trim()) return null;
-  const set = new Set<string>();
+
+  const isProd = options?.isProd ?? false;
+  const exactOrigins = new Set<string>();
+  const wildcardBaseDomains = new Set<string>();
+
   for (const entry of raw.split(',')) {
     const trimmed = entry.trim();
     if (!trimmed) continue;
+
+    // Support intentionally approved single-label HTTPS preview wildcards such as
+    // https://*.sitepoint.pages.dev (requires >= 3 base labels so overly broad
+    // shared-suffix wildcards like https://*.pages.dev are rejected).
+    const wildcardMatch = trimmed.match(SAFE_WILDCARD_ORIGIN_REGEX);
+    if (wildcardMatch) {
+      const baseDomain = wildcardMatch[1].toLowerCase();
+      const labels = isValidHostnameLabels(baseDomain);
+      if (labels && labels.length >= 3) {
+        wildcardBaseDomains.add(baseDomain);
+      }
+      continue;
+    }
+
     try {
       const parsed = new URL(trimmed);
-      if (parsed.protocol === 'https:' || (parsed.protocol === 'http:' && isLoopbackHostname(parsed.hostname))) {
-        set.add(parsed.origin);
+      if (
+        parsed.username ||
+        parsed.password ||
+        parsed.search ||
+        parsed.hash ||
+        (parsed.pathname && parsed.pathname !== '/')
+      ) {
+        continue;
+      }
+
+      if (
+        parsed.protocol === 'https:' ||
+        (!isProd && parsed.protocol === 'http:' && isLoopbackHostname(parsed.hostname))
+      ) {
+        exactOrigins.add(parsed.origin);
       }
     } catch {
-      // Ignore malformed allowlist entry; explicit validation handles configured origin below
+      // Ignore malformed allowlist entry; caller fails closed if nothing matches
     }
   }
-  return set.size > 0 ? set : null;
+
+  return { exactOrigins, wildcardBaseDomains };
+}
+
+function matchesParsedAllowlist(parsed: URL, allowlist: ParsedOriginAllowlist): boolean {
+  if (allowlist.exactOrigins.has(parsed.origin)) {
+    return true;
+  }
+
+  if (parsed.protocol === 'https:' && !parsed.port && allowlist.wildcardBaseDomains.size > 0) {
+    const host = parsed.hostname.toLowerCase();
+    const firstDot = host.indexOf('.');
+    if (firstDot > 0) {
+      const subdomainLabel = host.slice(0, firstDot);
+      const baseDomain = host.slice(firstDot + 1);
+      if (
+        SINGLE_DNS_LABEL_REGEX.test(subdomainLabel) &&
+        allowlist.wildcardBaseDomains.has(baseDomain)
+      ) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+export function isOriginAllowedForCors(
+  rawOrigin: string,
+  bindings?: CloudflareBindings
+): boolean {
+  if (!rawOrigin || typeof rawOrigin !== 'string') return false;
+  const trimmed = rawOrigin.trim();
+  if (!trimmed || trimmed === 'null' || trimmed !== rawOrigin) return false;
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return false;
+  }
+
+  if (
+    parsed.origin !== trimmed ||
+    parsed.username ||
+    parsed.password ||
+    parsed.search ||
+    parsed.hash
+  ) {
+    return false;
+  }
+
+  const isProd = isProductionRuntime(bindings);
+  const loopback = isLoopbackHostname(parsed.hostname);
+
+  if (parsed.protocol !== 'https:') {
+    if (!(parsed.protocol === 'http:' && loopback && !isProd)) {
+      return false;
+    }
+  }
+
+  const rawAllowedOrigins =
+    bindings?.ALLOWED_APP_ORIGINS ??
+    (typeof process !== 'undefined' ? process.env?.ALLOWED_APP_ORIGINS : undefined);
+
+  // When ALLOWED_APP_ORIGINS is explicitly configured, it is the authoritative allowlist.
+  if (rawAllowedOrigins && rawAllowedOrigins.trim()) {
+    const allowlist = parseOriginAllowlist(rawAllowedOrigins, { isProd });
+    return allowlist ? matchesParsedAllowlist(parsed, allowlist) : false;
+  }
+
+  // Fallback for legitimate deployments that configured APP_BASE_URL before setting ALLOWED_APP_ORIGINS.
+  const configuredBaseUrl =
+    bindings?.APP_BASE_URL ??
+    (typeof process !== 'undefined' ? process.env?.APP_BASE_URL : undefined);
+
+  if (configuredBaseUrl && configuredBaseUrl.trim()) {
+    try {
+      const validatedBaseOrigin = validateConfiguredBaseUrl(configuredBaseUrl, bindings);
+      return parsed.origin === validatedBaseOrigin;
+    } catch {
+      return false;
+    }
+  }
+
+  // Neither ALLOWED_APP_ORIGINS nor APP_BASE_URL is configured:
+  // Fail closed in production; allow local loopback origins only in non-production dev/test.
+  if (isProd) {
+    return false;
+  }
+
+  return loopback && (parsed.protocol === 'http:' || parsed.protocol === 'https:');
 }
 
 export function validateConfiguredBaseUrl(
@@ -83,11 +224,11 @@ export function validateConfiguredBaseUrl(
     }
   }
 
-  const allowedOrigins = parseAllowedOrigins(
+  const rawAllowedOrigins =
     bindings?.ALLOWED_APP_ORIGINS ||
-      (typeof process !== 'undefined' ? process.env?.ALLOWED_APP_ORIGINS : undefined)
-  );
-  if (allowedOrigins && !allowedOrigins.has(parsed.origin)) {
+    (typeof process !== 'undefined' ? process.env?.ALLOWED_APP_ORIGINS : undefined);
+  const allowlist = parseOriginAllowlist(rawAllowedOrigins, { isProd });
+  if (allowlist && !matchesParsedAllowlist(parsed, allowlist)) {
     throw new AppBaseUrlError(`Origin '${parsed.origin}' is not in ALLOWED_APP_ORIGINS.`);
   }
 
@@ -112,12 +253,12 @@ export function resolveValidatedAppBaseUrl(
     try {
       const parsedReq = new URL(requestUrl);
       const loopback = isLoopbackHostname(parsedReq.hostname);
-      const allowedOrigins = parseAllowedOrigins(
+      const rawAllowedOrigins =
         bindings?.ALLOWED_APP_ORIGINS ||
-          (typeof process !== 'undefined' ? process.env?.ALLOWED_APP_ORIGINS : undefined)
-      );
+        (typeof process !== 'undefined' ? process.env?.ALLOWED_APP_ORIGINS : undefined);
+      const allowlist = parseOriginAllowlist(rawAllowedOrigins, { isProd });
 
-      if (allowedOrigins && !allowedOrigins.has(parsedReq.origin)) {
+      if (allowlist && !matchesParsedAllowlist(parsedReq, allowlist)) {
         throw new AppBaseUrlError('APP_BASE_URL is not configured and request origin is not in ALLOWED_APP_ORIGINS.');
       }
 
@@ -127,7 +268,7 @@ export function resolveValidatedAppBaseUrl(
         return parsedReq.origin;
       }
 
-      if (parsedReq.protocol === 'https:' && allowedOrigins?.has(parsedReq.origin)) {
+      if (parsedReq.protocol === 'https:' && allowlist && matchesParsedAllowlist(parsedReq, allowlist)) {
         return parsedReq.origin;
       }
     } catch (err) {

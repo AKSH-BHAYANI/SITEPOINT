@@ -81,3 +81,8 @@ export const AUTH_RATE_LIMITS = {
   RESOLVE_IDENTIFIER: { windowMs: 15 * 60 * 1000, maxRequests: 20 },
   SIGN_IN: { windowMs: 15 * 60 * 1000, maxRequests: 20 },
 } as const;
+
+export const ADMIN_RATE_LIMITS = {
+  READ: { windowMs: 60 * 1000, maxRequests: 60 },
+  STATUS_CHANGE: { windowMs: 10 * 60 * 1000, maxRequests: 30 },
+} as const;

@@ -4,13 +4,14 @@
  */
 
 import { Hono } from 'hono';
-import { cors } from 'hono/cors';
 import { AppEnv } from './lib/types.ts';
+import { isOriginAllowedForCors } from './lib/url.ts';
 
 import { healthRoute } from './routes/health.ts';
 import { authRoute } from './routes/auth.ts';
 import { onboardingRoute } from './routes/onboarding.ts';
 import { adminOnboardingRoute } from './routes/admin-onboarding.ts';
+import { adminCompaniesRoute } from './routes/admin-companies.ts';
 import { invitationsRoute } from './routes/invitations.ts';
 import { sitesRoute } from './routes/sites.ts';
 import { tasksRoute } from './routes/tasks.ts';
@@ -23,15 +24,39 @@ import { evidenceRoute } from './routes/evidence.ts';
 
 export const app = new Hono<AppEnv>();
 
-// CORS middleware
-app.use('*', cors({
-  origin: (origin) => origin || '*',
-  allowMethods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
-  allowHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
-  exposeHeaders: ['Content-Length', 'Content-Type', 'ETag'],
-  credentials: true,
-  maxAge: 86400,
-}));
+// Explicit allowlist CORS middleware (no origin reflection, no wildcard fallback)
+app.use('*', async (c, next) => {
+  const origin = c.req.header('origin');
+
+  if (origin !== undefined) {
+    c.header('Vary', 'Origin');
+
+    if (!isOriginAllowedForCors(origin, c.env)) {
+      return c.json(
+        {
+          error: 'Origin not allowed by CORS policy.',
+          code: 'CORS_ORIGIN_FORBIDDEN',
+        },
+        403
+      );
+    }
+
+    c.header('Access-Control-Allow-Origin', origin);
+    c.header('Access-Control-Allow-Credentials', 'true');
+    c.header('Access-Control-Allow-Methods', 'GET, POST, PATCH, PUT, DELETE, OPTIONS');
+    c.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
+    c.header('Access-Control-Expose-Headers', 'Content-Length, Content-Type, ETag');
+    c.header('Access-Control-Max-Age', '86400');
+
+    if (c.req.method === 'OPTIONS') {
+      return c.body(null, 204);
+    }
+  } else if (c.req.method === 'OPTIONS') {
+    return c.body(null, 204);
+  }
+
+  await next();
+});
 
 // Global error handler
 app.onError((err, c) => {
@@ -48,6 +73,7 @@ api.route('/', healthRoute);
 api.route('/', authRoute);
 api.route('/', onboardingRoute);
 api.route('/', adminOnboardingRoute);
+api.route('/', adminCompaniesRoute);
 api.route('/', invitationsRoute);
 api.route('/', sitesRoute);
 api.route('/', tasksRoute);

@@ -67,7 +67,7 @@ function createSecurityMockDb() {
     authUsers: new Map<string, { id: string; email: string; password: string; user_metadata: Record<string, any> }>(),
     tokensToUserId: new Map<string, string>(),
     sitepointAdmins: new Map<string, { user_id: string; email: string; full_name: string; is_active: boolean }>(),
-    companies: new Map<string, { id: string; name: string; slug: string }>(),
+    companies: new Map<string, { id: string; name: string; slug: string; status: string }>(),
     userProfiles: new Map<string, { id: string; login_identifier: string; full_name: string }>(),
     companyMembers: [] as Array<{ id: string; company_id: string; user_id: string; role: string; status: string }>,
     invitations: [] as Array<Record<string, any>>,
@@ -583,7 +583,7 @@ describe('SITEPOINT 2.0 — Post-Audit Security Remediation Suite', () => {
         user_metadata: {},
       });
       mockDb._state.tokensToUserId.set('tok-boss', 'boss-1');
-      mockDb._state.companies.set('comp-1', { id: 'comp-1', name: 'Trusted Builders', slug: 'trusted-builders' });
+      mockDb._state.companies.set('comp-1', { id: 'comp-1', name: 'Trusted Builders', slug: 'trusted-builders', status: 'active' });
       mockDb._state.companyMembers.push({
         id: 'mem-1',
         company_id: 'comp-1',

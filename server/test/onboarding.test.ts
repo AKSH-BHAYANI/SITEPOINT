@@ -33,7 +33,7 @@ interface MockDbState {
   authUsers: Map<string, { id: string; email: string; user_metadata: Record<string, any> }>;
   tokensToUserId: Map<string, string>;
   sitepointAdmins: Map<string, { user_id: string; email: string; full_name: string; is_active: boolean }>;
-  companies: Map<string, { id: string; name: string; slug: string; created_by: string; created_at: string }>;
+  companies: Map<string, { id: string; name: string; slug: string; status: string; created_by: string; created_at: string }>;
   userProfiles: Map<string, { id: string; login_identifier: string; full_name: string; phone_number?: string | null }>;
   companyMembers: Array<{ id: string; company_id: string; user_id: string; role: string; status: string }>;
   bossRecoveryCodes: Array<{ id: string; company_id: string; user_id: string; code_hash: string }>;
@@ -386,6 +386,7 @@ function createStatefulMockSupabase(seed?: Partial<MockDbState>) {
           id: nextUuid(),
           name: req.company_name,
           slug: req.requested_slug,
+          status: 'active',
           created_by: args.p_user_id,
           created_at: now,
         };
@@ -524,6 +525,7 @@ describe('SITEPOINT 2.0 — Approval-Based Company Onboarding Suite', () => {
       id: 'comp-existing',
       name: 'Existing Co',
       slug: 'existing-co',
+      status: 'active',
       created_by: 'boss-1',
       created_at: new Date().toISOString(),
     });
