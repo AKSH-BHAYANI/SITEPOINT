@@ -110,7 +110,10 @@ export function createSuperAdminAuthRouter(
 
       const cfgResult = getSuperAdminAuthConfig(overrideBindings);
       if (!cfgResult.configured) {
-        const diagnostics = getSuperAdminConfigDiagnostics(overrideBindings);
+        const diagnostics = getSuperAdminConfigDiagnostics(overrideBindings, {
+          method: req.method,
+          route: req.originalUrl || req.url || '/api/super-admin/login',
+        });
         console.error(
           '[SITEPOINT_SUPER_ADMIN] Auth not configured:',
           cfgResult.reason,
@@ -124,6 +127,14 @@ export function createSuperAdminAuthRouter(
 
       const serverSupabase = resolveSupabase();
       if (!serverSupabase) {
+        const diagnostics = getSuperAdminConfigDiagnostics(overrideBindings, {
+          method: req.method,
+          route: req.originalUrl || req.url || '/api/super-admin/login',
+        });
+        console.error(
+          '[SITEPOINT_SUPER_ADMIN] Supabase server configuration missing:',
+          JSON.stringify(diagnostics)
+        );
         return res.status(503).json({
           error: 'Supabase server configuration is missing.',
           code: 'SERVER_CONFIG_ERROR',

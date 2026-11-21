@@ -13,7 +13,7 @@
  */
 
 import bcrypt from 'bcryptjs';
-import { CloudflareBindings } from './types.ts';
+import { CloudflareBindings, CloudflareKVNamespaceBinding } from './types.ts';
 
 export const SUPER_ADMIN_SESSION_COOKIE = 'sitepoint_super_admin_session';
 
@@ -64,16 +64,89 @@ export interface VerifiedSuperAdminAdminRecord {
 // Isolate-local session revocation cache (paired with RATE_LIMIT_KV when bound in Cloudflare)
 const revokedSessions = new Map<string, number>();
 
-function getEnvValue(key: keyof CloudflareBindings, bindings?: CloudflareBindings): string | undefined {
-  const bound = bindings?.[key];
-  if (typeof bound === 'string') return bound;
-  const rawEventEnv = (bindings as any)?.eventContext?.env;
-  if (rawEventEnv && typeof rawEventEnv[key as string] === 'string') {
-    return rawEventEnv[key as string];
+/**
+ * Robust environment binding accessor for Cloudflare Pages Functions, Workers, and Node.js.
+ * Inspects:
+ * 1. Direct properties on bindings object (handles own and prototype enumerable/non-enumerable properties)
+ * 2. Hono cloudflare-pages adapter attached context (bindings.eventContext.env)
+ * 3. Cloudflare Pages Function context (bindings.env or bindings.context.env)
+ * 4. Non-enumerable properties & getters via prototype chain traversal
+ * 5. Global Workers scope (globalThis)
+ * 6. Node.js process.env fallback
+ */
+export function getEnvBinding<T = unknown>(key: string, bindings?: any): T | undefined {
+  if (!bindings && typeof process === 'undefined' && typeof globalThis === 'undefined') {
+    return undefined;
   }
-  if (typeof process !== 'undefined' && typeof process.env?.[key as string] === 'string') {
-    return process.env[key as string];
+
+  // 1. Direct property access on bindings
+  if (bindings && (typeof bindings === 'object' || typeof bindings === 'function')) {
+    if (key in bindings && bindings[key] !== undefined) {
+      return bindings[key] as T;
+    }
+    // eventContext.env (Hono cloudflare-pages adapter attached context)
+    const eventEnv = bindings.eventContext?.env;
+    if (eventEnv && typeof eventEnv === 'object' && key in eventEnv && eventEnv[key] !== undefined) {
+      return eventEnv[key] as T;
+    }
+    // env property (e.g. if Cloudflare Pages context or Hono Context passed)
+    const innerEnv = bindings.env;
+    if (innerEnv && typeof innerEnv === 'object' && key in innerEnv && innerEnv[key] !== undefined) {
+      return innerEnv[key] as T;
+    }
+    // context.env property
+    const contextEnv = bindings.context?.env;
+    if (contextEnv && typeof contextEnv === 'object' && key in contextEnv && contextEnv[key] !== undefined) {
+      return contextEnv[key] as T;
+    }
+
+    // Prototype / non-enumerable descriptor search across all discovered env candidate objects
+    const candidates = [bindings, eventEnv, innerEnv, contextEnv].filter(
+      (c) => c && (typeof c === 'object' || typeof c === 'function')
+    );
+    for (const target of candidates) {
+      let curr = target;
+      while (curr && curr !== Object.prototype) {
+        try {
+          const desc = Object.getOwnPropertyDescriptor(curr, key);
+          if (desc) {
+            if (desc.value !== undefined) return desc.value as T;
+            if (typeof desc.get === 'function') {
+              const val = desc.get.call(target);
+              if (val !== undefined) return val as T;
+            }
+          }
+        } catch {
+          // Ignore getter evaluation errors
+        }
+        curr = Object.getPrototypeOf(curr);
+      }
+    }
   }
+
+  // 2. Global scope bindings (Cloudflare Workers / Service Worker global environment)
+  if (typeof globalThis !== 'undefined') {
+    if (key in globalThis && (globalThis as any)[key] !== undefined) {
+      return (globalThis as any)[key] as T;
+    }
+    if ((globalThis as any).process?.env?.[key] !== undefined) {
+      return (globalThis as any).process.env[key] as T;
+    }
+  }
+
+  // 3. Node.js process.env fallback
+  if (typeof process !== 'undefined' && process.env?.[key] !== undefined) {
+    return process.env[key] as T;
+  }
+
+  return undefined;
+}
+
+export function getEnvValue(key: keyof CloudflareBindings | string, bindings?: any): string | undefined {
+  const raw = getEnvBinding<unknown>(key as string, bindings);
+  if (raw === undefined || raw === null) return undefined;
+  if (typeof raw === 'string') return raw;
+  if (typeof raw === 'number' || typeof raw === 'boolean') return String(raw);
   return undefined;
 }
 
@@ -84,6 +157,7 @@ export interface SuperAdminConfigDiagnostics {
   supabaseUrlConfigured: boolean;
   serviceRoleKeyConfigured: boolean;
   runtime: 'cloudflare-pages' | 'other';
+  runtimeType: 'cloudflare-pages' | 'other';
   sessionSecretMeetsMinLength: boolean;
   passwordHashFormatValid: boolean;
   failureCategory:
@@ -91,24 +165,36 @@ export interface SuperAdminConfigDiagnostics {
     | 'missing_bindings'
     | 'session_secret_too_short'
     | 'unsupported_password_hash_format';
+  method?: string;
+  route?: string;
+  requestMethod?: string;
+  requestRoute?: string;
 }
 
-export function detectRuntimeKind(bindings?: CloudflareBindings): 'cloudflare-pages' | 'other' {
-  if ((bindings as any)?.eventContext) {
+export function detectRuntimeKind(bindings?: any): 'cloudflare-pages' | 'other' {
+  if (bindings?.eventContext || bindings?.context) {
     return 'cloudflare-pages';
   }
-  if (typeof navigator !== 'undefined' && navigator?.userAgent === 'Cloudflare-Workers') {
+  const cfPages = getEnvValue('CF_PAGES', bindings);
+  if (cfPages === '1') {
+    return 'cloudflare-pages';
+  }
+  if (typeof navigator !== 'undefined' && (navigator as any)?.userAgent === 'Cloudflare-Workers') {
+    return 'cloudflare-pages';
+  }
+  if (typeof globalThis !== 'undefined' && ('WebSocketPair' in globalThis || 'caches' in globalThis)) {
     return 'cloudflare-pages';
   }
   return 'other';
 }
 
 export function getSuperAdminConfigDiagnostics(
-  bindings?: CloudflareBindings
+  bindings?: any,
+  requestContext?: { method?: string; route?: string }
 ): SuperAdminConfigDiagnostics {
-  const loginId = normalizeEnvSecretValue(getEnvValue('SUPER_ADMIN_LOGIN_ID', bindings));
-  const passwordHash = normalizeEnvSecretValue(getEnvValue('SUPER_ADMIN_PASSWORD_HASH', bindings));
-  const sessionSecret = normalizeEnvSecretValue(getEnvValue('SUPER_ADMIN_SESSION_SECRET', bindings));
+  const loginId = normalizeEnvSecretValue(getEnvValue('SUPER_ADMIN_LOGIN_ID', bindings), 'SUPER_ADMIN_LOGIN_ID');
+  const passwordHash = normalizeEnvSecretValue(getEnvValue('SUPER_ADMIN_PASSWORD_HASH', bindings), 'SUPER_ADMIN_PASSWORD_HASH');
+  const sessionSecret = normalizeEnvSecretValue(getEnvValue('SUPER_ADMIN_SESSION_SECRET', bindings), 'SUPER_ADMIN_SESSION_SECRET');
   const supabaseUrl = normalizeEnvSecretValue(
     getEnvValue('SUPABASE_URL', bindings) || getEnvValue('VITE_SUPABASE_URL', bindings)
   );
@@ -131,23 +217,34 @@ export function getSuperAdminConfigDiagnostics(
     failureCategory = 'unsupported_password_hash_format';
   }
 
+  const runtimeKind = detectRuntimeKind(bindings);
+  const method = requestContext?.method;
+  const route = requestContext?.route;
+
   return {
     loginIdConfigured,
     passwordHashConfigured,
     sessionSecretConfigured,
     supabaseUrlConfigured,
     serviceRoleKeyConfigured,
-    runtime: detectRuntimeKind(bindings),
+    runtime: runtimeKind,
+    runtimeType: runtimeKind,
     sessionSecretMeetsMinLength,
     passwordHashFormatValid,
     failureCategory,
+    ...(method ? { method, requestMethod: method } : {}),
+    ...(route ? { route, requestRoute: route } : {}),
   };
 }
 
-export function isProductionRuntime(bindings?: CloudflareBindings): boolean {
+export function isProductionRuntime(bindings?: any): boolean {
   const envVal = getEnvValue('ENVIRONMENT', bindings);
   const nodeEnvVal = getEnvValue('NODE_ENV', bindings);
-  return envVal === 'production' || nodeEnvVal === 'production';
+  if (envVal === 'production' || nodeEnvVal === 'production') return true;
+  const cfPages = getEnvValue('CF_PAGES', bindings);
+  const cfPagesBranch = getEnvValue('CF_PAGES_BRANCH', bindings);
+  if (cfPages === '1' && (cfPagesBranch === 'main' || cfPagesBranch === 'master')) return true;
+  return false;
 }
 
 export function isSecureRequest(
@@ -376,26 +473,45 @@ export async function verifyPasswordAgainstHash(password: string, storedHash: st
   return false;
 }
 
-function normalizeEnvSecretValue(raw?: string): string {
-  const trimmed = (raw || '').trim();
+export function normalizeEnvSecretValue(raw?: string, key?: string): string {
+  if (typeof raw !== 'string') return '';
+  let trimmed = raw.trim();
+
+  // If user pasted "KEY=value" or "KEY: value" into the Cloudflare dashboard value field
+  if (key) {
+    if (trimmed.startsWith(`${key}=`)) {
+      trimmed = trimmed.slice(key.length + 1).trim();
+    } else if (trimmed.startsWith(`${key}:`)) {
+      trimmed = trimmed.slice(key.length + 1).trim();
+    }
+  }
+
+  // Strip single or double quotes or backticks if pasted with quotes
   if (
     trimmed.length >= 2 &&
     ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
-      (trimmed.startsWith("'") && trimmed.endsWith("'")))
+      (trimmed.startsWith("'") && trimmed.endsWith("'")) ||
+      (trimmed.startsWith('`') && trimmed.endsWith('`')))
   ) {
-    return trimmed.slice(1, -1).trim();
+    trimmed = trimmed.slice(1, -1).trim();
   }
+
+  // Strip escaped double quotes e.g. \"...\"
+  if (trimmed.length >= 4 && trimmed.startsWith('\\"') && trimmed.endsWith('\\"')) {
+    trimmed = trimmed.slice(2, -2).trim();
+  }
+
   return trimmed;
 }
 
 export function getSuperAdminAuthConfig(
-  bindings?: CloudflareBindings
+  bindings?: any
 ): { configured: true; config: SuperAdminAuthEnvConfig } | { configured: false; reason: string } {
-  const loginId = normalizeEnvSecretValue(getEnvValue('SUPER_ADMIN_LOGIN_ID', bindings));
-  const passwordHash = normalizeEnvSecretValue(getEnvValue('SUPER_ADMIN_PASSWORD_HASH', bindings));
-  const sessionSecret = normalizeEnvSecretValue(getEnvValue('SUPER_ADMIN_SESSION_SECRET', bindings));
-  const adminUserId = normalizeEnvSecretValue(getEnvValue('SUPER_ADMIN_USER_ID', bindings)) || undefined;
-  const rawTtl = normalizeEnvSecretValue(getEnvValue('SUPER_ADMIN_SESSION_TTL_SECONDS', bindings));
+  const loginId = normalizeEnvSecretValue(getEnvValue('SUPER_ADMIN_LOGIN_ID', bindings), 'SUPER_ADMIN_LOGIN_ID');
+  const passwordHash = normalizeEnvSecretValue(getEnvValue('SUPER_ADMIN_PASSWORD_HASH', bindings), 'SUPER_ADMIN_PASSWORD_HASH');
+  const sessionSecret = normalizeEnvSecretValue(getEnvValue('SUPER_ADMIN_SESSION_SECRET', bindings), 'SUPER_ADMIN_SESSION_SECRET');
+  const adminUserId = normalizeEnvSecretValue(getEnvValue('SUPER_ADMIN_USER_ID', bindings), 'SUPER_ADMIN_USER_ID') || undefined;
+  const rawTtl = normalizeEnvSecretValue(getEnvValue('SUPER_ADMIN_SESSION_TTL_SECONDS', bindings), 'SUPER_ADMIN_SESSION_TTL_SECONDS');
 
   if (!loginId || !passwordHash || !sessionSecret) {
     return {
@@ -691,9 +807,10 @@ export async function revokeSuperAdminSession(
   revokedSessions.set(jti, expEpochSeconds);
   pruneRevocationCache(nowSeconds);
 
-  if (bindings?.RATE_LIMIT_KV && typeof bindings.RATE_LIMIT_KV.put === 'function') {
+  const kv = getEnvBinding<CloudflareKVNamespaceBinding>('RATE_LIMIT_KV', bindings) || bindings?.RATE_LIMIT_KV;
+  if (kv && typeof kv.put === 'function') {
     try {
-      await bindings.RATE_LIMIT_KV.put(`sa_revoked:${jti}`, '1', {
+      await kv.put(`sa_revoked:${jti}`, '1', {
         expirationTtl: remainingTtl,
       });
     } catch (err) {
@@ -704,7 +821,7 @@ export async function revokeSuperAdminSession(
 
 export async function isSuperAdminSessionRevoked(
   jti: string,
-  bindings?: CloudflareBindings,
+  bindings?: any,
   nowMs: number = Date.now()
 ): Promise<boolean> {
   if (!jti) return true;
@@ -718,9 +835,10 @@ export async function isSuperAdminSessionRevoked(
     revokedSessions.delete(jti);
   }
 
-  if (bindings?.RATE_LIMIT_KV && typeof bindings.RATE_LIMIT_KV.get === 'function') {
+  const kv = getEnvBinding<CloudflareKVNamespaceBinding>('RATE_LIMIT_KV', bindings) || bindings?.RATE_LIMIT_KV;
+  if (kv && typeof kv.get === 'function') {
     try {
-      const kvVal = await bindings.RATE_LIMIT_KV.get(`sa_revoked:${jti}`);
+      const kvVal = await kv.get(`sa_revoked:${jti}`);
       if (kvVal !== null) {
         return true;
       }

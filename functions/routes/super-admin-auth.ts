@@ -117,7 +117,10 @@ superAdminAuthRoute.post('/super-admin/login', async (c) => {
 
     const cfgResult = getSuperAdminAuthConfig(c.env);
     if (!cfgResult.configured) {
-      const diagnostics = getSuperAdminConfigDiagnostics(c.env);
+      const diagnostics = getSuperAdminConfigDiagnostics(c.env, {
+        method: c.req.method,
+        route: c.req.path || '/api/super-admin/login',
+      });
       console.error(
         '[SITEPOINT_SUPER_ADMIN] Auth not configured:',
         cfgResult.reason,
@@ -134,6 +137,14 @@ superAdminAuthRoute.post('/super-admin/login', async (c) => {
 
     const serverSupabase = getServerSupabaseClient(c.env);
     if (!serverSupabase) {
+      const diagnostics = getSuperAdminConfigDiagnostics(c.env, {
+        method: c.req.method,
+        route: c.req.path || '/api/super-admin/login',
+      });
+      console.error(
+        '[SITEPOINT_SUPER_ADMIN] Supabase server configuration missing:',
+        JSON.stringify(diagnostics)
+      );
       return c.json(
         {
           error: 'Supabase server configuration is missing.',

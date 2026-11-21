@@ -11,6 +11,7 @@
  */
 
 import { CloudflareBindings } from './types.ts';
+import { getEnvValue } from './super-admin-auth.ts';
 
 export class AppBaseUrlError extends Error {
   constructor(message: string) {
@@ -25,13 +26,14 @@ function isLoopbackHostname(hostname: string): boolean {
 }
 
 function isProductionRuntime(bindings?: CloudflareBindings): boolean {
-  if (bindings?.ENVIRONMENT === 'production' || bindings?.NODE_ENV === 'production') {
+  const envVal = getEnvValue('ENVIRONMENT', bindings);
+  const nodeEnvVal = getEnvValue('NODE_ENV', bindings);
+  if (envVal === 'production' || nodeEnvVal === 'production') {
     return true;
   }
-  if (
-    typeof process !== 'undefined' &&
-    (process.env?.ENVIRONMENT === 'production' || process.env?.NODE_ENV === 'production')
-  ) {
+  const cfPages = getEnvValue('CF_PAGES', bindings);
+  const cfPagesBranch = getEnvValue('CF_PAGES_BRANCH', bindings);
+  if (cfPages === '1' && (cfPagesBranch === 'main' || cfPagesBranch === 'master')) {
     return true;
   }
   return false;
@@ -77,12 +79,8 @@ export function getCorsConfigStatus(bindings?: CloudflareBindings): {
   hasAllowedAppOrigins: boolean;
   hasAppBaseUrl: boolean;
 } {
-  const rawAllowedOrigins =
-    bindings?.ALLOWED_APP_ORIGINS ??
-    (typeof process !== 'undefined' ? process.env?.ALLOWED_APP_ORIGINS : undefined);
-  const rawBaseUrl =
-    bindings?.APP_BASE_URL ??
-    (typeof process !== 'undefined' ? process.env?.APP_BASE_URL : undefined);
+  const rawAllowedOrigins = getEnvValue('ALLOWED_APP_ORIGINS', bindings);
+  const rawBaseUrl = getEnvValue('APP_BASE_URL', bindings);
 
   return {
     hasAllowedAppOrigins: normalizeOriginListValue(rawAllowedOrigins).length > 0,

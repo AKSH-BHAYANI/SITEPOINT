@@ -7,6 +7,7 @@
 
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { CloudflareBindings } from './types.ts';
+import { getEnvValue } from './super-admin-auth.ts';
 
 const isValidHttpUrl = (str?: string): boolean => {
   if (!str) return false;
@@ -20,20 +21,20 @@ const isValidHttpUrl = (str?: string): boolean => {
 
 export function getSupabaseCredentials(bindings?: CloudflareBindings) {
   const url = 
-    bindings?.SUPABASE_URL || 
-    bindings?.VITE_SUPABASE_URL || 
-    (typeof process !== 'undefined' ? process.env?.SUPABASE_URL || process.env?.VITE_SUPABASE_URL : undefined);
+    getEnvValue('SUPABASE_URL', bindings) || 
+    getEnvValue('VITE_SUPABASE_URL', bindings);
 
   const serviceRoleKey = 
-    bindings?.SUPABASE_SERVICE_ROLE_KEY || 
-    (typeof process !== 'undefined' ? process.env?.SUPABASE_SERVICE_ROLE_KEY : undefined);
+    getEnvValue('SUPABASE_SERVICE_ROLE_KEY', bindings);
 
   const anonKey = 
-    bindings?.SUPABASE_ANON_KEY || 
-    bindings?.VITE_SUPABASE_ANON_KEY || 
-    (typeof process !== 'undefined' ? process.env?.SUPABASE_ANON_KEY || process.env?.VITE_SUPABASE_ANON_KEY : undefined);
+    getEnvValue('SUPABASE_ANON_KEY', bindings) || 
+    getEnvValue('VITE_SUPABASE_ANON_KEY', bindings);
 
-  const hasMock = Boolean(bindings?.__mockSupabaseClient);
+  const hasMock = Boolean(
+    bindings?.__mockSupabaseClient ||
+    (bindings as any)?.eventContext?.env?.__mockSupabaseClient
+  );
 
   const isConfigured = hasMock || Boolean(
     isValidHttpUrl(url) &&
@@ -46,8 +47,12 @@ export function getSupabaseCredentials(bindings?: CloudflareBindings) {
 }
 
 export function getServerSupabaseClient(bindings?: CloudflareBindings): SupabaseClient | null {
-  if (bindings?.__mockSupabaseClient) {
-    return bindings.__mockSupabaseClient;
+  const mockClient = 
+    bindings?.__mockSupabaseClient ||
+    (bindings as any)?.eventContext?.env?.__mockSupabaseClient;
+
+  if (mockClient) {
+    return mockClient;
   }
 
   const { url, serviceRoleKey, isConfigured } = getSupabaseCredentials(bindings);
@@ -65,8 +70,12 @@ export function getServerSupabaseClient(bindings?: CloudflareBindings): Supabase
 }
 
 export function getAnonSupabaseClient(bindings?: CloudflareBindings): SupabaseClient | null {
-  if (bindings?.__mockSupabaseClient) {
-    return bindings.__mockSupabaseClient;
+  const mockClient = 
+    bindings?.__mockSupabaseClient ||
+    (bindings as any)?.eventContext?.env?.__mockSupabaseClient;
+
+  if (mockClient) {
+    return mockClient;
   }
 
   const { url, anonKey, serviceRoleKey } = getSupabaseCredentials(bindings);

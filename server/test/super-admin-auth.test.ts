@@ -1311,6 +1311,307 @@ test('17. Cloudflare Pages eventContext.env fallback & safe non-secret config di
   }
 });
 
+test('18. Regression Suite: Full 12-point Cloudflare Pages Super Admin verification', async () => {
+  const { onRequest } = await import('../../functions/api/[[catchall]].ts');
+  const { getEnvValue, getEnvBinding, normalizeEnvSecretValue, getSuperAdminConfigDiagnostics } = await import(
+    '../../functions/lib/super-admin-auth.ts'
+  );
+  const { getServerSupabaseClient } = await import('../../functions/lib/supabase.ts');
+  const { supabase, state } = createMockSupabase();
+
+  const validBcryptHash = await hashPasswordBcrypt(TEST_PASSWORD, 10);
+  const validPbkdf2Hash = await hashPasswordPbkdf2(TEST_PASSWORD, 100000);
+
+  // 1. Cloudflare Pages environment bindings
+  const pagesDirectEnv: Record<string, any> = {
+    ALLOWED_APP_ORIGINS: 'https://sitepoint.pages.dev',
+    SUPABASE_URL: 'https://mock.supabase.co',
+    SUPABASE_SERVICE_ROLE_KEY: 'mock-service-role-key-secret-value-123456',
+    SUPER_ADMIN_LOGIN_ID: TEST_LOGIN_ID,
+    SUPER_ADMIN_PASSWORD_HASH: validPbkdf2Hash,
+    SUPER_ADMIN_SESSION_SECRET: TEST_SESSION_SECRET,
+    __mockSupabaseClient: supabase,
+    CF_PAGES: '1',
+  };
+  assert.equal(getEnvValue('SUPER_ADMIN_LOGIN_ID', pagesDirectEnv), TEST_LOGIN_ID);
+  assert.equal(getEnvValue('SUPER_ADMIN_PASSWORD_HASH', pagesDirectEnv), validPbkdf2Hash);
+  assert.equal(getEnvValue('SUPER_ADMIN_SESSION_SECRET', pagesDirectEnv), TEST_SESSION_SECRET);
+
+  // 2. Non-enumerable environment properties
+  const nonEnumEnv: Record<string, any> = {
+    ALLOWED_APP_ORIGINS: 'https://sitepoint.pages.dev',
+    SUPABASE_URL: 'https://mock.supabase.co',
+    SUPABASE_SERVICE_ROLE_KEY: 'mock-service-role-key-secret-value-123456',
+    __mockSupabaseClient: supabase,
+  };
+  Object.defineProperty(nonEnumEnv, 'SUPER_ADMIN_LOGIN_ID', {
+    value: TEST_LOGIN_ID,
+    enumerable: false,
+    configurable: true,
+  });
+  Object.defineProperty(nonEnumEnv, 'SUPER_ADMIN_PASSWORD_HASH', {
+    get: () => validPbkdf2Hash,
+    enumerable: false,
+    configurable: true,
+  });
+  assert.equal(getEnvValue('SUPER_ADMIN_LOGIN_ID', nonEnumEnv), TEST_LOGIN_ID);
+  assert.equal(getEnvValue('SUPER_ADMIN_PASSWORD_HASH', nonEnumEnv), validPbkdf2Hash);
+
+  // 3. eventContext.env fallback (Hono object spread omits non-enumerable properties)
+  const spreadEnv = {
+    ...nonEnumEnv,
+    eventContext: {
+      env: nonEnumEnv,
+    },
+  };
+  assert.equal((spreadEnv as any).SUPER_ADMIN_LOGIN_ID, undefined, 'Object spread must have omitted non-enumerable key');
+  assert.equal(getEnvValue('SUPER_ADMIN_LOGIN_ID', spreadEnv), TEST_LOGIN_ID, 'Accessor must find key via eventContext.env');
+  assert.equal(getEnvValue('SUPER_ADMIN_PASSWORD_HASH', spreadEnv), validPbkdf2Hash);
+
+  // Also verify accidental "KEY=value" paste normalization
+  assert.equal(
+    normalizeEnvSecretValue(`SUPER_ADMIN_LOGIN_ID=${TEST_LOGIN_ID}`, 'SUPER_ADMIN_LOGIN_ID'),
+    TEST_LOGIN_ID
+  );
+  assert.equal(
+    normalizeEnvSecretValue(`\`${TEST_SESSION_SECRET}\``, 'SUPER_ADMIN_SESSION_SECRET'),
+    TEST_SESSION_SECRET
+  );
+
+  // 4. Missing required bindings -> 503 SUPER_ADMIN_NOT_CONFIGURED
+  const missingEnvRes = await onRequest({
+    request: new Request('https://sitepoint.pages.dev/api/super-admin/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'https://sitepoint.pages.dev',
+        'cf-connecting-ip': '203.0.113.120',
+      },
+      body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: TEST_PASSWORD }),
+    }),
+    env: {
+      ALLOWED_APP_ORIGINS: 'https://sitepoint.pages.dev',
+      SUPABASE_URL: 'https://mock.supabase.co',
+      SUPABASE_SERVICE_ROLE_KEY: 'mock-service-role-key-secret-value-123456',
+      __mockSupabaseClient: supabase,
+      SUPER_ADMIN_LOGIN_ID: TEST_LOGIN_ID,
+      // SUPER_ADMIN_PASSWORD_HASH missing
+      SUPER_ADMIN_SESSION_SECRET: TEST_SESSION_SECRET,
+    },
+    waitUntil: () => {},
+    passThroughOnException: () => {},
+  } as any);
+  assert.equal(missingEnvRes.status, 503);
+  const missingBody = await missingEnvRes.json();
+  assert.equal(missingBody.code, 'SUPER_ADMIN_NOT_CONFIGURED');
+
+  // 5. Short session secret (<32 chars) -> 503 SUPER_ADMIN_NOT_CONFIGURED
+  const shortSecretRes = await onRequest({
+    request: new Request('https://sitepoint.pages.dev/api/super-admin/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'https://sitepoint.pages.dev',
+        'cf-connecting-ip': '203.0.113.121',
+      },
+      body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: TEST_PASSWORD }),
+    }),
+    env: {
+      ALLOWED_APP_ORIGINS: 'https://sitepoint.pages.dev',
+      SUPABASE_URL: 'https://mock.supabase.co',
+      SUPABASE_SERVICE_ROLE_KEY: 'mock-service-role-key-secret-value-123456',
+      __mockSupabaseClient: supabase,
+      SUPER_ADMIN_LOGIN_ID: TEST_LOGIN_ID,
+      SUPER_ADMIN_PASSWORD_HASH: validPbkdf2Hash,
+      SUPER_ADMIN_SESSION_SECRET: 'short-key',
+    },
+    waitUntil: () => {},
+    passThroughOnException: () => {},
+  } as any);
+  assert.equal(shortSecretRes.status, 503);
+  const shortBody = await shortSecretRes.json();
+  assert.equal(shortBody.code, 'SUPER_ADMIN_NOT_CONFIGURED');
+
+  // 6. Unsupported password hash (e.g. plain text or MD5 or cost < 10) -> 503
+  const badHashRes = await onRequest({
+    request: new Request('https://sitepoint.pages.dev/api/super-admin/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'https://sitepoint.pages.dev',
+        'cf-connecting-ip': '203.0.113.122',
+      },
+      body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: TEST_PASSWORD }),
+    }),
+    env: {
+      ALLOWED_APP_ORIGINS: 'https://sitepoint.pages.dev',
+      SUPABASE_URL: 'https://mock.supabase.co',
+      SUPABASE_SERVICE_ROLE_KEY: 'mock-service-role-key-secret-value-123456',
+      __mockSupabaseClient: supabase,
+      SUPER_ADMIN_LOGIN_ID: TEST_LOGIN_ID,
+      SUPER_ADMIN_PASSWORD_HASH: '$2b$04$tooweakcostcostcostcostcostcostcostcostcostcostcostcostcost',
+      SUPER_ADMIN_SESSION_SECRET: TEST_SESSION_SECRET,
+    },
+    waitUntil: () => {},
+    passThroughOnException: () => {},
+  } as any);
+  assert.equal(badHashRes.status, 503);
+  const badHashBody = await badHashRes.json();
+  assert.equal(badHashBody.code, 'SUPER_ADMIN_NOT_CONFIGURED');
+
+  // 7. Valid bcrypt hash ($2b$, cost 10) -> 200 OK
+  const bcryptRes = await onRequest({
+    request: new Request('https://sitepoint.pages.dev/api/super-admin/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'https://sitepoint.pages.dev',
+        'cf-connecting-ip': '203.0.113.123',
+      },
+      body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: TEST_PASSWORD }),
+    }),
+    env: {
+      ALLOWED_APP_ORIGINS: 'https://sitepoint.pages.dev',
+      SUPABASE_URL: 'https://mock.supabase.co',
+      SUPABASE_SERVICE_ROLE_KEY: 'mock-service-role-key-secret-value-123456',
+      __mockSupabaseClient: supabase,
+      SUPER_ADMIN_LOGIN_ID: TEST_LOGIN_ID,
+      SUPER_ADMIN_PASSWORD_HASH: validBcryptHash,
+      SUPER_ADMIN_SESSION_SECRET: TEST_SESSION_SECRET,
+    },
+    waitUntil: () => {},
+    passThroughOnException: () => {},
+  } as any);
+  assert.equal(bcryptRes.status, 200);
+  const bcryptBody = await bcryptRes.json();
+  assert.equal(bcryptBody.authenticated, true);
+  const bcryptCookie = bcryptRes.headers.get('set-cookie') || '';
+  assert.match(bcryptCookie, /sitepoint_super_admin_session=/);
+  assert.match(bcryptCookie, /HttpOnly/i);
+  assert.match(bcryptCookie, /SameSite=Strict/i);
+
+  // 8. Valid PBKDF2 hash (100,000 iterations) -> 200 OK
+  const pbkdf2Res = await onRequest({
+    request: new Request('https://sitepoint.pages.dev/api/super-admin/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'https://sitepoint.pages.dev',
+        'cf-connecting-ip': '203.0.113.124',
+      },
+      body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: TEST_PASSWORD }),
+    }),
+    env: {
+      ALLOWED_APP_ORIGINS: 'https://sitepoint.pages.dev',
+      SUPABASE_URL: 'https://mock.supabase.co',
+      SUPABASE_SERVICE_ROLE_KEY: 'mock-service-role-key-secret-value-123456',
+      __mockSupabaseClient: supabase,
+      SUPER_ADMIN_LOGIN_ID: TEST_LOGIN_ID,
+      SUPER_ADMIN_PASSWORD_HASH: validPbkdf2Hash,
+      SUPER_ADMIN_SESSION_SECRET: TEST_SESSION_SECRET,
+    },
+    waitUntil: () => {},
+    passThroughOnException: () => {},
+  } as any);
+  assert.equal(pbkdf2Res.status, 200);
+  const pbkdf2Body = await pbkdf2Res.json();
+  assert.equal(pbkdf2Body.authenticated, true);
+
+  // 9. Cloudflare Web Crypto compatibility (PBKDF2-HMAC-SHA256 100k, HMAC-SHA256 tokens)
+  assert.ok(globalThis.crypto?.subtle, 'Web Crypto subtle API must be available');
+  const testSubtleKey = await globalThis.crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(TEST_PASSWORD),
+    'PBKDF2',
+    false,
+    ['deriveBits']
+  );
+  assert.ok(testSubtleKey);
+
+  // 10. Supabase initialization failures -> 503 SERVER_CONFIG_ERROR
+  const noSupabaseRes = await onRequest({
+    request: new Request('https://sitepoint.pages.dev/api/super-admin/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'https://sitepoint.pages.dev',
+        'cf-connecting-ip': '203.0.113.125',
+      },
+      body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: TEST_PASSWORD }),
+    }),
+    env: {
+      ALLOWED_APP_ORIGINS: 'https://sitepoint.pages.dev',
+      SUPER_ADMIN_LOGIN_ID: TEST_LOGIN_ID,
+      SUPER_ADMIN_PASSWORD_HASH: validPbkdf2Hash,
+      SUPER_ADMIN_SESSION_SECRET: TEST_SESSION_SECRET,
+      // No Supabase URL or key
+    },
+    waitUntil: () => {},
+    passThroughOnException: () => {},
+  } as any);
+  assert.equal(noSupabaseRes.status, 503);
+  const noSupabaseBody = await noSupabaseRes.json();
+  assert.equal(noSupabaseBody.code, 'SERVER_CONFIG_ERROR');
+
+  // 11. Unexpected runtime exceptions -> 500 JSON (never 503 or HTML)
+  const throwingSupabase = {
+    from: () => {
+      throw new Error('Database socket crashed unexpectedly');
+    },
+  };
+  const thrownRes = await onRequest({
+    request: new Request('https://sitepoint.pages.dev/api/super-admin/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'https://sitepoint.pages.dev',
+        'cf-connecting-ip': '203.0.113.126',
+      },
+      body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: TEST_PASSWORD }),
+    }),
+    env: {
+      ALLOWED_APP_ORIGINS: 'https://sitepoint.pages.dev',
+      SUPABASE_URL: 'https://mock.supabase.co',
+      SUPABASE_SERVICE_ROLE_KEY: 'mock-service-role-key-secret-value-123456',
+      __mockSupabaseClient: throwingSupabase,
+      SUPER_ADMIN_LOGIN_ID: TEST_LOGIN_ID,
+      SUPER_ADMIN_PASSWORD_HASH: validPbkdf2Hash,
+      SUPER_ADMIN_SESSION_SECRET: TEST_SESSION_SECRET,
+    },
+    waitUntil: () => {},
+    passThroughOnException: () => {},
+  } as any);
+  assert.equal(thrownRes.status, 500);
+  const thrownBody = await thrownRes.json();
+  assert.equal(thrownBody.error, 'Authentication service error.');
+
+  // 12. Correct HTTP status and safe error messages
+  // Diagnostics formatting check with request method & route
+  const diag = getSuperAdminConfigDiagnostics(
+    {
+      SUPER_ADMIN_LOGIN_ID: TEST_LOGIN_ID,
+      SUPER_ADMIN_PASSWORD_HASH: validPbkdf2Hash,
+      SUPER_ADMIN_SESSION_SECRET: TEST_SESSION_SECRET,
+      SUPABASE_URL: 'https://mock.supabase.co',
+      SUPABASE_SERVICE_ROLE_KEY: 'mock-service-role-key-secret-value-123456',
+      eventContext: { env: {} },
+    },
+    { method: 'POST', route: '/api/super-admin/login' }
+  );
+  assert.equal(diag.runtime, 'cloudflare-pages');
+  assert.equal(diag.runtimeType, 'cloudflare-pages');
+  assert.equal(diag.loginIdConfigured, true);
+  assert.equal(diag.passwordHashConfigured, true);
+  assert.equal(diag.sessionSecretConfigured, true);
+  assert.equal(diag.sessionSecretMeetsMinLength, true);
+  assert.equal(diag.passwordHashFormatValid, true);
+  assert.equal(diag.supabaseUrlConfigured, true);
+  assert.equal(diag.serviceRoleKeyConfigured, true);
+  assert.equal(diag.failureCategory, 'ok');
+  assert.equal(diag.requestMethod, 'POST');
+  assert.equal(diag.requestRoute, '/api/super-admin/login');
+});
+
 
 
 

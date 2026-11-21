@@ -17,7 +17,8 @@
  * middleware with Cloudflare WAF Rate Limiting Rules in the Cloudflare Dashboard.
  */
 
-import { CloudflareBindings } from './types.ts';
+import { CloudflareBindings, CloudflareRateLimiterBinding, CloudflareKVNamespaceBinding } from './types.ts';
+import { getEnvBinding } from './super-admin-auth.ts';
 
 export interface RateLimitConfig {
   windowMs: number;
@@ -100,8 +101,9 @@ export async function checkRateLimitAsync(
   const bucketKey = `${routeKey}:${clientIp || 'unknown'}`;
 
   // 1. Native Cloudflare Workers Rate Limiting API Binding (period is 10s or 60s in wrangler.toml)
-  if (bindings?.RATE_LIMITER && typeof bindings.RATE_LIMITER.limit === 'function') {
-    const outcome = await bindings.RATE_LIMITER.limit({ key: bucketKey });
+  const rateLimiter = getEnvBinding<CloudflareRateLimiterBinding>('RATE_LIMITER', bindings);
+  if (rateLimiter && typeof rateLimiter.limit === 'function') {
+    const outcome = await rateLimiter.limit({ key: bucketKey });
     return {
       allowed: Boolean(outcome?.success),
       remaining: outcome?.success ? 1 : 0,
@@ -111,10 +113,11 @@ export async function checkRateLimitAsync(
   }
 
   // 2. Distributed Cloudflare KV sliding-window fallback (non-atomic under concurrent bursts)
-  if (bindings?.RATE_LIMIT_KV && typeof bindings.RATE_LIMIT_KV.get === 'function') {
+  const rateLimitKv = getEnvBinding<CloudflareKVNamespaceBinding>('RATE_LIMIT_KV', bindings);
+  if (rateLimitKv && typeof rateLimitKv.get === 'function') {
     const kvKey = `rl:${bucketKey}`;
     const cutoff = nowMs - config.windowMs;
-    const raw = await bindings.RATE_LIMIT_KV.get(kvKey);
+    const raw = await rateLimitKv.get(kvKey);
     let stamps: number[] = [];
     if (raw) {
       try {
@@ -140,7 +143,7 @@ export async function checkRateLimitAsync(
 
     stamps.push(nowMs);
     const ttlSeconds = Math.max(60, Math.ceil(config.windowMs / 1000));
-    await bindings.RATE_LIMIT_KV.put(kvKey, JSON.stringify(stamps), {
+    await rateLimitKv.put(kvKey, JSON.stringify(stamps), {
       expirationTtl: ttlSeconds,
     });
 
