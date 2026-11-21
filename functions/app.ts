@@ -9,6 +9,7 @@ import { isOriginAllowedForCors } from './lib/url.ts';
 
 import { healthRoute } from './routes/health.ts';
 import { authRoute } from './routes/auth.ts';
+import { superAdminAuthRoute } from './routes/super-admin-auth.ts';
 import { onboardingRoute } from './routes/onboarding.ts';
 import { adminOnboardingRoute } from './routes/admin-onboarding.ts';
 import { adminCompaniesRoute } from './routes/admin-companies.ts';
@@ -71,6 +72,7 @@ app.onError((err, c) => {
 const api = new Hono<AppEnv>();
 api.route('/', healthRoute);
 api.route('/', authRoute);
+api.route('/', superAdminAuthRoute);
 api.route('/', onboardingRoute);
 api.route('/', adminOnboardingRoute);
 api.route('/', adminCompaniesRoute);

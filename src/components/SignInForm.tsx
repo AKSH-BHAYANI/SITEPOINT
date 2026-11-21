@@ -1,16 +1,23 @@
 import React, { useState } from 'react';
-import { Lock, Mail, ArrowRight, AlertCircle, Loader2, CheckCircle2 } from 'lucide-react';
+import { Lock, Mail, ArrowRight, AlertCircle, Loader2, CheckCircle2, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { getSupabaseClient, isSupabaseConfigured, ensureSupabaseConfigured } from '../lib/supabase.ts';
 
 interface SignInFormProps {
   onSuccess: (accessToken: string) => Promise<void>;
   onSwitchToRegister: () => void;
+  onOpenSuperAdminLogin?: () => void;
   notice?: string | null;
 }
 
-export const SignInForm: React.FC<SignInFormProps> = ({ onSuccess, onSwitchToRegister, notice }) => {
+export const SignInForm: React.FC<SignInFormProps> = ({
+  onSuccess,
+  onSwitchToRegister,
+  onOpenSuperAdminLogin,
+  notice,
+}) => {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -129,9 +136,9 @@ export const SignInForm: React.FC<SignInFormProps> = ({ onSuccess, onSwitchToReg
             className="h-8 w-auto max-w-[180px] object-contain mx-auto"
           />
         </div>
-        <h2 className="text-sm font-bold text-[#2C3636] tracking-tight">Enterprise Field Operations</h2>
+        <h2 className="text-sm font-bold text-[#2C3636] tracking-tight">Company Workspace Sign In</h2>
         <p className="text-xs text-[#5D6B6B] mt-1 max-w-xs">
-          Enter your login handle and password to access your field operations workspace.
+          For Company Bosses, Project Managers, and Site Engineers.
         </p>
       </div>
 
@@ -182,14 +189,22 @@ export const SignInForm: React.FC<SignInFormProps> = ({ onSuccess, onSwitchToReg
               <Lock className="w-4 h-4" />
             </div>
             <input
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••••••"
               autoComplete="current-password"
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-[#D5E5E5] bg-[#F1F7F7] text-[#2C3636] placeholder:text-[#5D6B6B]/60 focus:outline-none focus:ring-1 focus:ring-[#B0D7D8] focus:border-[#B0D7D8] transition-colors"
+              className="w-full pl-9 pr-10 py-2 text-xs rounded-xl border border-[#D5E5E5] bg-[#F1F7F7] text-[#2C3636] placeholder:text-[#5D6B6B]/60 focus:outline-none focus:ring-1 focus:ring-[#B0D7D8] focus:border-[#B0D7D8] transition-colors"
               required
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#5D6B6B] hover:text-[#2C3636] cursor-pointer"
+            >
+              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
           </div>
         </div>
 
@@ -212,7 +227,7 @@ export const SignInForm: React.FC<SignInFormProps> = ({ onSuccess, onSwitchToReg
         </button>
       </form>
 
-      <div className="mt-6 pt-5 border-t border-[#D5E5E5] text-center">
+      <div className="mt-6 pt-5 border-t border-[#D5E5E5] text-center space-y-3">
         <p className="text-xs text-[#5D6B6B]">
           Need to onboard a new construction company?{' '}
           <button
@@ -223,6 +238,19 @@ export const SignInForm: React.FC<SignInFormProps> = ({ onSuccess, onSwitchToReg
             Request Company Access
           </button>
         </p>
+
+        {onOpenSuperAdminLogin && (
+          <div className="pt-2 border-t border-[#F1F7F7]">
+            <button
+              type="button"
+              onClick={onOpenSuperAdminLogin}
+              className="inline-flex items-center space-x-1.5 text-xs font-semibold text-[#5D6B6B] hover:text-[#2C3636] transition-colors cursor-pointer"
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Platform Super Admin? Sign in at /super-admin</span>
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

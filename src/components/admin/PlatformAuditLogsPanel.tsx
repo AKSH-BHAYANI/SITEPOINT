@@ -8,7 +8,7 @@ import {
   Filter,
 } from 'lucide-react';
 import { AuthSessionState, PlatformAuditLogItem } from '../../types/auth.ts';
-import { getValidAuthToken } from '../../lib/supabase.ts';
+import { adminApiFetch } from '../../lib/adminFetch.ts';
 
 interface PlatformAuditLogsPanelProps {
   authSession: AuthSessionState;
@@ -26,12 +26,16 @@ const ACTION_OPTIONS = [
   { value: 'ONBOARDING_LINK_REGENERATED', label: 'Onboarding Link Regenerated' },
   { value: 'ONBOARDING_REQUEST_REJECTED', label: 'Onboarding Rejected' },
   { value: 'COMPANY_ONBOARDING_COMPLETED', label: 'Onboarding Completed' },
+  { value: 'SUPER_ADMIN_LOGIN_SUCCESS', label: 'Super Admin Login' },
+  { value: 'SUPER_ADMIN_LOGIN_FAILED', label: 'Super Admin Failed Login' },
+  { value: 'SUPER_ADMIN_LOGOUT', label: 'Super Admin Logout' },
 ];
 
 const TARGET_OPTIONS = [
   { value: 'all', label: 'All Targets' },
   { value: 'company', label: 'Companies' },
   { value: 'onboarding_request', label: 'Onboarding Requests' },
+  { value: 'super_admin_auth', label: 'Super Admin Auth' },
 ];
 
 const ACTION_STYLE: Record<string, string> = {
@@ -42,6 +46,9 @@ const ACTION_STYLE: Record<string, string> = {
   ONBOARDING_REQUEST_REJECTED: 'bg-[#FCF1F1] border-[#F7CBCA] text-[#C84B31]',
   ONBOARDING_REQUEST_APPROVED: 'bg-[#E8F4F4] border-[#B0D7D8] text-[#2C3636]',
   COMPANY_ONBOARDING_COMPLETED: 'bg-[#ECF7F0] border-[#B9DFC5] text-[#26633D]',
+  SUPER_ADMIN_LOGIN_SUCCESS: 'bg-[#ECF7F0] border-[#B9DFC5] text-[#26633D]',
+  SUPER_ADMIN_LOGIN_FAILED: 'bg-[#FCF1F1] border-[#F7CBCA] text-[#C84B31]',
+  SUPER_ADMIN_LOGOUT: 'bg-[#F1F7F7] border-[#D5E5E5] text-[#5D6B6B]',
 };
 
 function summarizeMetadata(metadata: Record<string, unknown>): string {
@@ -84,21 +91,13 @@ export const PlatformAuditLogsPanel: React.FC<PlatformAuditLogsPanelProps> = ({ 
     setLoading(true);
     setError(null);
     try {
-      const token = (await getValidAuthToken()) || authSession.accessToken;
-      if (!token) {
-        setError('Authentication session expired. Please sign in again.');
-        return;
-      }
-
       const params = new URLSearchParams();
       params.set('limit', String(PAGE_SIZE));
       params.set('offset', String(offset));
       if (actionFilter !== 'all') params.set('action', actionFilter);
       if (targetTypeFilter !== 'all') params.set('targetType', targetTypeFilter);
 
-      const res = await fetch(`/api/admin/audit-logs?${params.toString()}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await adminApiFetch(`/api/admin/audit-logs?${params.toString()}`, authSession);
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
@@ -113,7 +112,7 @@ export const PlatformAuditLogsPanel: React.FC<PlatformAuditLogsPanelProps> = ({ 
     } finally {
       setLoading(false);
     }
-  }, [authSession.accessToken, actionFilter, targetTypeFilter, offset]);
+  }, [authSession, actionFilter, targetTypeFilter, offset]);
 
   useEffect(() => {
     fetchLogs();

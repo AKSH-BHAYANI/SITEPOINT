@@ -175,3 +175,9 @@ export const ADMIN_RATE_LIMITS = {
   READ: { windowMs: 60 * 1000, maxRequests: 60 },
   STATUS_CHANGE: { windowMs: 10 * 60 * 1000, maxRequests: 30 },
 } as const;
+
+export const SUPER_ADMIN_AUTH_RATE_LIMITS = {
+  LOGIN_PER_IP: { windowMs: 15 * 60 * 1000, maxRequests: 5 },
+  LOGIN_GLOBAL: { windowMs: 15 * 60 * 1000, maxRequests: 15 },
+  SESSION_CHECK: { windowMs: 60 * 1000, maxRequests: 60 },
+} as const;

@@ -27,7 +27,7 @@ import {
   OnboardingRequestStatus,
   OnboardingTokenSummary,
 } from '../../types/auth.ts';
-import { getValidAuthToken } from '../../lib/supabase.ts';
+import { adminApiFetch } from '../../lib/adminFetch.ts';
 import { CompanyManagementPanel } from './CompanyManagementPanel.tsx';
 import { PlatformAuditLogsPanel } from './PlatformAuditLogsPanel.tsx';
 
@@ -87,17 +87,10 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
     setLoading(true);
     setError(null);
     try {
-      const token = (await getValidAuthToken()) || authSession.accessToken;
-      if (!token) {
-        setError('Authentication session expired. Please sign in again.');
-        return;
-      }
-
-      const res = await fetch(`/api/admin/onboarding/requests?status=${encodeURIComponent(targetFilter)}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const res = await adminApiFetch(
+        `/api/admin/onboarding/requests?status=${encodeURIComponent(targetFilter)}`,
+        authSession
+      );
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -122,19 +115,15 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
     } finally {
       setLoading(false);
     }
-  }, [authSession.accessToken, filter]);
+  }, [authSession, filter]);
 
   const fetchDetail = useCallback(async (requestId: string) => {
     setDetailLoading(true);
     try {
-      const token = (await getValidAuthToken()) || authSession.accessToken;
-      if (!token) return;
-
-      const res = await fetch(`/api/admin/onboarding/requests/${encodeURIComponent(requestId)}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const res = await adminApiFetch(
+        `/api/admin/onboarding/requests/${encodeURIComponent(requestId)}`,
+        authSession
+      );
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.request) {
         setDetailRequest(data.request);
@@ -148,7 +137,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
     } finally {
       setDetailLoading(false);
     }
-  }, [authSession.accessToken]);
+  }, [authSession]);
 
   useEffect(() => {
     fetchRequests(filter);
@@ -172,20 +161,13 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
     setGeneratedLinkData(null);
 
     try {
-      const token = (await getValidAuthToken()) || authSession.accessToken;
-      if (!token) {
-        setError('Authentication session expired. Please sign in again.');
-        return;
-      }
-
       const endpoint = isRegenerate
         ? `/api/admin/onboarding/requests/${encodeURIComponent(requestId)}/regenerate-link`
         : `/api/admin/onboarding/requests/${encodeURIComponent(requestId)}/approve`;
 
-      const res = await fetch(endpoint, {
+      const res = await adminApiFetch(endpoint, authSession, {
         method: 'POST',
         headers: {
-          Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json',
         },
       });
@@ -220,20 +202,17 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
     setError(null);
 
     try {
-      const token = (await getValidAuthToken()) || authSession.accessToken;
-      if (!token) {
-        setError('Authentication session expired. Please sign in again.');
-        return;
-      }
-
-      const res = await fetch(`/api/admin/onboarding/requests/${encodeURIComponent(selectedId)}/reject`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ rejectionReason: cleanReason }),
-      });
+      const res = await adminApiFetch(
+        `/api/admin/onboarding/requests/${encodeURIComponent(selectedId)}/reject`,
+        authSession,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ rejectionReason: cleanReason }),
+        }
+      );
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {

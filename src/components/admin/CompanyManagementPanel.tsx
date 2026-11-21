@@ -24,7 +24,7 @@ import {
   CompanyStatus,
   UpdateCompanyStatusResponse,
 } from '../../types/auth.ts';
-import { getValidAuthToken } from '../../lib/supabase.ts';
+import { adminApiFetch } from '../../lib/adminFetch.ts';
 
 interface CompanyManagementPanelProps {
   authSession: AuthSessionState;
@@ -115,21 +115,13 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
       setLoading(true);
       setError(null);
       try {
-        const token = (await getValidAuthToken()) || authSession.accessToken;
-        if (!token) {
-          setError('Authentication session expired. Please sign in again.');
-          return;
-        }
-
         const params = new URLSearchParams();
         params.set('status', targetStatus);
         if (targetSearch) {
           params.set('search', targetSearch);
         }
 
-        const res = await fetch(`/api/admin/companies?${params.toString()}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const res = await adminApiFetch(`/api/admin/companies?${params.toString()}`, authSession);
         const data = await res.json().catch(() => ({}));
 
         if (!res.ok) {
@@ -159,7 +151,7 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
         setLoading(false);
       }
     },
-    [authSession.accessToken, statusFilter, appliedSearch]
+    [authSession, statusFilter, appliedSearch]
   );
 
   const fetchCompanyDetail = useCallback(
@@ -167,15 +159,10 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
       setDetailLoading(true);
       setDetailError(null);
       try {
-        const token = (await getValidAuthToken()) || authSession.accessToken;
-        if (!token) {
-          setDetailError('Authentication session expired.');
-          return;
-        }
-
-        const res = await fetch(`/api/admin/companies/${encodeURIComponent(companyId)}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const res = await adminApiFetch(
+          `/api/admin/companies/${encodeURIComponent(companyId)}`,
+          authSession
+        );
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
           setDetailError(data.error || 'Failed to load company details.');
@@ -188,7 +175,7 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
         setDetailLoading(false);
       }
     },
-    [authSession.accessToken]
+    [authSession]
   );
 
   useEffect(() => {
@@ -277,23 +264,20 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
     setSuccessNotice(null);
 
     try {
-      const token = (await getValidAuthToken()) || authSession.accessToken;
-      if (!token) {
-        setError('Authentication session expired. Please sign in again.');
-        return;
-      }
-
-      const res = await fetch(`/api/admin/companies/${encodeURIComponent(activeCompany.id)}/status`, {
-        method: 'PATCH',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          status: pendingTransition.targetStatus,
-          reason: cleanReason,
-        }),
-      });
+      const res = await adminApiFetch(
+        `/api/admin/companies/${encodeURIComponent(activeCompany.id)}/status`,
+        authSession,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            status: pendingTransition.targetStatus,
+            reason: cleanReason,
+          }),
+        }
+      );
 
       const data = (await res.json().catch(() => ({}))) as Partial<UpdateCompanyStatusResponse> & {
         error?: string;

@@ -11,13 +11,16 @@
     "clean": "rm -rf dist",
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit",
-    "test": "tsx --test server/test/rollback.test.ts server/test/invitations.test.ts server/test/sites.test.ts server/test/tasks.test.ts server/test/task-site-sync.test.ts server/test/task-evidence.test.ts server/test/materials.test.ts server/test/materials-logistics.test.ts server/test/materials-logistics-ui.test.ts server/test/e2e-materials-integration.test.ts server/test/resources.test.ts server/test/notifications.test.ts server/test/analytics.test.ts server/test/cloudflare-hono-r2.test.ts server/test/auth-session.test.ts server/test/onboarding.test.ts server/test/security-audit-fixes.test.ts server/test/admin-companies.test.ts"
+    "admin:hash-password": "node scripts/generate-super-admin-hash.mjs",
+    "test": "tsx --test server/test/rollback.test.ts server/test/invitations.test.ts server/test/sites.test.ts server/test/tasks.test.ts server/test/task-site-sync.test.ts server/test/task-evidence.test.ts server/test/materials.test.ts server/test/materials-logistics.test.ts server/test/materials-logistics-ui.test.ts server/test/e2e-materials-integration.test.ts server/test/resources.test.ts server/test/notifications.test.ts server/test/analytics.test.ts server/test/cloudflare-hono-r2.test.ts server/test/auth-session.test.ts server/test/onboarding.test.ts server/test/security-audit-fixes.test.ts server/test/admin-companies.test.ts server/test/super-admin-auth.test.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
     "@supabase/supabase-js": "^2.118.0",
     "@tailwindcss/vite": "^4.3.3",
+    "@types/bcryptjs": "^2.4.6",
     "@vitejs/plugin-react": "^6.1.1",
+    "bcryptjs": "^3.0.3",
     "dotenv": "^17.2.3",
     "express": "^4.21.2",
     "hono": "^4.13.16",

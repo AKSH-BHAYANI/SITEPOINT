@@ -1,0 +1,255 @@
+import React, { useState } from 'react';
+import {
+  ShieldCheck,
+  User,
+  Lock,
+  Eye,
+  EyeOff,
+  AlertCircle,
+  Loader2,
+  ArrowLeft,
+  ArrowRight,
+} from 'lucide-react';
+import { AuthSessionState } from '../../types/auth.ts';
+
+interface SuperAdminLoginPageProps {
+  onLoginSuccess: (session: AuthSessionState) => void;
+  onBackToSitepoint: () => void;
+  notice?: string | null;
+}
+
+export const SuperAdminLoginPage: React.FC<SuperAdminLoginPageProps> = ({
+  onLoginSuccess,
+  onBackToSitepoint,
+  notice,
+}) => {
+  const [loginId, setLoginId] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+
+    const trimmedLoginId = loginId.trim();
+    if (!trimmedLoginId || !password) {
+      setError('Please enter both your Super Admin Login ID and password.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await fetch('/api/super-admin/login', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          loginId: trimmedLoginId,
+          password,
+        }),
+      });
+
+      const contentType = res.headers.get('content-type') || '';
+      const data = contentType.includes('application/json')
+        ? await res.json().catch(() => ({}))
+        : {};
+
+      if (!res.ok || !data?.authenticated || !data?.isSuperAdmin) {
+        if (res.status === 429) {
+          setError(data?.error || 'Too many sign-in attempts. Please wait before trying again.');
+        } else if (res.status === 401) {
+          setError(data?.error || 'Invalid credentials.');
+        } else if (res.status === 503) {
+          setError(
+            data?.error ||
+              'Super Admin authentication is not configured or unavailable on the server (HTTP 503).'
+          );
+        } else if (res.status === 403) {
+          setError(data?.error || 'Sign-in request was blocked by server security policy (HTTP 403).');
+        } else {
+          setError(
+            data?.error ||
+              `Authentication service error (HTTP ${res.status}). Check your deployment logs or verify your configured password hash format.`
+          );
+        }
+        return;
+      }
+
+      // Clear password from React state immediately after authentication
+      setPassword('');
+
+      onLoginSuccess({
+        authenticated: true,
+        isSuperAdmin: true,
+        authMethod: 'super_admin_cookie',
+        sessionExpiresAt: typeof data.expiresAt === 'string' ? data.expiresAt : undefined,
+        companyAccessBlocked: false,
+        user: data.user,
+        membership: null,
+      });
+    } catch {
+      setError('Unable to reach the authentication service. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F1F7F7] flex flex-col font-sans text-[#2C3636]">
+      <header className="bg-white border-b border-[#D5E5E5] h-16 px-4 sm:px-6 flex items-center justify-between">
+        <div className="flex items-center space-x-2.5">
+          <img
+            src="/assets/logos/sitepoint-circular.png"
+            alt="SITEPOINT"
+            className="w-8 h-8 object-contain rounded-full shrink-0"
+          />
+          <img
+            src="/assets/logos/sitepoint-horizontal.png"
+            alt="SITEPOINT"
+            className="h-6 w-auto max-w-[130px] object-contain shrink-0"
+          />
+          <span className="text-[#D5E5E5]">|</span>
+          <span className="inline-flex items-center space-x-1.5 text-xs font-bold text-[#2C3636]">
+            <ShieldCheck className="w-4 h-4 text-[#5D6B6B]" />
+            <span>Platform Administration</span>
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={onBackToSitepoint}
+          className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-[#F1F7F7] hover:bg-[#E8F4F4] border border-[#D5E5E5] text-[#2C3636] text-xs font-semibold transition-colors cursor-pointer"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Back to SITEPOINT</span>
+        </button>
+      </header>
+
+      <main className="flex-1 flex items-center justify-center px-4 py-10">
+        <div className="w-full max-w-md bg-white border border-[#D5E5E5] rounded-2xl p-6 sm:p-8 shadow-xs space-y-6">
+          <div className="text-center space-y-2">
+            <div className="w-12 h-12 rounded-2xl bg-[#E8F4F4] border border-[#B0D7D8] flex items-center justify-center mx-auto text-[#2C3636]">
+              <ShieldCheck className="w-6 h-6 text-[#5D6B6B]" />
+            </div>
+            <h1 className="text-lg font-extrabold text-[#2C3636] tracking-tight">
+              Super Admin Sign In
+            </h1>
+            <p className="text-xs text-[#5D6B6B] leading-relaxed">
+              Restricted platform governance console. Authenticate with your dedicated Super Admin Login ID and password.
+            </p>
+          </div>
+
+          {notice && !error && (
+            <div className="p-3 rounded-xl bg-[#E8F4F4] border border-[#B0D7D8] text-[#2C3636] text-xs leading-relaxed">
+              {notice}
+            </div>
+          )}
+
+          {error && (
+            <div
+              role="alert"
+              className="p-3 rounded-xl bg-[#FCF1F1] border border-[#F7CBCA] text-[#C84B31] text-xs flex items-start space-x-2"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4" autoComplete="on">
+            <div>
+              <label
+                htmlFor="super-admin-login-id"
+                className="block text-xs font-semibold text-[#2C3636] mb-1.5"
+              >
+                Super Admin Login ID
+              </label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#5D6B6B]">
+                  <User className="w-4 h-4" />
+                </div>
+                <input
+                  id="super-admin-login-id"
+                  name="username"
+                  type="text"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  value={loginId}
+                  onChange={(e) => setLoginId(e.target.value)}
+                  disabled={loading}
+                  required
+                  placeholder="Enter your Super Admin Login ID"
+                  className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5] text-xs text-[#2C3636] placeholder-[#5D6B6B]/70 focus:outline-none focus:bg-white focus:border-[#5D6B6B] transition-colors"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="super-admin-password"
+                className="block text-xs font-semibold text-[#2C3636] mb-1.5"
+              >
+                Password
+              </label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#5D6B6B]">
+                  <Lock className="w-4 h-4" />
+                </div>
+                <input
+                  id="super-admin-password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  disabled={loading}
+                  required
+                  placeholder="Enter your password"
+                  className="w-full pl-9 pr-10 py-2.5 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5] text-xs text-[#2C3636] placeholder-[#5D6B6B]/70 focus:outline-none focus:bg-white focus:border-[#5D6B6B] transition-colors"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#5D6B6B] hover:text-[#2C3636] cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-[#5D6B6B] hover:bg-[#4A5757] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Verifying Credentials...</span>
+                </>
+              ) : (
+                <>
+                  <span>Sign In to Super Admin Console</span>
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
+            </button>
+          </form>
+
+          <div className="pt-4 border-t border-[#D5E5E5] text-[11px] text-[#5D6B6B] space-y-1">
+            <p className="font-semibold text-[#2C3636]">Security Isolation</p>
+            <p className="leading-relaxed">
+              This portal is strictly isolated from company Boss, Project Manager, and Site Engineer accounts. Sessions use signed HttpOnly cookies and expire automatically.
+            </p>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+};

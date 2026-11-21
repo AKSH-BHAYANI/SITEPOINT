@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
 import { healthRouter } from './server/routes/health.ts';
 import { authRouter } from './server/routes/auth.ts';
+import { superAdminAuthRouter } from './server/routes/super-admin-auth.ts';
 import { onboardingRouter } from './server/routes/onboarding.ts';
 import { adminOnboardingRouter } from './server/routes/admin-onboarding.ts';
 import { adminCompaniesRouter } from './server/routes/admin-companies.ts';
@@ -40,6 +41,7 @@ async function startServer() {
   // API Routes
   app.use('/api', healthRouter);
   app.use('/api', authRouter);
+  app.use('/api', superAdminAuthRouter);
   app.use('/api', onboardingRouter);
   app.use('/api', adminOnboardingRouter);
   app.use('/api', adminCompaniesRouter);

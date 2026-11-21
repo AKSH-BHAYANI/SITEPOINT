@@ -8,6 +8,7 @@
 import { Router, Request, Response } from 'express';
 import { CompanyStatus, verifySuperAdmin } from '../lib/auth-middleware.ts';
 import { ADMIN_RATE_LIMITS, checkRateLimit, getExpressClientIp } from '../lib/rate-limit.ts';
+import { CloudflareBindings } from '../../functions/lib/types.ts';
 
 export type AdminCompanyStatus = CompanyStatus | 'unknown';
 
@@ -56,9 +57,12 @@ function buildStatusChangeMessage(auditAction: string | undefined, companyName?:
   }
 }
 
-export function createAdminCompaniesRouter(overrideClient?: any): Router {
+export function createAdminCompaniesRouter(
+  overrideClient?: any,
+  overrideBindings?: CloudflareBindings
+): Router {
   const router = Router();
-  const authAdmin = (req: Request) => verifySuperAdmin(req, overrideClient);
+  const authAdmin = (req: Request) => verifySuperAdmin(req, overrideClient, overrideBindings);
 
   router.get('/admin/companies', async (req: Request, res: Response) => {
     try {

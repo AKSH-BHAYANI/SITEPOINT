@@ -63,6 +63,11 @@ export type CloudflareBindings = {
   APP_BASE_URL?: string;
   APP_URL?: string;
   ALLOWED_APP_ORIGINS?: string;
+  SUPER_ADMIN_LOGIN_ID?: string;
+  SUPER_ADMIN_PASSWORD_HASH?: string;
+  SUPER_ADMIN_SESSION_SECRET?: string;
+  SUPER_ADMIN_USER_ID?: string;
+  SUPER_ADMIN_SESSION_TTL_SECONDS?: string;
   EVIDENCE_BUCKET?: R2BucketBinding;
   RATE_LIMITER?: CloudflareRateLimiterBinding;
   RATE_LIMIT_KV?: CloudflareKVNamespaceBinding;

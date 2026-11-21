@@ -6,6 +6,11 @@
 import { Context } from 'hono';
 import { AppEnv, UserRole } from './types.ts';
 import { getServerSupabaseClient } from './supabase.ts';
+import {
+  SUPER_ADMIN_SESSION_COOKIE,
+  parseCookieHeader,
+  verifySuperAdminCookieSession,
+} from './super-admin-auth.ts';
 
 export type CompanyStatus = 'active' | 'suspended' | 'archived';
 
@@ -109,15 +114,51 @@ export type VerifySuperAdminResult =
       user: any;
       adminRecord: { user_id: string; email: string; full_name: string };
       serverSupabase: any;
+      authMethod?: 'super_admin_cookie' | 'supabase_jwt';
     }
   | { success: false; error: string; code?: string; status: 401 | 403 | 503 };
 
 /**
- * Validates session bearer token and verifies caller is an active platform Super Admin
- * in public.sitepoint_admins. Strictly matches verified JWT user.id with adminRecord.user_id.
+ * Independently verifies caller is an authenticated, active platform Super Admin.
+ *
+ * Supported authentication paths (completely isolated from tenant Boss/PM/SE roles):
+ * 1. Dedicated signed HttpOnly Super Admin session cookie (`sitepoint_super_admin_session`),
+ *    verified via HMAC-SHA256, expiration, revocation store, Login ID binding, and active
+ *    `public.sitepoint_admins` lookup. Fail-closed if cookie is present but invalid/expired/revoked.
+ * 2. Existing Supabase JWT Bearer token verified against `public.sitepoint_admins` (`is_active = true`),
+ *    strictly matching verified JWT user.id with adminRecord.user_id.
+ *
  * Never trusts user_metadata, client headers, or client-supplied admin IDs.
  */
 export async function verifySuperAdmin(c: Context<AppEnv>): Promise<VerifySuperAdminResult> {
+  const serverSupabase = getServerSupabaseClient(c.env);
+  if (!serverSupabase) {
+    return { success: false, error: 'Supabase server configuration is missing.', status: 503 };
+  }
+
+  // Path 1: Dedicated signed HttpOnly Super Admin session cookie
+  const cookieToken = parseCookieHeader(c.req.header('cookie'), SUPER_ADMIN_SESSION_COOKIE);
+  if (cookieToken) {
+    const cookieResult = await verifySuperAdminCookieSession(cookieToken, serverSupabase, c.env);
+    if (!cookieResult.success) {
+      return {
+        success: false,
+        error: cookieResult.error,
+        code: cookieResult.code,
+        status: cookieResult.status,
+      };
+    }
+
+    return {
+      success: true,
+      user: cookieResult.user,
+      adminRecord: cookieResult.adminRecord,
+      serverSupabase,
+      authMethod: 'super_admin_cookie',
+    };
+  }
+
+  // Path 2: Existing Supabase JWT Super Admin session (for backwards compatibility)
   const authHeader = c.req.header('authorization');
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return { success: false, error: 'Missing or malformed Authorization header.', status: 401 };
@@ -126,11 +167,6 @@ export async function verifySuperAdmin(c: Context<AppEnv>): Promise<VerifySuperA
   const token = authHeader.replace(/^Bearer\s+/i, '').trim();
   if (!token) {
     return { success: false, error: 'Empty bearer token in Authorization header.', status: 401 };
-  }
-
-  const serverSupabase = getServerSupabaseClient(c.env);
-  if (!serverSupabase) {
-    return { success: false, error: 'Supabase server configuration is missing.', status: 503 };
   }
 
   const { data: userData, error: userError } = await serverSupabase.auth.getUser(token);
@@ -165,6 +201,7 @@ export async function verifySuperAdmin(c: Context<AppEnv>): Promise<VerifySuperA
       full_name: adminRecord.full_name,
     },
     serverSupabase,
+    authMethod: 'supabase_jwt',
   };
 }
 

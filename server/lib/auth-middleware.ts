@@ -8,6 +8,12 @@
 
 import { Request } from 'express';
 import { getServerSupabaseClient, isServerSupabaseConfigured } from './supabase.ts';
+import {
+  SUPER_ADMIN_SESSION_COOKIE,
+  parseCookieHeader,
+  verifySuperAdminCookieSession,
+} from '../../functions/lib/super-admin-auth.ts';
+import { CloudflareBindings } from '../../functions/lib/types.ts';
 
 export type UserRole = 'boss' | 'project_manager' | 'site_engineer';
 
@@ -116,18 +122,48 @@ export type VerifySuperAdminResult =
       user: any;
       adminRecord: { user_id: string; email: string; full_name: string };
       serverSupabase: any;
+      authMethod?: 'super_admin_cookie' | 'supabase_jwt';
     }
   | { success: false; error: string; code?: string; status: 401 | 403 | 503 };
 
 /**
- * Validates session bearer token and verifies caller is an active platform Super Admin
- * in public.sitepoint_admins. Strictly matches verified JWT user.id with adminRecord.user_id.
+ * Independently verifies caller is an authenticated, active platform Super Admin.
+ * Supports signed HttpOnly Super Admin session cookies (primary) and Supabase JWTs (legacy parity).
  * Never trusts user_metadata, client headers, or client-supplied admin IDs.
  */
 export async function verifySuperAdmin(
   req: Request,
-  overrideClient?: any
+  overrideClient?: any,
+  overrideBindings?: CloudflareBindings
 ): Promise<VerifySuperAdminResult> {
+  const serverSupabase = overrideClient || (isServerSupabaseConfigured ? getServerSupabaseClient() : null);
+  if (!serverSupabase) {
+    return { success: false, error: 'Supabase server configuration is missing.', status: 503 };
+  }
+
+  // Path 1: Dedicated signed HttpOnly Super Admin session cookie
+  const cookieToken = parseCookieHeader(req.headers.cookie, SUPER_ADMIN_SESSION_COOKIE);
+  if (cookieToken) {
+    const cookieResult = await verifySuperAdminCookieSession(cookieToken, serverSupabase, overrideBindings);
+    if (!cookieResult.success) {
+      return {
+        success: false,
+        error: cookieResult.error,
+        code: cookieResult.code,
+        status: cookieResult.status,
+      };
+    }
+
+    return {
+      success: true,
+      user: cookieResult.user,
+      adminRecord: cookieResult.adminRecord,
+      serverSupabase,
+      authMethod: 'super_admin_cookie',
+    };
+  }
+
+  // Path 2: Existing Supabase JWT Super Admin session
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return { success: false, error: 'Missing or malformed Authorization header.', status: 401 };
@@ -136,11 +172,6 @@ export async function verifySuperAdmin(
   const token = authHeader.replace(/^Bearer\s+/i, '').trim();
   if (!token) {
     return { success: false, error: 'Empty bearer token.', status: 401 };
-  }
-
-  const serverSupabase = overrideClient || (isServerSupabaseConfigured ? getServerSupabaseClient() : null);
-  if (!serverSupabase) {
-    return { success: false, error: 'Supabase server configuration is missing.', status: 503 };
   }
 
   const { data: userData, error: userError } = await serverSupabase.auth.getUser(token);
@@ -175,6 +206,7 @@ export async function verifySuperAdmin(
       full_name: adminRecord.full_name,
     },
     serverSupabase,
+    authMethod: 'supabase_jwt',
   };
 }
 

@@ -20,6 +20,7 @@ import { SignInForm } from './components/SignInForm.tsx';
 import { CompanyAccessRequestForm } from './components/CompanyAccessRequestForm.tsx';
 import { AcceptCompanyOnboardingView } from './components/AcceptCompanyOnboardingView.tsx';
 import { SuperAdminDashboard } from './components/admin/SuperAdminDashboard.tsx';
+import { SuperAdminLoginPage } from './components/admin/SuperAdminLoginPage.tsx';
 import { MasterRecoveryCodeModal } from './components/MasterRecoveryCodeModal.tsx';
 import { AuthenticatedWorkspace } from './components/AuthenticatedWorkspace.tsx';
 import { UnconfiguredNotice } from './components/UnconfiguredNotice.tsx';
@@ -31,6 +32,15 @@ import {
   ensureSupabaseConfigured 
 } from './lib/supabase.ts';
 
+function isSuperAdminPathname(pathname: string): boolean {
+  const normalized = pathname.replace(/\/+$/, '') || '/';
+  return (
+    normalized === '/super-admin' ||
+    normalized === '/super-admin/login' ||
+    normalized === '/admin-login'
+  );
+}
+
 export function App() {
   const [authSession, setAuthSession] = useState<AuthSessionState | null>(null);
   const [authMode, setAuthMode] = useState<'overview' | 'signin' | 'request-access'>('overview');
@@ -39,6 +49,26 @@ export function App() {
   const [onboardingToken, setOnboardingToken] = useState<string | null>(null);
   const [isInitializingAuth, setIsInitializingAuth] = useState<boolean>(true);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
+  const [superAdminNotice, setSuperAdminNotice] = useState<string | null>(null);
+  const [isSuperAdminRoute, setIsSuperAdminRoute] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? isSuperAdminPathname(window.location.pathname) : false
+  );
+
+  const navigateToPath = useCallback((path: string) => {
+    if (typeof window !== 'undefined' && window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+    }
+    setIsSuperAdminRoute(isSuperAdminPathname(path));
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handlePopState = () => {
+      setIsSuperAdminRoute(isSuperAdminPathname(window.location.pathname));
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   const clearUrlQueryParams = useCallback(() => {
     if (typeof window !== 'undefined' && window.location.search) {
@@ -100,6 +130,34 @@ export function App() {
     }
   }, []);
 
+  // Fetch verified dedicated Super Admin HttpOnly cookie session (isolated from tenant auth)
+  const fetchSuperAdminCookieSession = useCallback(async (): Promise<AuthSessionState | null> => {
+    try {
+      const res = await fetch('/api/super-admin/session', {
+        method: 'GET',
+        credentials: 'include',
+      });
+      if (!res.ok) {
+        return null;
+      }
+      const data = await res.json().catch(() => null);
+      if (data?.authenticated && data?.isSuperAdmin && data?.user) {
+        return {
+          authenticated: true,
+          isSuperAdmin: true,
+          authMethod: 'super_admin_cookie',
+          sessionExpiresAt: typeof data.expiresAt === 'string' ? data.expiresAt : undefined,
+          companyAccessBlocked: false,
+          user: data.user,
+          membership: null,
+        };
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }, []);
+
   // Proactively initialize runtime Supabase config, restore session, and register a single auth listener
   useEffect(() => {
     let isMounted = true;
@@ -107,6 +165,14 @@ export function App() {
 
     async function initSession() {
       try {
+        // 1. Check dedicated Super Admin HttpOnly cookie session first
+        const superAdminSession = await fetchSuperAdminCookieSession();
+        if (superAdminSession && isMounted) {
+          setAuthSession(superAdminSession);
+          return;
+        }
+
+        // 2. Initialize tenant Supabase Auth session (Boss, Project Manager, Site Engineer)
         await ensureSupabaseConfigured();
         if (!isMounted) return;
 
@@ -117,10 +183,10 @@ export function App() {
             if (session?.access_token && (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED')) {
               const verified = await fetchAuthMe(session.access_token);
               if (verified && isMounted) {
-                setAuthSession(verified);
+                setAuthSession((prev) => (prev?.authMethod === 'super_admin_cookie' ? prev : verified));
               }
             } else if (event === 'SIGNED_OUT') {
-              setAuthSession(null);
+              setAuthSession((prev) => (prev?.authMethod === 'super_admin_cookie' ? prev : null));
             }
           });
 
@@ -135,7 +201,7 @@ export function App() {
         if (token && isMounted) {
           const verified = await fetchAuthMe(token);
           if (verified && isMounted) {
-            setAuthSession(verified);
+            setAuthSession((prev) => (prev?.authMethod === 'super_admin_cookie' ? prev : verified));
           }
         }
       } catch (err) {
@@ -156,7 +222,7 @@ export function App() {
         authSubscription = null;
       }
     };
-  }, [fetchAuthMe]);
+  }, [fetchAuthMe, fetchSuperAdminCookieSession]);
 
   const handleSignInSuccess = async (accessToken: string) => {
     setAuthNotice(null);
@@ -208,12 +274,33 @@ export function App() {
   };
 
   const handleSignOut = async () => {
+    const wasSuperAdminCookie = authSession?.authMethod === 'super_admin_cookie';
+    const wasSuperAdmin = Boolean(authSession?.isSuperAdmin || wasSuperAdminCookie);
+
+    if (wasSuperAdmin) {
+      try {
+        await fetch('/api/super-admin/logout', {
+          method: 'POST',
+          credentials: 'include',
+        });
+      } catch (err) {
+        console.warn('[SITEPOINT_AUTH] Super Admin logout request failed:', err);
+      }
+    }
+
     const supabase = getSupabaseClient();
-    if (supabase) {
+    if (supabase && !wasSuperAdminCookie) {
       await supabase.auth.signOut();
     }
+
     setAuthSession(null);
-    setAuthMode('overview');
+
+    if (wasSuperAdminCookie || isSuperAdminRoute) {
+      setSuperAdminNotice('You have been signed out of the Super Admin Console.');
+      navigateToPath('/super-admin');
+    } else {
+      setAuthMode('overview');
+    }
   };
 
   const pillars = [
@@ -266,9 +353,25 @@ export function App() {
   if (authSession?.authenticated && authSession.isSuperAdmin) {
     return (
       <>
-        {!isSupabaseConfigured && <UnconfiguredNotice />}
         <SuperAdminDashboard authSession={authSession} onSignOut={handleSignOut} />
       </>
+    );
+  }
+
+  // Dedicated Super Admin Login Route (/super-admin) — isolated from Boss / PM / SE flows
+  if (isSuperAdminRoute) {
+    return (
+      <SuperAdminLoginPage
+        notice={superAdminNotice}
+        onLoginSuccess={(session) => {
+          setSuperAdminNotice(null);
+          setAuthSession(session);
+        }}
+        onBackToSitepoint={() => {
+          setSuperAdminNotice(null);
+          navigateToPath('/');
+        }}
+      />
     );
   }
 
@@ -590,6 +693,10 @@ export function App() {
               <SignInForm
                 onSuccess={handleSignInSuccess}
                 onSwitchToRegister={() => setAuthMode('request-access')}
+                onOpenSuperAdminLogin={() => {
+                  setSuperAdminNotice(null);
+                  navigateToPath('/super-admin');
+                }}
                 notice={authNotice}
               />
             )}
@@ -629,8 +736,20 @@ export function App() {
             <span className="text-[#D5E5E5]">·</span>
             <span className="text-[#5D6B6B]">Enterprise Construction SaaS</span>
           </div>
-          <div className="flex items-center space-x-2 text-[#5D6B6B] text-[11px]">
+          <div className="flex items-center space-x-3 text-[#5D6B6B] text-[11px]">
             <span>Official Brand Identity</span>
+            <span className="text-[#D5E5E5]">·</span>
+            <button
+              type="button"
+              onClick={() => {
+                setSuperAdminNotice(null);
+                navigateToPath('/super-admin');
+              }}
+              className="inline-flex items-center space-x-1 text-[#5D6B6B] hover:text-[#2C3636] font-semibold transition-colors cursor-pointer"
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Platform Admin</span>
+            </button>
           </div>
         </div>
       </footer>

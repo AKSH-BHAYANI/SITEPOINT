@@ -1,0 +1,1025 @@
+/**
+ * SITEPOINT 2.0 — Dedicated Super Admin Login & Session Security Test Suite
+ * (100% Mocked — Zero SQL Migrations & Zero Production Data Modifications)
+ */
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import express from 'express';
+import http from 'node:http';
+import { app as honoApp } from '../../functions/app.ts';
+import { resetRateLimitsForTests as resetHonoRateLimits } from '../../functions/lib/rate-limit.ts';
+import { resetRateLimitsForTests as resetExpressRateLimits } from '../lib/rate-limit.ts';
+import { verifyActiveSession as verifyHonoActiveSession } from '../../functions/lib/auth-middleware.ts';
+import {
+  SUPER_ADMIN_SESSION_COOKIE,
+  createSuperAdminSessionToken,
+  hashPasswordBcrypt,
+  hashPasswordPbkdf2,
+  isSupportedStrongPasswordHash,
+  resetSuperAdminRevocationsForTests,
+} from '../../functions/lib/super-admin-auth.ts';
+import { createSuperAdminAuthRouter } from '../routes/super-admin-auth.ts';
+import { createAdminCompaniesRouter } from '../routes/admin-companies.ts';
+import { CloudflareBindings } from '../../functions/lib/types.ts';
+
+const ADMIN_ID = '11111111-1111-4111-8111-111111111111';
+const BOSS_ID = '33333333-3333-4333-8333-333333333333';
+const PM_ID = '44444444-4444-4444-8444-444444444444';
+const COMP_ACTIVE_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const COMP_SUSPENDED_ID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+const COMP_ARCHIVED_ID = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+
+const TEST_LOGIN_ID = 'sitepoint-root-ops';
+const TEST_PASSWORD = 'Tr0ub4dor&Correct!Horse#Battery99';
+const TEST_SESSION_SECRET = 'a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4';
+
+function createMockKv() {
+  const store = new Map<string, string>();
+  return {
+    store,
+    async get(key: string) {
+      return store.has(key) ? store.get(key)! : null;
+    },
+    async put(key: string, value: string) {
+      store.set(key, value);
+    },
+    async delete(key: string) {
+      store.delete(key);
+    },
+  };
+}
+
+function createMockSupabase() {
+  const now = '2026-05-01T08:00:00.000Z';
+
+  const state = {
+    authUsersByToken: new Map<string, any>([
+      ['token-boss', { id: BOSS_ID, email: 'boss@alpha.test', user_metadata: { full_name: 'Alice Boss' } }],
+      ['token-pm', { id: PM_ID, email: 'pm@alpha.test', user_metadata: { full_name: 'Bob PM' } }],
+    ]),
+    sitepointAdmins: new Map<string, any>([
+      [
+        ADMIN_ID,
+        {
+          user_id: ADMIN_ID,
+          email: 'platform-admin@sitepoint.app',
+          full_name: 'SITEPOINT Platform Admin',
+          is_active: true,
+        },
+      ],
+    ]),
+    companies: new Map<string, any>([
+      [
+        COMP_ACTIVE_ID,
+        {
+          id: COMP_ACTIVE_ID,
+          name: 'Alpha Builders',
+          slug: 'alpha-builders',
+          status: 'active',
+          status_reason: null,
+          status_updated_at: null,
+          status_updated_by: null,
+          archived_at: null,
+          archived_by: null,
+          archive_reason: null,
+          created_by: BOSS_ID,
+          created_at: now,
+          updated_at: now,
+        },
+      ],
+      [
+        COMP_SUSPENDED_ID,
+        {
+          id: COMP_SUSPENDED_ID,
+          name: 'Beta Contractors',
+          slug: 'beta-contractors',
+          status: 'suspended',
+          status_reason: 'Billing hold',
+          status_updated_at: now,
+          status_updated_by: ADMIN_ID,
+          archived_at: null,
+          archived_by: null,
+          archive_reason: null,
+          created_by: BOSS_ID,
+          created_at: now,
+          updated_at: now,
+        },
+      ],
+      [
+        COMP_ARCHIVED_ID,
+        {
+          id: COMP_ARCHIVED_ID,
+          name: 'Gamma Legacy',
+          slug: 'gamma-legacy',
+          status: 'archived',
+          status_reason: 'Contract ended',
+          status_updated_at: now,
+          status_updated_by: ADMIN_ID,
+          archived_at: now,
+          archived_by: ADMIN_ID,
+          archive_reason: 'Contract ended',
+          created_by: BOSS_ID,
+          created_at: now,
+          updated_at: now,
+        },
+      ],
+    ]),
+    companyMembers: [
+      {
+        id: 'mem-boss',
+        company_id: COMP_ACTIVE_ID,
+        user_id: BOSS_ID,
+        role: 'boss',
+        status: 'active',
+        created_at: now,
+        updated_at: now,
+      },
+      {
+        id: 'mem-pm',
+        company_id: COMP_ACTIVE_ID,
+        user_id: PM_ID,
+        role: 'project_manager',
+        status: 'active',
+        created_at: now,
+        updated_at: now,
+      },
+    ] as any[],
+    profiles: [
+      {
+        id: BOSS_ID,
+        full_name: 'Alice Boss',
+        login_identifier: 'boss@alpha.test',
+        email: 'boss@alpha.test',
+        status: 'active',
+      },
+      {
+        id: PM_ID,
+        full_name: 'Bob PM',
+        login_identifier: 'pm@alpha.test',
+        email: 'pm@alpha.test',
+        status: 'active',
+      },
+    ],
+    sites: [] as any[],
+    onboardingRequests: [
+      {
+        id: 'req-1',
+        company_name: 'Delta Construction',
+        requested_slug: 'delta-construction',
+        boss_full_name: 'Dana Delta',
+        business_email: 'dana@delta.test',
+        phone_number: '+1-555-0100',
+        notes: 'New commercial contractor',
+        status: 'pending',
+        rejection_reason: null,
+        reviewed_by: null,
+        reviewed_at: null,
+        approved_at: null,
+        completed_at: null,
+        created_company_id: null,
+        created_boss_user_id: null,
+        created_at: now,
+        updated_at: now,
+      },
+    ],
+    onboardingTokens: [] as any[],
+    platformAuditLogs: [] as any[],
+    rpcCalls: [] as Array<{ fn: string; args: Record<string, any> }>,
+  };
+
+  function rowsForTable(table: string): any[] {
+    switch (table) {
+      case 'sitepoint_admins':
+        return Array.from(state.sitepointAdmins.values());
+      case 'companies':
+        return Array.from(state.companies.values());
+      case 'company_members':
+        return state.companyMembers;
+      case 'profiles':
+        return state.profiles;
+      case 'sites':
+        return state.sites;
+      case 'company_onboarding_requests':
+        return state.onboardingRequests;
+      case 'company_onboarding_tokens':
+        return state.onboardingTokens;
+      case 'platform_audit_logs':
+        return state.platformAuditLogs;
+      default:
+        return [];
+    }
+  }
+
+  function makeBuilder(table: string) {
+    const filters: Array<(row: any) => boolean> = [];
+    let selectOpts: any = {};
+    let rangeBounds: [number, number] | null = null;
+    let limitCount: number | null = null;
+    let orderSpec: { col: string; ascending: boolean } | null = null;
+
+    const executeSelect = () => {
+      let rows = rowsForTable(table).filter((r) => filters.every((fn) => fn(r)));
+      const totalCount = rows.length;
+      if (orderSpec) {
+        const { col, ascending } = orderSpec;
+        rows = [...rows].sort((a, b) => {
+          const av = String(a?.[col] ?? '');
+          const bv = String(b?.[col] ?? '');
+          return ascending ? av.localeCompare(bv) : bv.localeCompare(av);
+        });
+      }
+      if (rangeBounds) {
+        rows = rows.slice(rangeBounds[0], rangeBounds[1] + 1);
+      } else if (limitCount !== null) {
+        rows = rows.slice(0, limitCount);
+      }
+      return {
+        data: rows,
+        error: null,
+        count: selectOpts?.count === 'exact' ? totalCount : null,
+      };
+    };
+
+    const builder: any = {
+      select(_cols?: string, opts?: any) {
+        selectOpts = opts || {};
+        return builder;
+      },
+      eq(col: string, val: any) {
+        filters.push((r) => r?.[col] === val);
+        return builder;
+      },
+      in(col: string, vals: any[]) {
+        filters.push((r) => vals.includes(r?.[col]));
+        return builder;
+      },
+      order(col: string, opts?: { ascending?: boolean }) {
+        orderSpec = { col, ascending: opts?.ascending !== false };
+        return builder;
+      },
+      range(from: number, to: number) {
+        rangeBounds = [from, to];
+        return builder;
+      },
+      limit(n: number) {
+        limitCount = n;
+        return builder;
+      },
+      async maybeSingle() {
+        const res = executeSelect();
+        return { data: res.data[0] ?? null, error: null };
+      },
+      async single() {
+        const res = executeSelect();
+        if (!res.data[0]) {
+          return { data: null, error: { message: 'Not found' } };
+        }
+        return { data: res.data[0], error: null };
+      },
+      async insert(payload: any) {
+        const entries = Array.isArray(payload) ? payload : [payload];
+        for (const item of entries) {
+          if (table === 'platform_audit_logs') {
+            state.platformAuditLogs.push({
+              id: `audit-${state.platformAuditLogs.length + 1}`,
+              created_at: new Date().toISOString(),
+              ...item,
+            });
+          }
+        }
+        return { data: entries, error: null };
+      },
+      then(resolve: any, reject: any) {
+        return Promise.resolve(executeSelect()).then(resolve, reject);
+      },
+    };
+
+    return builder;
+  }
+
+  const supabase: any = {
+    auth: {
+      async getUser(token: string) {
+        const user = state.authUsersByToken.get(token);
+        if (!user) return { data: { user: null }, error: { message: 'Invalid token' } };
+        return { data: { user }, error: null };
+      },
+    },
+    from(table: string) {
+      return makeBuilder(table);
+    },
+    async rpc(fn: string, args: Record<string, any>) {
+      state.rpcCalls.push({ fn, args });
+      if (fn === 'update_company_status_atomic') {
+        const admin = state.sitepointAdmins.get(args.p_admin_user_id);
+        if (!admin || !admin.is_active) {
+          return { data: null, error: { message: 'FORBIDDEN: Active Super Admin required' } };
+        }
+        const comp = state.companies.get(args.p_company_id);
+        if (!comp) {
+          return { data: null, error: { message: 'COMPANY_NOT_FOUND' } };
+        }
+        const prev = comp.status;
+        comp.status = args.p_new_status;
+        comp.status_reason = args.p_reason;
+        comp.status_updated_at = new Date().toISOString();
+        comp.status_updated_by = args.p_admin_user_id;
+        const auditAction =
+          comp.status === 'suspended'
+            ? 'COMPANY_SUSPENDED'
+            : comp.status === 'archived'
+            ? 'COMPANY_ARCHIVED'
+            : prev === 'archived'
+            ? 'COMPANY_RESTORED'
+            : 'COMPANY_REACTIVATED';
+        return {
+          data: {
+            success: true,
+            auditAction,
+            company: {
+              id: comp.id,
+              name: comp.name,
+              slug: comp.slug,
+              status: comp.status,
+              statusReason: comp.status_reason,
+              statusUpdatedAt: comp.status_updated_at,
+              statusUpdatedBy: comp.status_updated_by,
+              archivedAt: comp.archived_at,
+              archivedBy: comp.archived_by,
+              archiveReason: comp.archive_reason,
+            },
+          },
+          error: null,
+        };
+      }
+      return { data: null, error: { message: `Unhandled RPC ${fn}` } };
+    },
+  };
+
+  return { supabase, state };
+}
+
+function extractCookiePair(setCookieHeader: string | null): string {
+  assert.ok(setCookieHeader, 'Expected Set-Cookie header to be present');
+  return setCookieHeader.split(';')[0];
+}
+
+function makeBindings(
+  supabase: any,
+  passwordHash: string,
+  extra: Partial<CloudflareBindings> = {}
+): CloudflareBindings {
+  return {
+    __mockSupabaseClient: supabase,
+    ENVIRONMENT: 'production',
+    SUPER_ADMIN_LOGIN_ID: TEST_LOGIN_ID,
+    SUPER_ADMIN_PASSWORD_HASH: passwordHash,
+    SUPER_ADMIN_SESSION_SECRET: TEST_SESSION_SECRET,
+    ...extra,
+  };
+}
+
+let cachedPbkdf2Hash = '';
+let cachedBcryptHash = '';
+
+test.before(async () => {
+  cachedPbkdf2Hash = await hashPasswordPbkdf2(TEST_PASSWORD, 100_000);
+  cachedBcryptHash = await hashPasswordBcrypt(TEST_PASSWORD, 10);
+});
+
+test.beforeEach(() => {
+  resetHonoRateLimits();
+  resetExpressRateLimits();
+  resetSuperAdminRevocationsForTests();
+});
+
+test('1. Password hash validation enforces strong salted bcrypt or PBKDF2-SHA256 only (fail-closed)', () => {
+  assert.equal(isSupportedStrongPasswordHash(cachedPbkdf2Hash), true);
+  assert.equal(isSupportedStrongPasswordHash(cachedBcryptHash), true);
+
+  // Reject plaintext, weak cost, weak iterations, malformed values
+  assert.equal(isSupportedStrongPasswordHash(TEST_PASSWORD), false);
+  assert.equal(isSupportedStrongPasswordHash(''), false);
+  assert.equal(isSupportedStrongPasswordHash('$2b$08$' + 'a'.repeat(53)), false);
+  assert.equal(isSupportedStrongPasswordHash('pbkdf2_sha256$10000$aaaaaaaaaaaaaaaaaaaaaa$aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'), false);
+  assert.equal(isSupportedStrongPasswordHash('sha256$deadbeef'), false);
+});
+
+test('2. Hono: Plaintext password hash or short session secret fails closed with 503', async () => {
+  const { supabase } = createMockSupabase();
+
+  const plaintextRes = await honoApp.request(
+    'https://sitepoint.pages.dev/api/super-admin/login',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '203.0.113.10' },
+      body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: TEST_PASSWORD }),
+    },
+    makeBindings(supabase, TEST_PASSWORD)
+  );
+  assert.equal(plaintextRes.status, 503);
+  const plaintextBody = await plaintextRes.json();
+  assert.equal(plaintextBody.code, 'SUPER_ADMIN_NOT_CONFIGURED');
+  assert.equal(plaintextRes.headers.get('set-cookie'), null);
+
+  const shortSecretRes = await honoApp.request(
+    'https://sitepoint.pages.dev/api/super-admin/login',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '203.0.113.11' },
+      body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: TEST_PASSWORD }),
+    },
+    makeBindings(supabase, cachedPbkdf2Hash, { SUPER_ADMIN_SESSION_SECRET: 'too-short' })
+  );
+  assert.equal(shortSecretRes.status, 503);
+  const shortSecretBody = await shortSecretRes.json();
+  assert.equal(shortSecretBody.code, 'SUPER_ADMIN_NOT_CONFIGURED');
+});
+
+test('3. Hono: Correct Login ID + password succeeds with PBKDF2-SHA256 & sets hardened HttpOnly Secure SameSite=Strict cookie', async () => {
+  const { supabase, state } = createMockSupabase();
+  const bindings = makeBindings(supabase, cachedPbkdf2Hash);
+
+  const res = await honoApp.request(
+    'https://sitepoint.pages.dev/api/super-admin/login',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'cf-connecting-ip': '203.0.113.20',
+        'user-agent': 'SITEPOINT-Test/1.0',
+      },
+      body: JSON.stringify({
+        loginId: `  ${TEST_LOGIN_ID.toUpperCase()}  `,
+        password: TEST_PASSWORD,
+      }),
+    },
+    bindings
+  );
+
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('cache-control'), 'no-store');
+
+  const setCookie = res.headers.get('set-cookie');
+  assert.ok(setCookie, 'Set-Cookie header must be sent on successful login');
+  assert.ok(setCookie.startsWith(`${SUPER_ADMIN_SESSION_COOKIE}=`));
+  assert.ok(setCookie.includes('HttpOnly'), 'Cookie must be HttpOnly');
+  assert.ok(setCookie.includes('Secure'), 'Cookie must be Secure on HTTPS/production');
+  assert.ok(setCookie.includes('SameSite=Strict'), 'Cookie must use SameSite=Strict');
+  assert.ok(setCookie.includes('Path=/'), 'Cookie must scope Path=/');
+  assert.match(setCookie, /Max-Age=\d+/);
+
+  const body = await res.json();
+  const serialized = JSON.stringify(body);
+  assert.equal(body.authenticated, true);
+  assert.equal(body.isSuperAdmin, true);
+  assert.equal(body.authMethod, 'super_admin_cookie');
+  assert.equal(body.user.id, ADMIN_ID);
+  assert.equal(body.membership, null);
+
+  // Never leak credentials, hashes, or signing secrets
+  assert.equal(serialized.includes(TEST_PASSWORD), false);
+  assert.equal(serialized.includes(cachedPbkdf2Hash), false);
+  assert.equal(serialized.includes(TEST_SESSION_SECRET), false);
+
+  // Audit log recorded
+  assert.equal(
+    state.platformAuditLogs.some((l) => l.action === 'SUPER_ADMIN_LOGIN_SUCCESS' && l.actor_user_id === ADMIN_ID),
+    true
+  );
+
+  // Use cookie across ALL Super Admin endpoints
+  const cookiePair = extractCookiePair(setCookie);
+
+  const sessionRes = await honoApp.request(
+    'https://sitepoint.pages.dev/api/super-admin/session',
+    { method: 'GET', headers: { cookie: cookiePair, 'cf-connecting-ip': '203.0.113.20' } },
+    bindings
+  );
+  assert.equal(sessionRes.status, 200);
+  const sessionBody = await sessionRes.json();
+  assert.equal(sessionBody.authenticated, true);
+  assert.equal(sessionBody.isSuperAdmin, true);
+  assert.equal(sessionBody.user.id, ADMIN_ID);
+
+  const companiesRes = await honoApp.request(
+    'https://sitepoint.pages.dev/api/admin/companies',
+    { method: 'GET', headers: { cookie: cookiePair } },
+    bindings
+  );
+  assert.equal(companiesRes.status, 200);
+  const companiesBody = await companiesRes.json();
+  assert.equal(companiesBody.companies.length, 3);
+
+  const onboardingRes = await honoApp.request(
+    'https://sitepoint.pages.dev/api/admin/onboarding/requests',
+    { method: 'GET', headers: { cookie: cookiePair } },
+    bindings
+  );
+  assert.equal(onboardingRes.status, 200);
+  const onboardingBody = await onboardingRes.json();
+  assert.equal(onboardingBody.requests.length, 1);
+
+  const auditRes = await honoApp.request(
+    'https://sitepoint.pages.dev/api/admin/audit-logs',
+    { method: 'GET', headers: { cookie: cookiePair } },
+    bindings
+  );
+  assert.equal(auditRes.status, 200);
+
+  // Verify Migration 00020 status transition RPC works via cookie session with verified sitepoint_admins.user_id
+  const suspendRes = await honoApp.request(
+    `https://sitepoint.pages.dev/api/admin/companies/${COMP_ACTIVE_ID}/status`,
+    {
+      method: 'PATCH',
+      headers: {
+        cookie: cookiePair,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        status: 'suspended',
+        reason: 'Mocked compliance review hold',
+      }),
+    },
+    bindings
+  );
+  assert.equal(suspendRes.status, 200);
+  assert.equal(state.rpcCalls.length, 1);
+  assert.equal(state.rpcCalls[0].fn, 'update_company_status_atomic');
+  assert.equal(state.rpcCalls[0].args.p_admin_user_id, ADMIN_ID);
+});
+
+test('4. Hono: Correct Login ID + password also succeeds with salted bcrypt ($2b$) hash', async () => {
+  const { supabase } = createMockSupabase();
+  const bindings = makeBindings(supabase, cachedBcryptHash);
+
+  const res = await honoApp.request(
+    'https://sitepoint.pages.dev/api/super-admin/login',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '203.0.113.21' },
+      body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: TEST_PASSWORD }),
+    },
+    bindings
+  );
+
+  assert.equal(res.status, 200);
+  const setCookie = res.headers.get('set-cookie');
+  assert.ok(setCookie && setCookie.includes('HttpOnly') && setCookie.includes('Secure'));
+});
+
+test('5. Hono: Incorrect password and incorrect Login ID return identical generic 401 without Set-Cookie', async () => {
+  const { supabase, state } = createMockSupabase();
+  const bindings = makeBindings(supabase, cachedPbkdf2Hash);
+
+  const wrongPasswordRes = await honoApp.request(
+    'https://sitepoint.pages.dev/api/super-admin/login',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '203.0.113.30' },
+      body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: 'WrongPassword!123' }),
+    },
+    bindings
+  );
+  assert.equal(wrongPasswordRes.status, 401);
+  assert.equal(wrongPasswordRes.headers.get('set-cookie'), null);
+  const wrongPasswordBody = await wrongPasswordRes.json();
+
+  const wrongLoginIdRes = await honoApp.request(
+    'https://sitepoint.pages.dev/api/super-admin/login',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '203.0.113.31' },
+      body: JSON.stringify({ loginId: 'nonexistent-admin', password: TEST_PASSWORD }),
+    },
+    bindings
+  );
+  assert.equal(wrongLoginIdRes.status, 401);
+  assert.equal(wrongLoginIdRes.headers.get('set-cookie'), null);
+  const wrongLoginIdBody = await wrongLoginIdRes.json();
+
+  // Anti-enumeration: identical error response shape & message
+  assert.deepEqual(wrongPasswordBody, wrongLoginIdBody);
+  assert.equal(wrongPasswordBody.error, 'Invalid credentials.');
+  assert.equal(wrongPasswordBody.code, 'INVALID_CREDENTIALS');
+
+  const failedLogs = state.platformAuditLogs.filter((l) => l.action === 'SUPER_ADMIN_LOGIN_FAILED');
+  assert.equal(failedLogs.length, 2);
+});
+
+test('6. Hono: Expired session and tampered session cookies are rejected with 401', async () => {
+  const { supabase } = createMockSupabase();
+  const bindings = makeBindings(supabase, cachedPbkdf2Hash);
+
+  const expired = await createSuperAdminSessionToken({
+    adminUserId: ADMIN_ID,
+    loginId: TEST_LOGIN_ID,
+    secret: TEST_SESSION_SECRET,
+    ttlSeconds: 300,
+    nowMs: Date.now() - 10 * 60 * 1000, // Issued 10 minutes ago, expired 5 minutes ago
+  });
+
+  const expiredCookie = `${SUPER_ADMIN_SESSION_COOKIE}=${expired.token}`;
+
+  const sessionRes = await honoApp.request(
+    'https://sitepoint.pages.dev/api/super-admin/session',
+    { method: 'GET', headers: { cookie: expiredCookie } },
+    bindings
+  );
+  assert.equal(sessionRes.status, 401);
+  const sessionBody = await sessionRes.json();
+  assert.equal(sessionBody.code, 'SESSION_EXPIRED');
+  const clearedHeader = sessionRes.headers.get('set-cookie');
+  assert.ok(clearedHeader && clearedHeader.includes('Max-Age=0'));
+
+  const companiesRes = await honoApp.request(
+    'https://sitepoint.pages.dev/api/admin/companies',
+    { method: 'GET', headers: { cookie: expiredCookie } },
+    bindings
+  );
+  assert.equal(companiesRes.status, 401);
+
+  // Tampered signature
+  const valid = await createSuperAdminSessionToken({
+    adminUserId: ADMIN_ID,
+    loginId: TEST_LOGIN_ID,
+    secret: TEST_SESSION_SECRET,
+  });
+  const tamperedToken = valid.token.slice(0, -4) + 'AAAA';
+  const tamperedRes = await honoApp.request(
+    'https://sitepoint.pages.dev/api/admin/companies',
+    { method: 'GET', headers: { cookie: `${SUPER_ADMIN_SESSION_COOKIE}=${tamperedToken}` } },
+    bindings
+  );
+  assert.equal(tamperedRes.status, 401);
+});
+
+test('7. Hono: Logout clears cookie and revokes jti immediately (both isolate memory & KV persistence)', async () => {
+  const { supabase, state } = createMockSupabase();
+  const mockKv = createMockKv();
+  const bindings = makeBindings(supabase, cachedPbkdf2Hash, { RATE_LIMIT_KV: mockKv });
+
+  const loginRes = await honoApp.request(
+    'https://sitepoint.pages.dev/api/super-admin/login',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '203.0.113.40' },
+      body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: TEST_PASSWORD }),
+    },
+    bindings
+  );
+  assert.equal(loginRes.status, 200);
+  const cookiePair = extractCookiePair(loginRes.headers.get('set-cookie'));
+
+  const logoutRes = await honoApp.request(
+    'https://sitepoint.pages.dev/api/super-admin/logout',
+    { method: 'POST', headers: { cookie: cookiePair, 'cf-connecting-ip': '203.0.113.40' } },
+    bindings
+  );
+  assert.equal(logoutRes.status, 200);
+  const clearCookie = logoutRes.headers.get('set-cookie');
+  assert.ok(clearCookie, 'Logout must send Set-Cookie clearing header');
+  assert.ok(clearCookie.includes('Max-Age=0'));
+  assert.ok(clearCookie.includes('HttpOnly'));
+  assert.ok(clearCookie.includes('SameSite=Strict'));
+  assert.ok(clearCookie.includes('Secure'));
+  assert.equal(
+    state.platformAuditLogs.some((l) => l.action === 'SUPER_ADMIN_LOGOUT'),
+    true
+  );
+
+  // Replay immediately rejected (isolate memory)
+  const replayRes1 = await honoApp.request(
+    'https://sitepoint.pages.dev/api/admin/companies',
+    { method: 'GET', headers: { cookie: cookiePair } },
+    bindings
+  );
+  assert.equal(replayRes1.status, 401);
+  const replayBody1 = await replayRes1.json();
+  assert.equal(replayBody1.code, 'SESSION_REVOKED');
+
+  // Simulate cold isolate restart (clear in-memory cache, keep KV) — replay still rejected via KV!
+  resetSuperAdminRevocationsForTests();
+  const replayRes2 = await honoApp.request(
+    'https://sitepoint.pages.dev/api/super-admin/session',
+    { method: 'GET', headers: { cookie: cookiePair } },
+    bindings
+  );
+  assert.equal(replayRes2.status, 401);
+  const replayBody2 = await replayRes2.json();
+  assert.equal(replayBody2.code, 'SESSION_REVOKED');
+});
+
+test('8. Hono: Deactivating sitepoint_admins record blocks even a valid Super Admin cookie', async () => {
+  const { supabase, state } = createMockSupabase();
+  const bindings = makeBindings(supabase, cachedPbkdf2Hash);
+
+  const loginRes = await honoApp.request(
+    'https://sitepoint.pages.dev/api/super-admin/login',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '203.0.113.45' },
+      body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: TEST_PASSWORD }),
+    },
+    bindings
+  );
+  const cookiePair = extractCookiePair(loginRes.headers.get('set-cookie'));
+
+  // Deactivate admin in database
+  state.sitepointAdmins.get(ADMIN_ID).is_active = false;
+
+  const blockedRes = await honoApp.request(
+    'https://sitepoint.pages.dev/api/admin/companies',
+    { method: 'GET', headers: { cookie: cookiePair } },
+    bindings
+  );
+  assert.equal(blockedRes.status, 403);
+  const blockedBody = await blockedRes.json();
+  assert.equal(blockedBody.code, 'UNAUTHORIZED_ADMIN');
+});
+
+test('9. Hono: Normal company users (Boss/PM) and unauthenticated callers cannot access Super Admin APIs', async () => {
+  const { supabase } = createMockSupabase();
+  const bindings = makeBindings(supabase, cachedPbkdf2Hash);
+
+  const protectedEndpoints = [
+    '/api/admin/companies',
+    '/api/admin/onboarding/requests',
+    '/api/admin/audit-logs',
+  ];
+
+  // Unauthenticated caller -> 401 everywhere
+  const unauthSession = await honoApp.request(
+    'https://sitepoint.pages.dev/api/super-admin/session',
+    { method: 'GET' },
+    bindings
+  );
+  assert.equal(unauthSession.status, 401);
+
+  for (const endpoint of protectedEndpoints) {
+    const unauthRes = await honoApp.request(`https://sitepoint.pages.dev${endpoint}`, { method: 'GET' }, bindings);
+    assert.equal(unauthRes.status, 401, `Expected 401 for unauthenticated ${endpoint}`);
+  }
+
+  // Boss & PM Supabase JWT -> 403 on all /api/admin/* endpoints and 401 on /api/super-admin/session
+  for (const token of ['token-boss', 'token-pm']) {
+    const saSession = await honoApp.request(
+      'https://sitepoint.pages.dev/api/super-admin/session',
+      { method: 'GET', headers: { Authorization: `Bearer ${token}` } },
+      bindings
+    );
+    assert.equal(saSession.status, 401);
+
+    for (const endpoint of protectedEndpoints) {
+      const res = await honoApp.request(
+        `https://sitepoint.pages.dev${endpoint}`,
+        { method: 'GET', headers: { Authorization: `Bearer ${token}` } },
+        bindings
+      );
+      assert.equal(res.status, 403, `Expected 403 for ${token} on ${endpoint}`);
+    }
+  }
+});
+
+test('10. Hono: Suspended and archived company protections for tenant users remain unchanged', async () => {
+  const { supabase, state } = createMockSupabase();
+  const bindings = makeBindings(supabase, cachedPbkdf2Hash);
+
+  const makeMockContext = (token: string) =>
+    ({
+      env: bindings,
+      req: {
+        header: (name: string) =>
+          name.toLowerCase() === 'authorization' ? `Bearer ${token}` : undefined,
+      },
+    }) as any;
+
+  // Active company -> allowed
+  const activeResult = await verifyHonoActiveSession(makeMockContext('token-boss'));
+  assert.equal(activeResult.success, true);
+
+  // Move Boss membership to suspended company -> blocked 403 COMPANY_SUSPENDED
+  state.companyMembers[0].company_id = COMP_SUSPENDED_ID;
+  const suspendedResult = await verifyHonoActiveSession(makeMockContext('token-boss'));
+  assert.equal(suspendedResult.success, false);
+  assert.equal(suspendedResult.status, 403);
+  assert.equal(suspendedResult.code, 'COMPANY_SUSPENDED');
+
+  // Move Boss membership to archived company -> blocked 403 COMPANY_ARCHIVED
+  state.companyMembers[0].company_id = COMP_ARCHIVED_ID;
+  const archivedResult = await verifyHonoActiveSession(makeMockContext('token-boss'));
+  assert.equal(archivedResult.success, false);
+  assert.equal(archivedResult.status, 403);
+  assert.equal(archivedResult.code, 'COMPANY_ARCHIVED');
+});
+
+test('11. Hono: Login rate limiting enforces brute-force protection (429 + Retry-After after 5 attempts)', async () => {
+  const { supabase } = createMockSupabase();
+  const bindings = makeBindings(supabase, cachedPbkdf2Hash);
+  const attackerIp = '198.51.100.77';
+
+  for (let i = 0; i < 5; i += 1) {
+    const res = await honoApp.request(
+      'https://sitepoint.pages.dev/api/super-admin/login',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': attackerIp },
+        body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: `wrong-${i}` }),
+      },
+      bindings
+    );
+    assert.equal(res.status, 401, `Attempt ${i + 1} should return 401`);
+  }
+
+  // 6th attempt even with CORRECT password must be rate-limited (429)
+  const blocked = await honoApp.request(
+    'https://sitepoint.pages.dev/api/super-admin/login',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': attackerIp },
+      body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: TEST_PASSWORD }),
+    },
+    bindings
+  );
+  assert.equal(blocked.status, 429);
+  assert.ok(blocked.headers.get('retry-after'));
+  const body = await blocked.json();
+  assert.equal(body.code, 'RATE_LIMITED');
+});
+
+test('12. Express parity: Super Admin login, cookie attributes, /api/admin/companies access, logout revocation, and Boss denial', async () => {
+  const { supabase } = createMockSupabase();
+  const bindings = makeBindings(supabase, cachedPbkdf2Hash);
+
+  const expressApp = express();
+  expressApp.use(express.json());
+  expressApp.use('/api', createSuperAdminAuthRouter(supabase, bindings));
+  expressApp.use('/api', createAdminCompaniesRouter(supabase, bindings));
+
+  const server = http.createServer(expressApp);
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address() as { port: number };
+  const baseUrl = `http://127.0.0.1:${address.port}`;
+
+  try {
+    const loginRes = await fetch(`${baseUrl}/api/super-admin/login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-forwarded-proto': 'https',
+      },
+      body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: TEST_PASSWORD }),
+    });
+    assert.equal(loginRes.status, 200);
+    const setCookie = loginRes.headers.get('set-cookie');
+    assert.ok(setCookie && setCookie.includes('HttpOnly') && setCookie.includes('SameSite=Strict') && setCookie.includes('Secure'));
+
+    const cookiePair = extractCookiePair(setCookie);
+
+    const companiesRes = await fetch(`${baseUrl}/api/admin/companies`, {
+      headers: { cookie: cookiePair },
+    });
+    assert.equal(companiesRes.status, 200);
+
+    // Normal Boss JWT denied on Express too
+    const bossRes = await fetch(`${baseUrl}/api/admin/companies`, {
+      headers: { Authorization: 'Bearer token-boss' },
+    });
+    assert.equal(bossRes.status, 403);
+
+    // Logout revokes session on Express too
+    const logoutRes = await fetch(`${baseUrl}/api/super-admin/logout`, {
+      method: 'POST',
+      headers: { cookie: cookiePair, 'x-forwarded-proto': 'https' },
+    });
+    assert.equal(logoutRes.status, 200);
+    const clearCookie = logoutRes.headers.get('set-cookie');
+    assert.ok(clearCookie && clearCookie.includes('Max-Age=0'));
+
+    const replayRes = await fetch(`${baseUrl}/api/admin/companies`, {
+      headers: { cookie: cookiePair },
+    });
+    assert.equal(replayRes.status, 401);
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+});
+
+test('13. Static security audit: No Super Admin secrets in frontend bundle and no Web Storage password persistence', () => {
+  const rootDir = process.cwd();
+  const srcDir = path.join(rootDir, 'src');
+
+  const collectFiles = (dir: string): string[] => {
+    const results: string[] = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        results.push(...collectFiles(fullPath));
+      } else if (/\.(ts|tsx|js|jsx)$/.test(entry.name)) {
+        results.push(fullPath);
+      }
+    }
+    return results;
+  };
+
+  const forbiddenFrontendSymbols = [
+    'SUPER_ADMIN_LOGIN_ID',
+    'SUPER_ADMIN_PASSWORD_HASH',
+    'SUPER_ADMIN_SESSION_SECRET',
+    'VITE_SUPER_ADMIN',
+  ];
+
+  const frontendFiles = [...collectFiles(srcDir), path.join(rootDir, 'vite.config.ts')];
+  for (const filePath of frontendFiles) {
+    const content = fs.readFileSync(filePath, 'utf8');
+    for (const symbol of forbiddenFrontendSymbols) {
+      assert.equal(
+        content.includes(symbol),
+        false,
+        `Frontend file ${path.relative(rootDir, filePath)} must never reference ${symbol}`
+      );
+    }
+  }
+
+  const loginPageSource = fs.readFileSync(
+    path.join(rootDir, 'src/components/admin/SuperAdminLoginPage.tsx'),
+    'utf8'
+  );
+  assert.equal(loginPageSource.includes('localStorage'), false, 'SuperAdminLoginPage must not use localStorage');
+  assert.equal(loginPageSource.includes('sessionStorage'), false, 'SuperAdminLoginPage must not use sessionStorage');
+});
+
+test('14. Hono: Accepts accidentally quoted env secrets, $2y$ bcrypt hashes, and standard Base64 PBKDF2-SHA256 hashes', async () => {
+  const { supabase } = createMockSupabase();
+  const nodeCrypto = await import('node:crypto');
+
+  // 1. Quoted PBKDF2 hash with standard Base64 padding
+  const salt = nodeCrypto.randomBytes(16);
+  const derived = nodeCrypto.pbkdf2Sync(TEST_PASSWORD, salt, 100_000, 32, 'sha256');
+  const stdB64Pbkdf2 = `pbkdf2_sha256$100000$${salt.toString('base64')}$${derived.toString('base64')}`;
+
+  const quotedRes = await honoApp.request(
+    'https://sitepoint.pages.dev/api/super-admin/login',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '203.0.113.90' },
+      body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: TEST_PASSWORD }),
+    },
+    makeBindings(supabase, `"${stdB64Pbkdf2}"`, {
+      SUPER_ADMIN_LOGIN_ID: `'${TEST_LOGIN_ID}'`,
+      SUPER_ADMIN_SESSION_SECRET: `"${TEST_SESSION_SECRET}"`,
+    })
+  );
+  assert.equal(quotedRes.status, 200);
+
+  // 2. $2y$ bcrypt variant (commonly emitted by external bcrypt generators)
+  const hash2y = cachedBcryptHash.replace(/^\$2[ab]\$/, '$2y$');
+  const bcrypt2yRes = await honoApp.request(
+    'https://sitepoint.pages.dev/api/super-admin/login',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '203.0.113.91' },
+      body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: TEST_PASSWORD }),
+    },
+    makeBindings(supabase, hash2y)
+  );
+  assert.equal(bcrypt2yRes.status, 200);
+});
+
+test('15. Hono: Crypto runtime failures (e.g. Cloudflare Workers PBKDF2 >100k NotSupportedError) return 503 instead of misleading 401', async () => {
+  const { supabase } = createMockSupabase();
+  const nodeCrypto = await import('node:crypto');
+  const salt = nodeCrypto.randomBytes(16);
+  const derived = nodeCrypto.pbkdf2Sync(TEST_PASSWORD, salt, 200_000, 32, 'sha256');
+  const highIterHash = `pbkdf2_sha256$200000$${salt.toString('base64url')}$${derived.toString('base64url')}`;
+
+  const originalDeriveBits = crypto.subtle.deriveBits.bind(crypto.subtle);
+  (crypto.subtle as any).deriveBits = async () => {
+    const err = new Error('PBKDF2 iterations above 100000 are not supported.');
+    err.name = 'NotSupportedError';
+    throw err;
+  };
+
+  try {
+    const res = await honoApp.request(
+      'https://sitepoint.pages.dev/api/super-admin/login',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '203.0.113.92' },
+        body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: TEST_PASSWORD }),
+      },
+      makeBindings(supabase, highIterHash)
+    );
+    assert.equal(res.status, 503);
+    const body = await res.json();
+    assert.equal(body.code, 'PBKDF2_RUNTIME_ERROR');
+    assert.match(body.error, /100,000/);
+  } finally {
+    (crypto.subtle as any).deriveBits = originalDeriveBits;
+  }
+});
+
+

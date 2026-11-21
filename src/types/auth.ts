@@ -114,6 +114,8 @@ export interface RegisterBossResponse {
 export interface AuthSessionState {
   authenticated: boolean;
   isSuperAdmin?: boolean;
+  authMethod?: 'super_admin_cookie' | 'supabase_jwt';
+  sessionExpiresAt?: string;
   companyAccessBlocked?: boolean;
   accessToken?: string;
   user: {
