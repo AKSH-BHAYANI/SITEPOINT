@@ -18,6 +18,7 @@ import {
   buildSuperAdminSessionCookie,
   createSuperAdminSessionToken,
   getSuperAdminAuthConfig,
+  getSuperAdminConfigDiagnostics,
   isSecureRequest,
   parseCookieHeader,
   resolveConfiguredSuperAdminRecord,
@@ -116,7 +117,12 @@ superAdminAuthRoute.post('/super-admin/login', async (c) => {
 
     const cfgResult = getSuperAdminAuthConfig(c.env);
     if (!cfgResult.configured) {
-      console.error('[SITEPOINT_SUPER_ADMIN] Auth not configured:', cfgResult.reason);
+      const diagnostics = getSuperAdminConfigDiagnostics(c.env);
+      console.error(
+        '[SITEPOINT_SUPER_ADMIN] Auth not configured:',
+        cfgResult.reason,
+        JSON.stringify(diagnostics)
+      );
       return c.json(
         {
           error: 'Super Admin authentication is not configured on this server.',

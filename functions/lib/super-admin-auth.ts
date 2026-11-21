@@ -67,10 +67,81 @@ const revokedSessions = new Map<string, number>();
 function getEnvValue(key: keyof CloudflareBindings, bindings?: CloudflareBindings): string | undefined {
   const bound = bindings?.[key];
   if (typeof bound === 'string') return bound;
+  const rawEventEnv = (bindings as any)?.eventContext?.env;
+  if (rawEventEnv && typeof rawEventEnv[key as string] === 'string') {
+    return rawEventEnv[key as string];
+  }
   if (typeof process !== 'undefined' && typeof process.env?.[key as string] === 'string') {
     return process.env[key as string];
   }
   return undefined;
+}
+
+export interface SuperAdminConfigDiagnostics {
+  loginIdConfigured: boolean;
+  passwordHashConfigured: boolean;
+  sessionSecretConfigured: boolean;
+  supabaseUrlConfigured: boolean;
+  serviceRoleKeyConfigured: boolean;
+  runtime: 'cloudflare-pages' | 'other';
+  sessionSecretMeetsMinLength: boolean;
+  passwordHashFormatValid: boolean;
+  failureCategory:
+    | 'ok'
+    | 'missing_bindings'
+    | 'session_secret_too_short'
+    | 'unsupported_password_hash_format';
+}
+
+export function detectRuntimeKind(bindings?: CloudflareBindings): 'cloudflare-pages' | 'other' {
+  if ((bindings as any)?.eventContext) {
+    return 'cloudflare-pages';
+  }
+  if (typeof navigator !== 'undefined' && navigator?.userAgent === 'Cloudflare-Workers') {
+    return 'cloudflare-pages';
+  }
+  return 'other';
+}
+
+export function getSuperAdminConfigDiagnostics(
+  bindings?: CloudflareBindings
+): SuperAdminConfigDiagnostics {
+  const loginId = normalizeEnvSecretValue(getEnvValue('SUPER_ADMIN_LOGIN_ID', bindings));
+  const passwordHash = normalizeEnvSecretValue(getEnvValue('SUPER_ADMIN_PASSWORD_HASH', bindings));
+  const sessionSecret = normalizeEnvSecretValue(getEnvValue('SUPER_ADMIN_SESSION_SECRET', bindings));
+  const supabaseUrl = normalizeEnvSecretValue(
+    getEnvValue('SUPABASE_URL', bindings) || getEnvValue('VITE_SUPABASE_URL', bindings)
+  );
+  const serviceRoleKey = normalizeEnvSecretValue(getEnvValue('SUPABASE_SERVICE_ROLE_KEY', bindings));
+
+  const loginIdConfigured = loginId.length > 0;
+  const passwordHashConfigured = passwordHash.length > 0;
+  const sessionSecretConfigured = sessionSecret.length > 0;
+  const supabaseUrlConfigured = supabaseUrl.length > 0;
+  const serviceRoleKeyConfigured = serviceRoleKey.length > 0;
+  const sessionSecretMeetsMinLength = sessionSecret.length >= MIN_SECRET_LENGTH;
+  const passwordHashFormatValid = isSupportedStrongPasswordHash(passwordHash);
+
+  let failureCategory: SuperAdminConfigDiagnostics['failureCategory'] = 'ok';
+  if (!loginIdConfigured || !passwordHashConfigured || !sessionSecretConfigured) {
+    failureCategory = 'missing_bindings';
+  } else if (!sessionSecretMeetsMinLength) {
+    failureCategory = 'session_secret_too_short';
+  } else if (!passwordHashFormatValid) {
+    failureCategory = 'unsupported_password_hash_format';
+  }
+
+  return {
+    loginIdConfigured,
+    passwordHashConfigured,
+    sessionSecretConfigured,
+    supabaseUrlConfigured,
+    serviceRoleKeyConfigured,
+    runtime: detectRuntimeKind(bindings),
+    sessionSecretMeetsMinLength,
+    passwordHashFormatValid,
+    failureCategory,
+  };
 }
 
 export function isProductionRuntime(bindings?: CloudflareBindings): boolean {

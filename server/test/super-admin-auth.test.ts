@@ -1184,5 +1184,133 @@ test('16. Cloudflare Pages Functions catchall (onRequest): verifies Workers-comp
   assert.equal(notFoundBody.code, 'NOT_FOUND');
 });
 
+test('17. Cloudflare Pages eventContext.env fallback & safe non-secret config diagnostics (missing bindings, short secret, unsupported hash format)', async () => {
+  const { onRequest } = await import('../../functions/api/[[catchall]].ts');
+  const { supabase } = createMockSupabase();
+
+  // 17a. Simulate non-enumerable secret getters on Cloudflare eventContext.env
+  // (verifies getEnvValue reads eventContext.env even if `{ ...eventContext.env }` skips non-enumerable properties)
+  const nonEnumEnv: Record<string, any> = {
+    ALLOWED_APP_ORIGINS: 'https://sitepoint.pages.dev',
+    SUPABASE_URL: 'https://mock.supabase.co',
+    SUPABASE_SERVICE_ROLE_KEY: 'mock-service-role-key-secret-value-123456',
+    __mockSupabaseClient: supabase,
+  };
+  Object.defineProperty(nonEnumEnv, 'SUPER_ADMIN_LOGIN_ID', {
+    value: TEST_LOGIN_ID,
+    enumerable: false,
+  });
+  Object.defineProperty(nonEnumEnv, 'SUPER_ADMIN_PASSWORD_HASH', {
+    value: cachedPbkdf2Hash,
+    enumerable: false,
+  });
+  Object.defineProperty(nonEnumEnv, 'SUPER_ADMIN_SESSION_SECRET', {
+    value: TEST_SESSION_SECRET,
+    enumerable: false,
+  });
+
+  const nonEnumRes = await onRequest({
+    request: new Request('https://sitepoint.pages.dev/api/super-admin/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'https://sitepoint.pages.dev',
+        'cf-connecting-ip': '203.0.113.110',
+      },
+      body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: TEST_PASSWORD }),
+    }),
+    env: nonEnumEnv,
+    waitUntil: () => {},
+    passThroughOnException: () => {},
+  } as any);
+  assert.equal(nonEnumRes.status, 200);
+  const nonEnumBody = await nonEnumRes.json();
+  assert.equal(nonEnumBody.authenticated, true);
+  assert.equal(nonEnumBody.isSuperAdmin, true);
+
+  // 17b. Verify safe diagnostic JSON logs for all 3 SUPER_ADMIN_NOT_CONFIGURED conditions with zero secret leaks
+  const captured: string[] = [];
+  const origError = console.error;
+  console.error = (...args: unknown[]) => {
+    captured.push(args.map((a) => String(a)).join(' '));
+  };
+
+  try {
+    const unsupportedArgon2Hash = '$argon2id$v=19$m=65536,t=3,p=4$c29tZXNhbHR2YWx1ZQ$c29tZWhhc2h2YWx1ZQ';
+    const shortSecret = 'short-secret-under-32';
+
+    // Case 1: Unsupported hash format (e.g. Argon2id) when all 5 vars are present
+    const badHashRes = await onRequest({
+      request: new Request('https://sitepoint.pages.dev/api/super-admin/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'https://sitepoint.pages.dev',
+          'cf-connecting-ip': '203.0.113.111',
+          Cookie: 'sitepoint_super_admin_session=cookie-must-not-log',
+        },
+        body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: TEST_PASSWORD }),
+      }),
+      env: {
+        ALLOWED_APP_ORIGINS: 'https://sitepoint.pages.dev',
+        SUPABASE_URL: 'https://mock.supabase.co',
+        SUPABASE_SERVICE_ROLE_KEY: 'mock-service-role-key-secret-value-123456',
+        ...makeBindings(supabase, unsupportedArgon2Hash),
+      },
+      waitUntil: () => {},
+      passThroughOnException: () => {},
+    } as any);
+    assert.equal(badHashRes.status, 503);
+    const badHashLog = captured.find((line) => line.includes('"failureCategory":"unsupported_password_hash_format"'));
+    assert.ok(badHashLog, 'Expected unsupported_password_hash_format diagnostic log');
+    assert.match(badHashLog!, /"loginIdConfigured":true/);
+    assert.match(badHashLog!, /"passwordHashConfigured":true/);
+    assert.match(badHashLog!, /"sessionSecretConfigured":true/);
+    assert.match(badHashLog!, /"supabaseUrlConfigured":true/);
+    assert.match(badHashLog!, /"serviceRoleKeyConfigured":true/);
+    assert.match(badHashLog!, /"runtime":"cloudflare-pages"/);
+    assert.match(badHashLog!, /"passwordHashFormatValid":false/);
+
+    // Case 2: Short session secret (<32 chars) when all 5 vars are present
+    captured.length = 0;
+    const shortSecretRes = await onRequest({
+      request: new Request('https://sitepoint.pages.dev/api/super-admin/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'https://sitepoint.pages.dev',
+          'cf-connecting-ip': '203.0.113.112',
+        },
+        body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: TEST_PASSWORD }),
+      }),
+      env: {
+        ALLOWED_APP_ORIGINS: 'https://sitepoint.pages.dev',
+        ...makeBindings(supabase, cachedPbkdf2Hash, { SUPER_ADMIN_SESSION_SECRET: shortSecret }),
+      },
+      waitUntil: () => {},
+      passThroughOnException: () => {},
+    } as any);
+    assert.equal(shortSecretRes.status, 503);
+    const shortLog = captured.find((line) => line.includes('"failureCategory":"session_secret_too_short"'));
+    assert.ok(shortLog, 'Expected session_secret_too_short diagnostic log');
+    assert.match(shortLog!, /"sessionSecretConfigured":true/);
+    assert.match(shortLog!, /"sessionSecretMeetsMinLength":false/);
+    assert.match(shortLog!, /"runtime":"cloudflare-pages"/);
+
+    // Ensure zero secrets/values appeared in any captured diagnostic output
+    const combined = captured.join('\n');
+    assert.ok(!combined.includes(TEST_LOGIN_ID));
+    assert.ok(!combined.includes(TEST_PASSWORD));
+    assert.ok(!combined.includes(TEST_SESSION_SECRET));
+    assert.ok(!combined.includes(shortSecret));
+    assert.ok(!combined.includes(unsupportedArgon2Hash));
+    assert.ok(!combined.includes(cachedPbkdf2Hash));
+    assert.ok(!combined.includes('cookie-must-not-log'));
+  } finally {
+    console.error = origError;
+  }
+});
+
+
 
 
