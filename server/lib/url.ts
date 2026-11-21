@@ -23,11 +23,28 @@ function isProductionRuntime(): boolean {
   return process.env.ENVIRONMENT === 'production' || process.env.NODE_ENV === 'production';
 }
 
+function normalizeEnvConfigValue(raw?: string): string {
+  if (typeof raw !== 'string') return '';
+  let trimmed = raw.trim();
+  if (
+    trimmed.length >= 2 &&
+    ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+      (trimmed.startsWith("'") && trimmed.endsWith("'")))
+  ) {
+    const quote = trimmed[0];
+    if (trimmed.indexOf(quote, 1) === trimmed.length - 1) {
+      trimmed = trimmed.slice(1, -1).trim();
+    }
+  }
+  return trimmed;
+}
+
 function parseAllowedOrigins(raw?: string): Set<string> | null {
-  if (!raw || !raw.trim()) return null;
+  const normalizedList = normalizeEnvConfigValue(raw);
+  if (!normalizedList) return null;
   const set = new Set<string>();
-  for (const entry of raw.split(',')) {
-    const trimmed = entry.trim();
+  for (const entry of normalizedList.split(',')) {
+    const trimmed = normalizeEnvConfigValue(entry);
     if (!trimmed) continue;
     try {
       const parsed = new URL(trimmed);
@@ -42,9 +59,10 @@ function parseAllowedOrigins(raw?: string): Set<string> | null {
 }
 
 export function validateConfiguredBaseUrl(rawUrl: string): string {
+  const normalizedUrl = normalizeEnvConfigValue(rawUrl);
   let parsed: URL;
   try {
-    parsed = new URL(rawUrl.trim());
+    parsed = new URL(normalizedUrl);
   } catch {
     throw new AppBaseUrlError('Configured APP_BASE_URL is not a valid URL.');
   }
@@ -75,8 +93,8 @@ export function validateConfiguredBaseUrl(rawUrl: string): string {
 }
 
 export function resolveValidatedAppBaseUrl(): string {
-  const configured = process.env.APP_BASE_URL;
-  if (configured && configured.trim()) {
+  const configured = normalizeEnvConfigValue(process.env.APP_BASE_URL);
+  if (configured) {
     return validateConfiguredBaseUrl(configured);
   }
 

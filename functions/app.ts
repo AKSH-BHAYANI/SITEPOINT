@@ -5,7 +5,7 @@
 
 import { Hono } from 'hono';
 import { AppEnv } from './lib/types.ts';
-import { isOriginAllowedForCors } from './lib/url.ts';
+import { getCorsConfigStatus, isOriginAllowedForCors } from './lib/url.ts';
 
 import { healthRoute } from './routes/health.ts';
 import { authRoute } from './routes/auth.ts';
@@ -33,6 +33,11 @@ app.use('*', async (c, next) => {
     c.header('Vary', 'Origin');
 
     if (!isOriginAllowedForCors(origin, c.env)) {
+      const corsStatus = getCorsConfigStatus(c.env);
+      const safeOriginForLog = origin.replace(/[\r\n\t]+/g, ' ').slice(0, 200);
+      console.warn(
+        `[SITEPOINT_CORS] Origin rejected (origin=${safeOriginForLog}, allowedAppOriginsConfigured=${corsStatus.hasAllowedAppOrigins}, appBaseUrlConfigured=${corsStatus.hasAppBaseUrl})`
+      );
       return c.json(
         {
           error: 'Origin not allowed by CORS policy.',
@@ -66,6 +71,17 @@ app.onError((err, c) => {
     error: 'Internal server error',
     message: err.message || 'Unknown error occurred',
   }, 500);
+});
+
+// Explicit JSON 404 handler for unmatched API routes
+app.notFound((c) => {
+  return c.json(
+    {
+      error: 'API route not found.',
+      code: 'NOT_FOUND',
+    },
+    404
+  );
 });
 
 // Helper router with all API routes

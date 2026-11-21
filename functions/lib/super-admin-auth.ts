@@ -243,8 +243,17 @@ export async function verifyPasswordAgainstHash(password: string, storedHash: st
 
   if (trimmedHash.startsWith('$2')) {
     try {
+      const compareSyncFn =
+        typeof (bcrypt as any)?.compareSync === 'function'
+          ? (bcrypt as any).compareSync
+          : typeof (bcrypt as any)?.default?.compareSync === 'function'
+          ? (bcrypt as any).default.compareSync
+          : null;
+      if (!compareSyncFn) {
+        throw new Error('bcryptjs compareSync export is unavailable in this runtime.');
+      }
       // Use compareSync so Cloudflare Workers do not depend on recursive setTimeout/scheduler ticks
-      return bcrypt.compareSync(password, trimmedHash);
+      return Boolean(compareSyncFn(password, trimmedHash));
     } catch (err: any) {
       throw new PasswordHashRuntimeError(
         `bcrypt verification failed in this runtime (${err?.message || 'unknown error'}). Use a pbkdf2_sha256$100000 hash for Cloudflare Workers.`,
@@ -320,7 +329,7 @@ export function getSuperAdminAuthConfig(
   if (!loginId || !passwordHash || !sessionSecret) {
     return {
       configured: false,
-      reason: 'Super Admin authentication secrets are not configured on the server.',
+      reason: `Super Admin authentication secrets are not configured on the server (loginIdConfigured=${Boolean(loginId)}, passwordHashConfigured=${Boolean(passwordHash)}, sessionSecretConfigured=${Boolean(sessionSecret)}).`,
     };
   }
 
@@ -673,7 +682,13 @@ export async function resolveConfiguredSuperAdminRecord(
       .eq('is_active', true)
       .maybeSingle();
 
-    if (error || !data || !data.is_active) {
+    if (error) {
+      console.error(
+        `[SITEPOINT_SUPER_ADMIN] sitepoint_admins lookup error (code=${error?.code || 'unknown'}): ${error?.message || 'query failed'}`
+      );
+      return null;
+    }
+    if (!data || !data.is_active) {
       return null;
     }
     return {
@@ -688,7 +703,13 @@ export async function resolveConfiguredSuperAdminRecord(
     .select('user_id, email, full_name, is_active')
     .eq('is_active', true);
 
-  if (error || !Array.isArray(rows) || rows.length === 0) {
+  if (error) {
+    console.error(
+      `[SITEPOINT_SUPER_ADMIN] sitepoint_admins list error (code=${error?.code || 'unknown'}): ${error?.message || 'query failed'}`
+    );
+    return null;
+  }
+  if (!Array.isArray(rows) || rows.length === 0) {
     return null;
   }
 

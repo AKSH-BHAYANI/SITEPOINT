@@ -1022,4 +1022,167 @@ test('15. Hono: Crypto runtime failures (e.g. Cloudflare Workers PBKDF2 >100k No
   }
 });
 
+test('16. Cloudflare Pages Functions catchall (onRequest): verifies Workers-compatible PBKDF2/bcrypt login, never converts failures to HTTP 200, and returns JSON 404 for unknown routes', async () => {
+  const { onRequest } = await import('../../functions/api/[[catchall]].ts');
+  const { supabase, state } = createMockSupabase();
+
+  const invokeCatchall = async (
+    url: string,
+    init: RequestInit,
+    env: Record<string, any>
+  ) => {
+    return onRequest({
+      request: new Request(url, init),
+      env: {
+        ALLOWED_APP_ORIGINS: 'https://sitepoint.pages.dev',
+        ...env,
+      },
+      waitUntil: () => {},
+      passThroughOnException: () => {},
+    } as any);
+  };
+
+  // 16a. Valid PBKDF2-SHA256 (100,000 iterations) login via onRequest returns HTTP 200 JSON with authenticated + isSuperAdmin + Set-Cookie
+  const pbkdf2Res = await invokeCatchall(
+    'https://sitepoint.pages.dev/api/super-admin/login',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'https://sitepoint.pages.dev',
+        'cf-connecting-ip': '203.0.113.101',
+      },
+      body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: TEST_PASSWORD }),
+    },
+    makeBindings(supabase, cachedPbkdf2Hash)
+  );
+  assert.equal(pbkdf2Res.status, 200);
+  assert.match((pbkdf2Res.headers.get('content-type') || '').toLowerCase(), /application\/json/);
+  const pbkdf2Body = await pbkdf2Res.json();
+  assert.equal(pbkdf2Body.authenticated, true);
+  assert.equal(pbkdf2Body.isSuperAdmin, true);
+  assert.equal(pbkdf2Body.authMethod, 'super_admin_cookie');
+  const setCookie = pbkdf2Res.headers.get('set-cookie') || '';
+  assert.match(setCookie, /sitepoint_super_admin_session=/);
+  assert.match(setCookie, /HttpOnly/i);
+  assert.match(setCookie, /SameSite=Strict/i);
+  assert.match(setCookie, /Secure/i);
+
+  // 16b. Valid bcrypt ($2b$10$) login via onRequest returns HTTP 200 JSON
+  const bcryptRes = await invokeCatchall(
+    'https://sitepoint.pages.dev/api/super-admin/login',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'https://sitepoint.pages.dev',
+        'cf-connecting-ip': '203.0.113.102',
+      },
+      body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: TEST_PASSWORD }),
+    },
+    makeBindings(supabase, cachedBcryptHash)
+  );
+  assert.equal(bcryptRes.status, 200);
+  const bcryptBody = await bcryptRes.json();
+  assert.equal(bcryptBody.authenticated, true);
+  assert.equal(bcryptBody.isSuperAdmin, true);
+
+  // 16c. Missing env vars return HTTP 503 (never 200) and log only boolean presence flags (no secrets)
+  const loggedErrors: string[] = [];
+  const origError = console.error;
+  console.error = (...args: unknown[]) => {
+    loggedErrors.push(args.map((a) => String(a)).join(' '));
+  };
+  try {
+    const missingEnvRes = await invokeCatchall(
+      'https://sitepoint.pages.dev/api/super-admin/login',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'https://sitepoint.pages.dev',
+          'cf-connecting-ip': '203.0.113.103',
+        },
+        body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: TEST_PASSWORD }),
+      },
+      {
+        ...makeBindings(supabase, cachedPbkdf2Hash),
+        SUPER_ADMIN_PASSWORD_HASH: '',
+      }
+    );
+    assert.equal(missingEnvRes.status, 503);
+    const missingBody = await missingEnvRes.json();
+    assert.equal(missingBody.code, 'SUPER_ADMIN_NOT_CONFIGURED');
+    const cfgLog = loggedErrors.find((m) => m.includes('passwordHashConfigured=false'));
+    assert.ok(cfgLog, 'Expected non-secret boolean presence diagnostic in server error log');
+    assert.ok(!loggedErrors.join('\n').includes(TEST_PASSWORD));
+    assert.ok(!loggedErrors.join('\n').includes(TEST_SESSION_SECRET));
+
+    // 16d. Inactive / missing sitepoint_admins row returns HTTP 503 (never 200)
+    state.sitepointAdmins.get(ADMIN_ID).is_active = false;
+    const noAdminRes = await invokeCatchall(
+      'https://sitepoint.pages.dev/api/super-admin/login',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'https://sitepoint.pages.dev',
+          'cf-connecting-ip': '203.0.113.104',
+        },
+        body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: TEST_PASSWORD }),
+      },
+      makeBindings(supabase, cachedPbkdf2Hash)
+    );
+    assert.equal(noAdminRes.status, 503);
+    const noAdminBody = await noAdminRes.json();
+    assert.equal(noAdminBody.code, 'SUPER_ADMIN_PROFILE_MISSING');
+    state.sitepointAdmins.get(ADMIN_ID).is_active = true;
+
+    // 16e. Unexpected backend runtime exception returns HTTP 500 JSON (never 200)
+    const brokenSupabase = {
+      from: () => {
+        throw new Error('Simulated unexpected database client failure');
+      },
+    };
+    const crashRes = await invokeCatchall(
+      'https://sitepoint.pages.dev/api/super-admin/login',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'https://sitepoint.pages.dev',
+          'cf-connecting-ip': '203.0.113.105',
+        },
+        body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: TEST_PASSWORD }),
+      },
+      makeBindings(brokenSupabase, cachedPbkdf2Hash)
+    );
+    assert.equal(crashRes.status, 500);
+    assert.match((crashRes.headers.get('content-type') || '').toLowerCase(), /application\/json/);
+    const crashBody = await crashRes.json();
+    assert.equal(crashBody.error, 'Authentication service error.');
+  } finally {
+    console.error = origError;
+  }
+
+  // 16f. Unmatched /api/* route returns structured JSON 404 (never HTTP 200 HTML)
+  const notFoundRes = await invokeCatchall(
+    'https://sitepoint.pages.dev/api/super-admin/nonexistent',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'https://sitepoint.pages.dev',
+      },
+      body: JSON.stringify({}),
+    },
+    makeBindings(supabase, cachedPbkdf2Hash)
+  );
+  assert.equal(notFoundRes.status, 404);
+  assert.match((notFoundRes.headers.get('content-type') || '').toLowerCase(), /application\/json/);
+  const notFoundBody = await notFoundRes.json();
+  assert.equal(notFoundBody.code, 'NOT_FOUND');
+});
+
+
 

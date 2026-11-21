@@ -46,6 +46,7 @@ export const SuperAdminLoginPage: React.FC<SuperAdminLoginPageProps> = ({
         credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
+          Accept: 'application/json',
         },
         body: JSON.stringify({
           loginId: trimmedLoginId,
@@ -53,12 +54,17 @@ export const SuperAdminLoginPage: React.FC<SuperAdminLoginPageProps> = ({
         }),
       });
 
-      const contentType = res.headers.get('content-type') || '';
-      const data = contentType.includes('application/json')
-        ? await res.json().catch(() => ({}))
+      const contentType = (res.headers.get('content-type') || '').trim();
+      const isJson = contentType.toLowerCase().includes('application/json');
+      let jsonParseFailed = false;
+      const data: any = isJson
+        ? await res.json().catch(() => {
+            jsonParseFailed = true;
+            return {};
+          })
         : {};
 
-      if (!res.ok || !data?.authenticated || !data?.isSuperAdmin) {
+      if (!res.ok || !isJson || jsonParseFailed || !data?.authenticated || !data?.isSuperAdmin) {
         if (res.status === 429) {
           setError(data?.error || 'Too many sign-in attempts. Please wait before trying again.');
         } else if (res.status === 401) {
@@ -70,10 +76,28 @@ export const SuperAdminLoginPage: React.FC<SuperAdminLoginPageProps> = ({
           );
         } else if (res.status === 403) {
           setError(data?.error || 'Sign-in request was blocked by server security policy (HTTP 403).');
+        } else if (res.redirected) {
+          setError(
+            `Authentication request was unexpectedly redirected (HTTP ${res.status}). Check Cloudflare redirect rules or access policies for /api/super-admin/login.`
+          );
+        } else if (!isJson) {
+          const mediaType = contentType ? contentType.split(';')[0].trim() : 'non-JSON';
+          setError(
+            `Authentication endpoint returned ${mediaType} (HTTP ${res.status}) instead of JSON. This indicates /api/super-admin/login did not reach the backend Pages Function and fell back to the static app shell. Verify functions/ is deployed and /api/* is routed to Functions.`
+          );
+        } else if (jsonParseFailed) {
+          setError(
+            `Authentication service returned invalid JSON (HTTP ${res.status}). Check your server deployment logs.`
+          );
+        } else if (res.ok) {
+          setError(
+            data?.error ||
+              'Authentication service returned an unexpected HTTP 200 payload without a valid Super Admin session.'
+          );
         } else {
           setError(
             data?.error ||
-              `Authentication service error (HTTP ${res.status}). Check your deployment logs or verify your configured password hash format.`
+              `Authentication service error (HTTP ${res.status}). Check your server deployment logs.`
           );
         }
         return;

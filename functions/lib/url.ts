@@ -53,18 +53,56 @@ function isValidHostnameLabels(domain: string): string[] | null {
   return labels;
 }
 
+export function normalizeEnvConfigValue(raw?: string): string {
+  if (typeof raw !== 'string') return '';
+  let trimmed = raw.trim();
+  if (
+    trimmed.length >= 2 &&
+    ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+      (trimmed.startsWith("'") && trimmed.endsWith("'")))
+  ) {
+    const quote = trimmed[0];
+    if (trimmed.indexOf(quote, 1) === trimmed.length - 1) {
+      trimmed = trimmed.slice(1, -1).trim();
+    }
+  }
+  return trimmed;
+}
+
+function normalizeOriginListValue(raw?: string): string {
+  return normalizeEnvConfigValue(raw);
+}
+
+export function getCorsConfigStatus(bindings?: CloudflareBindings): {
+  hasAllowedAppOrigins: boolean;
+  hasAppBaseUrl: boolean;
+} {
+  const rawAllowedOrigins =
+    bindings?.ALLOWED_APP_ORIGINS ??
+    (typeof process !== 'undefined' ? process.env?.ALLOWED_APP_ORIGINS : undefined);
+  const rawBaseUrl =
+    bindings?.APP_BASE_URL ??
+    (typeof process !== 'undefined' ? process.env?.APP_BASE_URL : undefined);
+
+  return {
+    hasAllowedAppOrigins: normalizeOriginListValue(rawAllowedOrigins).length > 0,
+    hasAppBaseUrl: normalizeEnvConfigValue(rawBaseUrl).length > 0,
+  };
+}
+
 export function parseOriginAllowlist(
   raw?: string,
   options?: { isProd?: boolean }
 ): ParsedOriginAllowlist | null {
-  if (!raw || !raw.trim()) return null;
+  const normalizedList = normalizeOriginListValue(raw);
+  if (!normalizedList) return null;
 
   const isProd = options?.isProd ?? false;
   const exactOrigins = new Set<string>();
   const wildcardBaseDomains = new Set<string>();
 
-  for (const entry of raw.split(',')) {
-    const trimmed = entry.trim();
+  for (const entry of normalizedList.split(',')) {
+    const trimmed = normalizeEnvConfigValue(entry);
     if (!trimmed) continue;
 
     // Support intentionally approved single-label HTTPS preview wildcards such as
@@ -166,10 +204,11 @@ export function isOriginAllowedForCors(
   const rawAllowedOrigins =
     bindings?.ALLOWED_APP_ORIGINS ??
     (typeof process !== 'undefined' ? process.env?.ALLOWED_APP_ORIGINS : undefined);
+  const normalizedAllowedOrigins = normalizeOriginListValue(rawAllowedOrigins);
 
   // When ALLOWED_APP_ORIGINS is explicitly configured, it is the authoritative allowlist.
-  if (rawAllowedOrigins && rawAllowedOrigins.trim()) {
-    const allowlist = parseOriginAllowlist(rawAllowedOrigins, { isProd });
+  if (normalizedAllowedOrigins) {
+    const allowlist = parseOriginAllowlist(normalizedAllowedOrigins, { isProd });
     return allowlist ? matchesParsedAllowlist(parsed, allowlist) : false;
   }
 
@@ -177,10 +216,11 @@ export function isOriginAllowedForCors(
   const configuredBaseUrl =
     bindings?.APP_BASE_URL ??
     (typeof process !== 'undefined' ? process.env?.APP_BASE_URL : undefined);
+  const normalizedBaseUrl = normalizeEnvConfigValue(configuredBaseUrl);
 
-  if (configuredBaseUrl && configuredBaseUrl.trim()) {
+  if (normalizedBaseUrl) {
     try {
-      const validatedBaseOrigin = validateConfiguredBaseUrl(configuredBaseUrl, bindings);
+      const validatedBaseOrigin = validateConfiguredBaseUrl(normalizedBaseUrl, bindings);
       return parsed.origin === validatedBaseOrigin;
     } catch {
       return false;
@@ -200,9 +240,10 @@ export function validateConfiguredBaseUrl(
   rawUrl: string,
   bindings?: CloudflareBindings
 ): string {
+  const normalizedUrl = normalizeEnvConfigValue(rawUrl);
   let parsed: URL;
   try {
-    parsed = new URL(rawUrl.trim());
+    parsed = new URL(normalizedUrl);
   } catch {
     throw new AppBaseUrlError('Configured APP_BASE_URL is not a valid URL.');
   }
@@ -242,9 +283,10 @@ export function resolveValidatedAppBaseUrl(
   const configured =
     bindings?.APP_BASE_URL ||
     (typeof process !== 'undefined' ? process.env?.APP_BASE_URL : undefined);
+  const normalizedConfigured = normalizeEnvConfigValue(configured);
 
-  if (configured && configured.trim()) {
-    return validateConfiguredBaseUrl(configured, bindings);
+  if (normalizedConfigured) {
+    return validateConfiguredBaseUrl(normalizedConfigured, bindings);
   }
 
   const isProd = isProductionRuntime(bindings);

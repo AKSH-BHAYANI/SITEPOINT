@@ -1477,4 +1477,158 @@ test('Migration 00020 Compatibility — Company Status Enforcement & Super Admin
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }
   });
+
+  await t.test('17. CORS hardening: strips matching quotes/whitespace on ALLOWED_APP_ORIGINS & APP_BASE_URL and emits safe non-secret rejection logs', async () => {
+    const mockDb = createMigration00020MockDb();
+
+    // 17a. Whole-value double-quoted & whitespace-padded ALLOWED_APP_ORIGINS
+    const wholeQuotedEnv = {
+      ...TEST_ENV,
+      ENVIRONMENT: 'production',
+      ALLOWED_APP_ORIGINS: '  "https://sitepoint.pages.dev, https://*.sitepoint.pages.dev"  ',
+    };
+    const wholeQuotedProd = await reqHono(mockDb, 'GET', '/api/health', {
+      origin: 'https://sitepoint.pages.dev',
+      envOverride: wholeQuotedEnv,
+    });
+    assert.equal(wholeQuotedProd.status, 200);
+    assert.equal(wholeQuotedProd.headers.get('access-control-allow-origin'), 'https://sitepoint.pages.dev');
+
+    const wholeQuotedPreview = await reqHono(mockDb, 'GET', '/api/health', {
+      origin: 'https://preview-123.sitepoint.pages.dev',
+      envOverride: wholeQuotedEnv,
+    });
+    assert.equal(wholeQuotedPreview.status, 200);
+    assert.equal(
+      wholeQuotedPreview.headers.get('access-control-allow-origin'),
+      'https://preview-123.sitepoint.pages.dev'
+    );
+
+    // 17b. Per-entry matching quotes (double and single) inside comma-separated ALLOWED_APP_ORIGINS
+    const perEntryQuotedEnv = {
+      ...TEST_ENV,
+      ENVIRONMENT: 'production',
+      ALLOWED_APP_ORIGINS: ' "https://sitepoint.pages.dev" , \'https://*.sitepoint.pages.dev\' ',
+    };
+    const perEntryProd = await reqHono(mockDb, 'GET', '/api/health', {
+      origin: 'https://sitepoint.pages.dev',
+      envOverride: perEntryQuotedEnv,
+    });
+    assert.equal(perEntryProd.status, 200);
+    assert.equal(perEntryProd.headers.get('access-control-allow-origin'), 'https://sitepoint.pages.dev');
+
+    const perEntryPreview = await reqHono(mockDb, 'GET', '/api/health', {
+      origin: 'https://staging.sitepoint.pages.dev',
+      envOverride: perEntryQuotedEnv,
+    });
+    assert.equal(perEntryPreview.status, 200);
+    assert.equal(
+      perEntryPreview.headers.get('access-control-allow-origin'),
+      'https://staging.sitepoint.pages.dev'
+    );
+
+    // 17c. Quoted APP_BASE_URL fallback when ALLOWED_APP_ORIGINS is omitted
+    const quotedBaseUrlEnv = {
+      SUPABASE_URL: TEST_ENV.SUPABASE_URL,
+      SUPABASE_SERVICE_ROLE_KEY: TEST_ENV.SUPABASE_SERVICE_ROLE_KEY,
+      SUPABASE_ANON_KEY: TEST_ENV.SUPABASE_ANON_KEY,
+      ENVIRONMENT: 'production',
+      APP_BASE_URL: '  "https://sitepoint.pages.dev"  ',
+    };
+    const quotedBaseOk = await reqHono(mockDb, 'GET', '/api/health', {
+      origin: 'https://sitepoint.pages.dev',
+      envOverride: quotedBaseUrlEnv,
+    });
+    assert.equal(quotedBaseOk.status, 200);
+    assert.equal(quotedBaseOk.headers.get('access-control-allow-origin'), 'https://sitepoint.pages.dev');
+
+    // 17d. Unmatched quotes and empty quoted config still fail closed (403)
+    const unmatchedQuoteEnv = {
+      SUPABASE_URL: TEST_ENV.SUPABASE_URL,
+      SUPABASE_SERVICE_ROLE_KEY: TEST_ENV.SUPABASE_SERVICE_ROLE_KEY,
+      SUPABASE_ANON_KEY: TEST_ENV.SUPABASE_ANON_KEY,
+      ENVIRONMENT: 'production',
+      ALLOWED_APP_ORIGINS: '"https://sitepoint.pages.dev',
+    };
+    const unmatchedRes = await reqHono(mockDb, 'GET', '/api/health', {
+      origin: 'https://sitepoint.pages.dev',
+      envOverride: unmatchedQuoteEnv,
+    });
+    assert.equal(unmatchedRes.status, 403);
+    assert.equal(unmatchedRes.json.code, 'CORS_ORIGIN_FORBIDDEN');
+    assert.equal(unmatchedRes.headers.get('access-control-allow-origin'), null);
+
+    // 17e. Same-origin POST /api/super-admin/login is still rejected when unconfigured,
+    // and emits safe non-secret diagnostic log (no passwords/cookies/tokens/secrets)
+    const warnMessages: string[] = [];
+    const originalWarn = console.warn;
+    console.warn = (...args: unknown[]) => {
+      warnMessages.push(args.map((a) => String(a)).join(' '));
+    };
+
+    try {
+      const secretPassword = 'UltraSecretPassword!999';
+      const secretSession = 'super-secret-signing-key-must-never-appear-in-logs';
+      const secretCookie = 'sitepoint_super_admin_session=sensitive-cookie-value';
+
+      const res = await honoApp.request(
+        'https://sitepoint.pages.dev/api/super-admin/login',
+        {
+          method: 'POST',
+          headers: {
+            Origin: 'https://sitepoint.pages.dev',
+            'Content-Type': 'application/json',
+            Cookie: secretCookie,
+            Authorization: 'Bearer sensitive-jwt-token',
+          },
+          body: JSON.stringify({
+            loginId: 'aksh-sitepoint',
+            password: secretPassword,
+          }),
+        },
+        {
+          SUPABASE_URL: TEST_ENV.SUPABASE_URL,
+          SUPABASE_SERVICE_ROLE_KEY: TEST_ENV.SUPABASE_SERVICE_ROLE_KEY,
+          SUPABASE_ANON_KEY: TEST_ENV.SUPABASE_ANON_KEY,
+          ENVIRONMENT: 'production',
+          ALLOWED_APP_ORIGINS: '""',
+          SUPER_ADMIN_SESSION_SECRET: secretSession,
+          __mockSupabaseClient: mockDb,
+        } as any
+      );
+
+      assert.equal(res.status, 403);
+      const body = await res.json();
+      assert.equal(body.code, 'CORS_ORIGIN_FORBIDDEN');
+      assert.equal(res.headers.get('access-control-allow-origin'), null);
+
+      const corsLog = warnMessages.find((msg) => msg.includes('[SITEPOINT_CORS] Origin rejected'));
+      assert.ok(corsLog, 'Expected safe [SITEPOINT_CORS] rejection diagnostic log');
+      assert.match(corsLog!, /origin=https:\/\/sitepoint\.pages\.dev/);
+      assert.match(corsLog!, /allowedAppOriginsConfigured=false/);
+      assert.match(corsLog!, /appBaseUrlConfigured=false/);
+
+      // Ensure no sensitive data ever appears in logs
+      const allLogs = warnMessages.join('\n');
+      assert.ok(!allLogs.includes(secretPassword), 'Logs must never contain password');
+      assert.ok(!allLogs.includes(secretSession), 'Logs must never contain session secret');
+      assert.ok(!allLogs.includes(secretCookie), 'Logs must never contain cookies');
+      assert.ok(!allLogs.includes('sensitive-jwt-token'), 'Logs must never contain bearer tokens');
+
+      // Also verify boolean flags reflect configured state when allowlist is set but origin mismatches
+      warnMessages.length = 0;
+      const mismatchRes = await reqHono(mockDb, 'GET', '/api/health', {
+        origin: 'https://unapproved.example.com',
+        envOverride: wholeQuotedEnv,
+      });
+      assert.equal(mismatchRes.status, 403);
+      const mismatchLog = warnMessages.find((msg) => msg.includes('[SITEPOINT_CORS] Origin rejected'));
+      assert.ok(mismatchLog);
+      assert.match(mismatchLog!, /origin=https:\/\/unapproved\.example\.com/);
+      assert.match(mismatchLog!, /allowedAppOriginsConfigured=true/);
+      assert.match(mismatchLog!, /appBaseUrlConfigured=true/);
+    } finally {
+      console.warn = originalWarn;
+    }
+  });
 });
