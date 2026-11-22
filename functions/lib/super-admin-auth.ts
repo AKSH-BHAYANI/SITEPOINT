@@ -878,6 +878,9 @@ export async function resolveConfiguredSuperAdminRecord(
       return null;
     }
     if (!data || !data.is_active) {
+      console.warn(
+        `[SITEPOINT_SUPER_ADMIN] No active sitepoint_admins record found for configured SUPER_ADMIN_USER_ID (recordFound=${Boolean(data)}, isActive=${Boolean(data?.is_active)}).`
+      );
       return null;
     }
     return {
@@ -899,17 +902,28 @@ export async function resolveConfiguredSuperAdminRecord(
     return null;
   }
   if (!Array.isArray(rows) || rows.length === 0) {
+    console.warn(
+      `[SITEPOINT_SUPER_ADMIN] sitepoint_admins query returned zero active records (table is empty or all admins are inactive).`
+    );
     return null;
   }
 
   const activeRows = rows.filter((r: any) => Boolean(r?.is_active && r?.user_id));
-  if (activeRows.length === 0) return null;
+  if (activeRows.length === 0) {
+    console.warn(
+      `[SITEPOINT_SUPER_ADMIN] sitepoint_admins records exist but none are active with valid user_id.`
+    );
+    return null;
+  }
 
   const normalizedLogin = normalizeLoginId(config.loginId);
   const emailMatch = activeRows.find(
     (r: any) => typeof r.email === 'string' && r.email.trim().toLowerCase() === normalizedLogin
   );
   const chosen = emailMatch || activeRows[0];
+  console.log(
+    `[SITEPOINT_SUPER_ADMIN] Resolved active sitepoint_admins record (activeAdminsCount=${activeRows.length}, matchedByEmail=${Boolean(emailMatch)}).`
+  );
 
   return {
     user_id: chosen.user_id,

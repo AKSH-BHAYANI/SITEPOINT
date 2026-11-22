@@ -23,7 +23,7 @@ import {
   verifySuperAdminCredentialsDetailed,
   verifySuperAdminSessionToken,
 } from '../../functions/lib/super-admin-auth.ts';
-import { CloudflareBindings } from '../../functions/lib/types.ts';
+import type { CloudflareBindings } from '../../functions/lib/types.ts';
 
 function sanitizeIpForPostgres(ip: string | null | undefined): string | null {
   if (!ip || ip === 'unknown') return null;
