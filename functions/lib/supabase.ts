@@ -6,7 +6,7 @@
  */
 
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { CloudflareBindings } from './types.ts';
+import type { CloudflareBindings } from './types.ts';
 import { getEnvValue } from './super-admin-auth.ts';
 
 const isValidHttpUrl = (str?: string): boolean => {

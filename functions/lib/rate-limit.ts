@@ -17,7 +17,7 @@
  * middleware with Cloudflare WAF Rate Limiting Rules in the Cloudflare Dashboard.
  */
 
-import { CloudflareBindings, CloudflareRateLimiterBinding, CloudflareKVNamespaceBinding } from './types.ts';
+import type { CloudflareBindings, CloudflareRateLimiterBinding, CloudflareKVNamespaceBinding } from './types.ts';
 import { getEnvBinding } from './super-admin-auth.ts';
 
 export interface RateLimitConfig {

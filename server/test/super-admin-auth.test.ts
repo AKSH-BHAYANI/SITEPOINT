@@ -7,6 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import nodeCrypto from 'node:crypto';
 import express from 'express';
 import http from 'node:http';
 import { app as honoApp } from '../../functions/app.ts';
@@ -23,7 +24,12 @@ import {
 } from '../../functions/lib/super-admin-auth.ts';
 import { createSuperAdminAuthRouter } from '../routes/super-admin-auth.ts';
 import { createAdminCompaniesRouter } from '../routes/admin-companies.ts';
-import { CloudflareBindings } from '../../functions/lib/types.ts';
+import type { CloudflareBindings } from '../../functions/lib/types.ts';
+import {
+  analyzePasswordHash,
+  analyzeSessionSecret,
+  verifyPasswordAgainstConfiguredHash,
+} from '../../scripts/validate-super-admin-config.mjs';
 
 const ADMIN_ID = '11111111-1111-4111-8111-111111111111';
 const BOSS_ID = '33333333-3333-4333-8333-333333333333';
@@ -1611,6 +1617,116 @@ test('18. Regression Suite: Full 12-point Cloudflare Pages Super Admin verificat
   assert.equal(diag.requestMethod, 'POST');
   assert.equal(diag.requestRoute, '/api/super-admin/login');
 });
+
+test('19. Production Configuration Process: 64-hex session secret and 100,000-iteration PBKDF2 hash validation & corruption detection', async () => {
+  resetHonoRateLimits();
+
+  // A. Generate 32 cryptographically random bytes encoded as 64 hex characters
+  const hex64Secret = nodeCrypto.randomBytes(32).toString('hex');
+  assert.equal(hex64Secret.length, 64);
+  assert.match(hex64Secret, /^[0-9a-f]{64}$/);
+
+  const secretAnalysis = analyzeSessionSecret(hex64Secret);
+  assert.equal(secretAnalysis.configured, true);
+  assert.equal(secretAnalysis.length, 64);
+  assert.equal(secretAnalysis.meetsMinLength, true);
+  assert.equal(secretAnalysis.isHex64, true);
+
+  // Short secret (< 32 chars) rejection verification
+  const shortSecret = 'too-short-secret-12345';
+  const shortAnalysis = analyzeSessionSecret(shortSecret);
+  assert.equal(shortAnalysis.meetsMinLength, false);
+  assert.ok(shortAnalysis.recommendation?.includes('must be at least 32 characters'));
+
+  // B. Generate PBKDF2-SHA256 hash (100,000 iterations, 16-byte salt, 32-byte derived key)
+  const pbkdf2Salt = nodeCrypto.randomBytes(16);
+  const pbkdf2Derived = nodeCrypto.pbkdf2Sync(TEST_PASSWORD, pbkdf2Salt, 100_000, 32, 'sha256');
+  const generatedHash = `pbkdf2_sha256$100000$${Buffer.from(pbkdf2Salt).toString('base64url')}$${Buffer.from(pbkdf2Derived).toString('base64url')}`;
+
+  // Validator verification against production logic
+  assert.equal(isSupportedStrongPasswordHash(generatedHash), true);
+
+  const hashAnalysis = analyzePasswordHash(generatedHash);
+  assert.equal(hashAnalysis.configured, true);
+  assert.equal(hashAnalysis.valid, true);
+  assert.equal(hashAnalysis.algorithm, 'pbkdf2_sha256');
+  assert.equal(hashAnalysis.details.iterations, 100_000);
+  assert.equal(hashAnalysis.details.cloudflareWorkersSupported, true);
+  assert.equal(hashAnalysis.details.saltByteLength, 16);
+  assert.equal(hashAnalysis.details.derivedByteLength, 32);
+
+  // Safe local password verification (returns boolean without leaking secrets)
+  assert.equal(verifyPasswordAgainstConfiguredHash(TEST_PASSWORD, generatedHash), true);
+  assert.equal(verifyPasswordAgainstConfiguredHash('WrongPassword999!', generatedHash), false);
+
+  // C. Detection of corrupted and invalid hash formats
+  // 1. PowerShell $100000 variable expansion corruption (e.g. "pbkdf2_sha256$$<salt>$<hash>")
+  const corruptedPsHash = `pbkdf2_sha256$$${Buffer.from(pbkdf2Salt).toString('base64url')}$${Buffer.from(pbkdf2Derived).toString('base64url')}`;
+  assert.equal(isSupportedStrongPasswordHash(corruptedPsHash), false);
+  const corruptedAnalysis = analyzePasswordHash(corruptedPsHash);
+  assert.equal(corruptedAnalysis.valid, false);
+  assert.equal(corruptedAnalysis.algorithm, 'corrupted_pbkdf2');
+  assert.ok(corruptedAnalysis.rejectionReason?.includes('PowerShell'));
+
+  // 2. Raw SHA-256 hex hash (common mistake: hashing password with sha256 hex)
+  const rawSha256Hex = nodeCrypto.createHash('sha256').update(TEST_PASSWORD).digest('hex');
+  assert.equal(isSupportedStrongPasswordHash(rawSha256Hex), false);
+  const rawHexAnalysis = analyzePasswordHash(rawSha256Hex);
+  assert.equal(rawHexAnalysis.valid, false);
+  assert.ok(rawHexAnalysis.algorithm.includes('raw_sha256_hex'));
+
+  // 3. Plaintext password accidentally configured as hash
+  assert.equal(isSupportedStrongPasswordHash('PlainPassword123!'), false);
+  const plainAnalysis = analyzePasswordHash('PlainPassword123!');
+  assert.equal(plainAnalysis.valid, false);
+  assert.ok(plainAnalysis.algorithm.includes('plaintext_password'));
+
+  // 4. Insecure MD5
+  const md5Hex = nodeCrypto.createHash('md5').update(TEST_PASSWORD).digest('hex');
+  assert.equal(isSupportedStrongPasswordHash(md5Hex), false);
+  const md5Analysis = analyzePasswordHash(md5Hex);
+  assert.equal(md5Analysis.valid, false);
+  assert.ok(md5Analysis.algorithm.includes('raw_md5_hex'));
+
+  // D. Full end-to-end Hono login test using the generated 64-hex secret and 100,000 PBKDF2 hash
+  const { supabase } = createMockSupabase();
+  const prodLikeBindings = {
+    ALLOWED_APP_ORIGINS: 'https://sitepoint.pages.dev',
+    SUPABASE_URL: 'https://mock.supabase.co',
+    SUPABASE_SERVICE_ROLE_KEY: 'mock-service-role-key-secret-value-123456',
+    __mockSupabaseClient: supabase,
+    SUPER_ADMIN_LOGIN_ID: TEST_LOGIN_ID,
+    SUPER_ADMIN_PASSWORD_HASH: generatedHash,
+    SUPER_ADMIN_SESSION_SECRET: hex64Secret,
+  };
+
+  const loginRes = await honoApp.request(
+    'https://sitepoint.pages.dev/api/super-admin/login',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'https://sitepoint.pages.dev',
+        'cf-connecting-ip': '203.0.113.190',
+      },
+      body: JSON.stringify({ loginId: TEST_LOGIN_ID, password: TEST_PASSWORD }),
+    },
+    prodLikeBindings
+  );
+
+  assert.equal(loginRes.status, 200);
+  const loginBody = await loginRes.json();
+  assert.equal(loginBody.authenticated, true);
+  assert.equal(loginBody.isSuperAdmin, true);
+  assert.equal(loginBody.user.id, ADMIN_ID);
+  const cookieHeader = loginRes.headers.get('set-cookie');
+  assert.ok(cookieHeader);
+  assert.ok(cookieHeader.includes('sitepoint_super_admin_session='));
+  assert.ok(cookieHeader.includes('HttpOnly'));
+  assert.ok(cookieHeader.includes('Secure'));
+  assert.ok(cookieHeader.includes('SameSite=Strict'));
+});
+
 
 
 

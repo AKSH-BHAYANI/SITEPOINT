@@ -10,7 +10,7 @@
  *   when not running in production.
  */
 
-import { CloudflareBindings } from './types.ts';
+import type { CloudflareBindings } from './types.ts';
 import { getEnvValue } from './super-admin-auth.ts';
 
 export class AppBaseUrlError extends Error {

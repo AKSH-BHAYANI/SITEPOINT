@@ -13,7 +13,7 @@
  */
 
 import bcrypt from 'bcryptjs';
-import { CloudflareBindings, CloudflareKVNamespaceBinding } from './types.ts';
+import type { CloudflareBindings, CloudflareKVNamespaceBinding } from './types.ts';
 
 export const SUPER_ADMIN_SESSION_COOKIE = 'sitepoint_super_admin_session';
 

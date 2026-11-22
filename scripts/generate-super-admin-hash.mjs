@@ -130,14 +130,25 @@ async function main() {
     process.exit(1);
   }
 
-  const sessionSecret = crypto.randomBytes(48).toString('base64url');
+  const sessionSecret = crypto.randomBytes(32).toString('hex');
 
   console.log(`\nSelf-check passed (password length: ${password.length} chars).`);
-  console.log('\n=== Configure these as Cloudflare Pages Encrypted Secrets (DO NOT COMMIT TO GIT) ===\n');
-  console.log(`SUPER_ADMIN_PASSWORD_HASH=${passwordHash}`);
-  console.log(`SUPER_ADMIN_SESSION_SECRET=${sessionSecret}`);
-  console.log('\nAlso configure:');
-  console.log('SUPER_ADMIN_LOGIN_ID=<your-chosen-private-super-admin-username>\n');
+  console.log(`Session secret generated: 32 cryptographically random bytes (64 hexadecimal characters).`);
+  console.log('\n================================================================================');
+  console.log('   CLOUDFLARE PAGES PRODUCTION SECRETS (DO NOT COMMIT TO GIT)');
+  console.log('================================================================================');
+  console.log('\nIn Cloudflare Dashboard:');
+  console.log('  Workers & Pages -> sitepoint -> Settings -> Environment Variables -> Production\n');
+  console.log('1. Variable Name: SUPER_ADMIN_PASSWORD_HASH');
+  console.log(`   Value:         ${passwordHash}`);
+  console.log('\n2. Variable Name: SUPER_ADMIN_SESSION_SECRET');
+  console.log(`   Value:         ${sessionSecret}`);
+  console.log('\n3. Variable Name: SUPER_ADMIN_LOGIN_ID');
+  console.log('   Value:         <your-chosen-private-super-admin-username>');
+  console.log('\nNOTE for Windows PowerShell users:');
+  console.log('  If copying/pasting via CLI or terminal scripts, always use single quotes (\'...\')');
+  console.log('  around the hash value to prevent PowerShell from expanding $100000 into an empty string.');
+  console.log('================================================================================\n');
 }
 
 main().catch((err) => {
