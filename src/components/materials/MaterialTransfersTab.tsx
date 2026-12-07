@@ -130,7 +130,7 @@ export const MaterialTransfersTab: React.FC<MaterialTransfersTabProps> = ({
     <div className="space-y-4">
       {/* Notifications */}
       {successNotice && (
-        <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-xs flex items-center justify-between">
+        <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-800 text-xs flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>{successNotice}</span>
@@ -145,7 +145,7 @@ export const MaterialTransfersTab: React.FC<MaterialTransfersTabProps> = ({
       )}
 
       {error && (
-        <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs flex items-center justify-between">
+        <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-rose-800 text-xs flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
             <span>{error}</span>
@@ -160,7 +160,7 @@ export const MaterialTransfersTab: React.FC<MaterialTransfersTabProps> = ({
       )}
 
       {/* Control Bar & Actions */}
-      <div className="bg-white border border-slate-200/90 rounded-xl p-3 sm:p-4 shadow-2xs space-y-3">
+      <div className="bg-white border border-slate-200/90 rounded-lg p-3 sm:p-4 shadow-2xs space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center space-x-2">
             <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-700 shrink-0">
@@ -270,7 +270,7 @@ export const MaterialTransfersTab: React.FC<MaterialTransfersTabProps> = ({
       </div>
 
       {/* Transfers Table */}
-      <div className="bg-white border border-slate-200/90 rounded-xl overflow-hidden shadow-2xs">
+      <div className="bg-white border border-slate-200/90 rounded-lg overflow-hidden shadow-2xs">
         {loading ? (
           <div className="py-16 flex flex-col items-center justify-center space-y-2 text-slate-500">
             <Clock className="w-6 h-6 animate-spin text-amber-600" />
@@ -278,7 +278,7 @@ export const MaterialTransfersTab: React.FC<MaterialTransfersTabProps> = ({
           </div>
         ) : filteredTransfers.length === 0 ? (
           <div className="py-16 text-center space-y-3">
-            <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center mx-auto text-slate-400">
+            <div className="w-12 h-12 rounded-lg bg-slate-100 flex items-center justify-center mx-auto text-slate-400">
               <Truck className="w-6 h-6" />
             </div>
             <div>

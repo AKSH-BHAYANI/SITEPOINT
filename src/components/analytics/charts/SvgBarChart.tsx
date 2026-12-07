@@ -35,7 +35,7 @@ export const SvgBarChart: React.FC<SvgBarChartProps> = ({
   if (!data || data.length === 0) {
     return (
       <div 
-        className="w-full flex items-center justify-center text-xs text-[#5D6B6B] bg-[#F1F7F7] rounded-xl border border-[#D5E5E5]"
+        className="w-full flex items-center justify-center text-xs text-[#475569] bg-[#F8FAFC] rounded-lg border border-[#E2E8F0]"
         style={{ height }}
       >
         {emptyMessage}
@@ -79,14 +79,14 @@ export const SvgBarChart: React.FC<SvgBarChartProps> = ({
   return (
     <div className="w-full relative">
       <div className="flex items-center justify-between mb-2">
-        <div className="text-[11px] text-[#5D6B6B] font-mono">
+        <div className="text-[11px] text-[#475569] font-mono">
           {yAxisLabel && <span>{yAxisLabel}</span>}
         </div>
         <div className="flex items-center gap-4 text-xs">
           {series.map((s) => (
             <div key={s.key} className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-xs" style={{ backgroundColor: s.color }} />
-              <span className="text-[#5D6B6B] text-[11px] font-medium">{s.label}</span>
+              <span className="text-[#475569] text-[11px] font-medium">{s.label}</span>
             </div>
           ))}
         </div>
@@ -109,7 +109,7 @@ export const SvgBarChart: React.FC<SvgBarChartProps> = ({
                   y1={y}
                   x2={width - padding.right}
                   y2={y}
-                  stroke="#D5E5E5"
+                  stroke="#E2E8F0"
                   strokeOpacity="0.8"
                   strokeDasharray="2 2"
                 />
@@ -117,7 +117,7 @@ export const SvgBarChart: React.FC<SvgBarChartProps> = ({
                   x={padding.left - 8}
                   y={y + 3.5}
                   textAnchor="end"
-                  className="fill-[#5D6B6B] text-[10px] font-mono"
+                  className="fill-[#475569] text-[10px] font-mono"
                 >
                   {tickVal}
                 </text>
@@ -207,7 +207,7 @@ export const SvgBarChart: React.FC<SvgBarChartProps> = ({
                   y={height - 22}
                   textAnchor="middle"
                   className={`text-[10px] font-mono transition-colors ${
-                    isHovered ? 'fill-[#2C3636] font-bold' : 'fill-[#5D6B6B]'
+                    isHovered ? 'fill-[#0F172A] font-bold' : 'fill-[#475569]'
                   }`}
                 >
                   {item.label.length > 10 ? `${item.label.slice(0, 9)}…` : item.label}
@@ -217,7 +217,7 @@ export const SvgBarChart: React.FC<SvgBarChartProps> = ({
                     x={groupX}
                     y={height - 8}
                     textAnchor="middle"
-                    className="fill-[#5D6B6B]/80 text-[9px] font-mono"
+                    className="fill-[#475569]/80 text-[9px] font-mono"
                   >
                     {item.sublabel}
                   </text>
@@ -231,23 +231,23 @@ export const SvgBarChart: React.FC<SvgBarChartProps> = ({
       {/* Floating Tooltip */}
       {hoveredIndex !== null && data[hoveredIndex] && (
         <div 
-          className="absolute z-10 pointer-events-none bg-white border border-[#D5E5E5] rounded-xl p-3 shadow-xl text-xs"
+          className="absolute z-10 pointer-events-none bg-white border border-[#E2E8F0] rounded-lg p-3 shadow-xl text-xs"
           style={{
             top: 10,
             left: `${Math.min(85, Math.max(15, ((hoveredIndex + 0.5) / data.length) * 100))}%`,
             transform: 'translateX(-50%)',
           }}
         >
-          <div className="text-[11px] font-bold text-[#2C3636] border-b border-[#E5EDED] pb-1.5 mb-2">
+          <div className="text-[11px] font-bold text-[#0F172A] border-b border-[#E2E8F0] pb-1.5 mb-2">
             {data[hoveredIndex].label}
           </div>
           {series.map((s) => (
             <div key={`tip-bar-${s.key}`} className="flex items-center justify-between gap-4 text-[11px] py-0.5">
-              <span className="text-[#5D6B6B] flex items-center gap-1.5">
+              <span className="text-[#475569] flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-xs" style={{ backgroundColor: s.color }} />
                 {s.label}:
               </span>
-              <span className="font-bold text-[#2C3636] font-mono tabular-nums">
+              <span className="font-bold text-[#0F172A] font-mono tabular-nums">
                 {data[hoveredIndex][s.key] ?? 0}
               </span>
             </div>

@@ -120,7 +120,7 @@ export const SignInForm: React.FC<SignInFormProps> = ({
   };
 
   return (
-    <div className="bg-white border border-[#D5E5E5] rounded-2xl p-6 sm:p-8 shadow-xs max-w-md mx-auto w-full text-[#2C3636]">
+    <div className="bg-white border border-[#E2E8F0] rounded-lg p-6 sm:p-8 shadow-xs max-w-md mx-auto w-full text-[#0F172A]">
       <div className="flex flex-col items-center text-center mb-6">
         <div className="relative mb-3 group">
           <img
@@ -136,33 +136,33 @@ export const SignInForm: React.FC<SignInFormProps> = ({
             className="h-8 w-auto max-w-[180px] object-contain mx-auto"
           />
         </div>
-        <h2 className="text-sm font-bold text-[#2C3636] tracking-tight">Company Workspace Sign In</h2>
-        <p className="text-xs text-[#5D6B6B] mt-1 max-w-xs">
+        <h2 className="text-sm font-bold text-[#0F172A] tracking-tight">Company Workspace Sign In</h2>
+        <p className="text-xs text-[#475569] mt-1 max-w-xs">
           For Company Bosses, Project Managers, and Site Engineers.
         </p>
       </div>
 
       {notice && !error && (
-        <div className="mb-5 p-3 rounded-xl bg-[#E8F4F4] border border-[#B0D7D8] text-[#5D6B6B] text-xs flex items-start space-x-2">
-          <CheckCircle2 className="w-4 h-4 text-[#5D6B6B] shrink-0 mt-0.5" />
+        <div className="mb-5 p-3 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-[#475569] text-xs flex items-start space-x-2">
+          <CheckCircle2 className="w-4 h-4 text-[#475569] shrink-0 mt-0.5" />
           <span>{notice}</span>
         </div>
       )}
 
       {error && (
-        <div className="mb-5 p-3 rounded-xl bg-[#FCF1F1] border border-[#F7CBCA] text-[#C84B31] text-xs flex items-start space-x-2">
-          <AlertCircle className="w-4 h-4 text-[#E07A5F] shrink-0 mt-0.5" />
+        <div className="mb-5 p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-xs flex items-start space-x-2">
+          <AlertCircle className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs font-semibold text-[#2C3636] mb-1.5">
+          <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
             Login Identifier
           </label>
           <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#5D6B6B]">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#475569]">
               <Mail className="w-4 h-4" />
             </div>
             <input
@@ -171,21 +171,21 @@ export const SignInForm: React.FC<SignInFormProps> = ({
               onChange={(e) => setIdentifier(e.target.value)}
               placeholder="e.g. aksh-boss or alex-pm"
               autoComplete="username"
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-[#D5E5E5] bg-[#F1F7F7] text-[#2C3636] placeholder:text-[#5D6B6B]/60 focus:outline-none focus:ring-1 focus:ring-[#B0D7D8] focus:border-[#B0D7D8] transition-colors font-mono"
+              className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] placeholder:text-[#475569]/60 focus:outline-none focus:ring-1 focus:ring-[#1D4ED8] focus:border-[#1D4ED8] transition-colors font-mono"
               required
             />
           </div>
-          <span className="block text-[11px] text-[#5D6B6B] mt-1">
+          <span className="block text-[11px] text-[#475569] mt-1">
             Business email, short identifier (e.g. aksh-boss), or legacy handle.
           </span>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#2C3636] mb-1.5">
+          <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
             Password
           </label>
           <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#5D6B6B]">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#475569]">
               <Lock className="w-4 h-4" />
             </div>
             <input
@@ -194,14 +194,14 @@ export const SignInForm: React.FC<SignInFormProps> = ({
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••••••"
               autoComplete="current-password"
-              className="w-full pl-9 pr-10 py-2 text-xs rounded-xl border border-[#D5E5E5] bg-[#F1F7F7] text-[#2C3636] placeholder:text-[#5D6B6B]/60 focus:outline-none focus:ring-1 focus:ring-[#B0D7D8] focus:border-[#B0D7D8] transition-colors"
+              className="w-full pl-9 pr-10 py-2 text-xs rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] placeholder:text-[#475569]/60 focus:outline-none focus:ring-1 focus:ring-[#1D4ED8] focus:border-[#1D4ED8] transition-colors"
               required
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#5D6B6B] hover:text-[#2C3636] cursor-pointer"
+              className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#475569] hover:text-[#0F172A] cursor-pointer"
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -211,11 +211,11 @@ export const SignInForm: React.FC<SignInFormProps> = ({
         <button
           type="submit"
           disabled={loading}
-          className="w-full mt-2 inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-[#5D6B6B] hover:bg-[#4D5A5A] active:bg-[#3D4747] text-white font-bold text-xs shadow-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          className="w-full mt-2 inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] active:bg-[#1E293B] text-white font-bold text-xs shadow-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
           {loading ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin text-[#B0D7D8]" />
+              <Loader2 className="w-4 h-4 animate-spin text-[#1D4ED8]" />
               <span>Verifying Session...</span>
             </>
           ) : (
@@ -227,24 +227,24 @@ export const SignInForm: React.FC<SignInFormProps> = ({
         </button>
       </form>
 
-      <div className="mt-6 pt-5 border-t border-[#D5E5E5] text-center space-y-3">
-        <p className="text-xs text-[#5D6B6B]">
+      <div className="mt-6 pt-5 border-t border-[#E2E8F0] text-center space-y-3">
+        <p className="text-xs text-[#475569]">
           Need to onboard a new construction company?{' '}
           <button
             type="button"
             onClick={onSwitchToRegister}
-            className="font-semibold text-[#2C3636] hover:text-[#5D6B6B] hover:underline inline-block cursor-pointer"
+            className="font-semibold text-[#0F172A] hover:text-[#475569] hover:underline inline-block cursor-pointer"
           >
             Request Company Access
           </button>
         </p>
 
         {onOpenSuperAdminLogin && (
-          <div className="pt-2 border-t border-[#F1F7F7]">
+          <div className="pt-2 border-t border-[#F8FAFC]">
             <button
               type="button"
               onClick={onOpenSuperAdminLogin}
-              className="inline-flex items-center space-x-1.5 text-xs font-semibold text-[#5D6B6B] hover:text-[#2C3636] transition-colors cursor-pointer"
+              className="inline-flex items-center space-x-1.5 text-xs font-semibold text-[#475569] hover:text-[#0F172A] transition-colors cursor-pointer"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Platform Super Admin? Sign in at /super-admin</span>

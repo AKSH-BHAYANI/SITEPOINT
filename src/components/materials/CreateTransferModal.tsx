@@ -201,7 +201,7 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({
         )}
 
         {/* Source and Destination Site Selectors */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 bg-slate-50 border border-slate-200 rounded-lg">
           <div className="space-y-1">
             <label className="text-xs font-bold text-slate-700 uppercase tracking-wider block">
               Origin (Source Site) <span className="text-rose-500">*</span>
@@ -253,7 +253,7 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({
         </div>
 
         {/* Transfer Items */}
-        <div className="border border-slate-200 rounded-xl p-3 bg-slate-50/50 space-y-3">
+        <div className="border border-slate-200 rounded-lg p-3 bg-slate-50/50 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <Layers className="w-4 h-4 text-amber-600" />

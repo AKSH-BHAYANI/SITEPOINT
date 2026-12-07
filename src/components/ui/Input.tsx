@@ -31,16 +31,16 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-xs font-semibold text-[#2C3636] select-none"
+            className="block text-xs font-medium text-[#334155] select-none"
           >
             {label}
-            {required && <span className="text-[#C84B31] ml-0.5">*</span>}
+            {required && <span className="text-[#DC2626] ml-0.5">*</span>}
           </label>
         )}
 
-        <div className="relative rounded-xl shadow-2xs">
+        <div className="relative rounded-lg shadow-2xs">
           {leftIcon && (
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#5D6B6B]">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#64748B]">
               {leftIcon}
             </div>
           )}
@@ -50,31 +50,31 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             id={inputId}
             disabled={disabled}
             required={required}
-            className={`block w-full rounded-xl border text-xs transition-colors bg-[#F1F7F7] focus:bg-white text-[#2C3636] placeholder:text-[#5D6B6B]/60 disabled:bg-[#DDD3D3]/30 disabled:text-[#5D6B6B]/60 disabled:cursor-not-allowed ${
-              leftIcon ? 'pl-9' : 'pl-3.5'
-            } ${rightIcon ? 'pr-9' : 'pr-3.5'} py-2.5 ${
+            className={`block w-full rounded-lg border text-xs transition-colors bg-white text-[#0F172A] placeholder:text-[#94A3B8] disabled:bg-[#F1F5F9] disabled:text-[#64748B] disabled:cursor-not-allowed ${
+              leftIcon ? 'pl-9' : 'pl-3'
+            } ${rightIcon ? 'pr-9' : 'pr-3'} py-2 ${
               error
-                ? 'border-[#F7CBCA] focus:border-[#C84B31] focus:ring-1 focus:ring-[#C84B31]'
-                : 'border-[#D5E5E5] hover:border-[#B0D7D8] focus:border-[#5D6B6B] focus:ring-1 focus:ring-[#5D6B6B]'
+                ? 'border-[#FCA5A5] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]'
+                : 'border-[#CBD5E1] hover:border-[#94A3B8] focus:border-[#1D4ED8] focus:ring-1 focus:ring-[#1D4ED8]'
             } focus:outline-hidden ${className}`}
             {...props}
           />
 
           {rightIcon && (
-            <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#5D6B6B]">
+            <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#64748B]">
               {rightIcon}
             </div>
           )}
         </div>
 
         {error && (
-          <p className="text-[11px] font-medium text-[#C84B31] flex items-center gap-1">
+          <p className="text-[11px] font-medium text-[#DC2626] flex items-center gap-1">
             <span>{error}</span>
           </p>
         )}
 
         {!error && helperText && (
-          <p className="text-[11px] text-[#5D6B6B] leading-normal">{helperText}</p>
+          <p className="text-[11px] text-[#64748B] leading-normal">{helperText}</p>
         )}
       </div>
     );

@@ -65,23 +65,23 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
   const getEventBadge = (n: AppNotification) => {
     switch (n.eventType) {
       case 'TRANSFER_DISPATCHED':
-        return { label: 'Transfer Dispatched', icon: <Truck className="w-3.5 h-3.5 text-[#5D6B6B]" />, bg: 'bg-[#E8F4F4] text-[#5D6B6B] border-[#B0D7D8]' };
+        return { label: 'Transfer Dispatched', icon: <Truck className="w-3.5 h-3.5 text-[#475569]" />, bg: 'bg-[#EFF6FF] text-[#475569] border-[#1D4ED8]' };
       case 'TRANSFER_RECEIVED':
-        return { label: 'Transfer Received', icon: <Package className="w-3.5 h-3.5 text-[#5D6B6B]" />, bg: 'bg-[#E8F4F4] text-[#5D6B6B] border-[#B0D7D8]' };
+        return { label: 'Transfer Received', icon: <Package className="w-3.5 h-3.5 text-[#475569]" />, bg: 'bg-[#EFF6FF] text-[#475569] border-[#1D4ED8]' };
       case 'TRANSFER_CANCELLED':
-        return { label: 'Transfer Cancelled', icon: <AlertTriangle className="w-3.5 h-3.5 text-[#C84B31]" />, bg: 'bg-[#FCF1F1] text-[#C84B31] border-[#F7CBCA]' };
+        return { label: 'Transfer Cancelled', icon: <AlertTriangle className="w-3.5 h-3.5 text-[#B91C1C]" />, bg: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]' };
       case 'REQUEST_SUBMITTED':
-        return { label: 'Material Request', icon: <Package className="w-3.5 h-3.5 text-[#5D6B6B]" />, bg: 'bg-[#E8F4F4] text-[#5D6B6B] border-[#B0D7D8]' };
+        return { label: 'Material Request', icon: <Package className="w-3.5 h-3.5 text-[#475569]" />, bg: 'bg-[#EFF6FF] text-[#475569] border-[#1D4ED8]' };
       case 'REQUEST_APPROVED':
-        return { label: 'Request Approved', icon: <CheckSquare className="w-3.5 h-3.5 text-[#5D6B6B]" />, bg: 'bg-[#E8F4F4] text-[#5D6B6B] border-[#B0D7D8]' };
+        return { label: 'Request Approved', icon: <CheckSquare className="w-3.5 h-3.5 text-[#475569]" />, bg: 'bg-[#EFF6FF] text-[#475569] border-[#1D4ED8]' };
       case 'REQUEST_REJECTED':
-        return { label: 'Request Rejected', icon: <AlertTriangle className="w-3.5 h-3.5 text-[#C84B31]" />, bg: 'bg-[#FCF1F1] text-[#C84B31] border-[#F7CBCA]' };
+        return { label: 'Request Rejected', icon: <AlertTriangle className="w-3.5 h-3.5 text-[#B91C1C]" />, bg: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]' };
       case 'EQUIPMENT_MAINTENANCE_LOGGED':
-        return { label: 'Equipment Maintenance', icon: <Wrench className="w-3.5 h-3.5 text-[#C84B31]" />, bg: 'bg-[#FCF1F1] text-[#C84B31] border-[#F7CBCA]' };
+        return { label: 'Equipment Maintenance', icon: <Wrench className="w-3.5 h-3.5 text-[#B91C1C]" />, bg: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]' };
       case 'ATTENDANCE_ANOMALY':
-        return { label: 'Attendance Anomaly', icon: <AlertTriangle className="w-3.5 h-3.5 text-[#C84B31]" />, bg: 'bg-[#FCF1F1] text-[#C84B31] border-[#F7CBCA]' };
+        return { label: 'Attendance Anomaly', icon: <AlertTriangle className="w-3.5 h-3.5 text-[#B91C1C]" />, bg: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]' };
       default:
-        return { label: 'Operational Alert', icon: <Bell className="w-3.5 h-3.5 text-[#5D6B6B]" />, bg: 'bg-[#F1F7F7] text-[#5D6B6B] border-[#D5E5E5]' };
+        return { label: 'Operational Alert', icon: <Bell className="w-3.5 h-3.5 text-[#475569]" />, bg: 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0]' };
     }
   };
 
@@ -122,29 +122,29 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
       />
 
       {/* Slide-out Drawer */}
-      <div className="fixed inset-y-0 right-0 w-full max-w-md bg-white text-[#2C3636] shadow-2xl z-50 flex flex-col border-l border-[#D5E5E5] animate-in slide-in-from-right duration-200 font-sans">
+      <div className="fixed inset-y-0 right-0 w-full max-w-md bg-white text-[#0F172A] shadow-2xl z-50 flex flex-col border-l border-[#E2E8F0] animate-in slide-in-from-right duration-200 font-sans">
         {/* Header */}
-        <div className="p-4 border-b border-[#D5E5E5] flex items-center justify-between bg-white">
+        <div className="p-4 border-b border-[#E2E8F0] flex items-center justify-between bg-white">
           <div className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#E8F4F4] border border-[#B0D7D8] text-[#5D6B6B] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-[#475569] flex items-center justify-center">
               <Bell className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-bold text-[#2C3636] text-sm flex items-center space-x-2">
+              <h3 className="font-bold text-[#0F172A] text-sm flex items-center space-x-2">
                 <span>Notifications</span>
                 {unreadCount > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-full bg-[#F7CBCA] text-[#2C3636] text-[10px] font-bold">
+                  <span className="px-1.5 py-0.2 rounded-full bg-[#FECACA] text-[#0F172A] text-[10px] font-bold">
                     {unreadCount}
                   </span>
                 )}
               </h3>
-              <p className="text-xs text-[#5D6B6B]">Real-time field alerts & activity</p>
+              <p className="text-xs text-[#475569]">Real-time field alerts & activity</p>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7] transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
             aria-label="Close notification drawer"
           >
             <X className="w-5 h-5" />
@@ -153,12 +153,12 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
 
         {/* Access warning banner if site is no longer accessible */}
         {accessWarning && (
-          <div className="p-3 bg-[#FCF1F1] border-b border-[#F7CBCA] flex items-start space-x-2 text-xs text-[#C84B31]">
-            <AlertTriangle className="w-4 h-4 text-[#C84B31] shrink-0 mt-0.5" />
+          <div className="p-3 bg-[#FEF2F2] border-b border-[#FECACA] flex items-start space-x-2 text-xs text-[#B91C1C]">
+            <AlertTriangle className="w-4 h-4 text-[#B91C1C] shrink-0 mt-0.5" />
             <div className="flex-1">{accessWarning}</div>
             <button 
               onClick={() => setAccessWarning(null)} 
-              className="text-[#C84B31] hover:text-[#2C3636] font-bold"
+              className="text-[#B91C1C] hover:text-[#0F172A] font-bold"
             >
               ✕
             </button>
@@ -166,14 +166,14 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
         )}
 
         {/* Filter controls and Mark All Read */}
-        <div className="px-4 py-2.5 border-b border-[#D5E5E5] flex items-center justify-between text-xs bg-[#FAFCFC]">
-          <div className="flex items-center space-x-1 bg-[#F1F7F7] p-0.5 rounded-lg border border-[#D5E5E5]">
+        <div className="px-4 py-2.5 border-b border-[#E2E8F0] flex items-center justify-between text-xs bg-[#F8FAFC]">
+          <div className="flex items-center space-x-1 bg-[#F8FAFC] p-0.5 rounded-lg border border-[#E2E8F0]">
             <button
               onClick={() => setFilter('all')}
               className={`px-3 py-1 rounded-md font-medium transition-all cursor-pointer ${
                 filter === 'all'
-                  ? 'bg-white text-[#2C3636] shadow-2xs font-semibold'
-                  : 'text-[#5D6B6B] hover:text-[#2C3636]'
+                  ? 'bg-white text-[#0F172A] shadow-2xs font-semibold'
+                  : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
               All ({notifications.length})
@@ -182,8 +182,8 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
               onClick={() => setFilter('unread')}
               className={`px-3 py-1 rounded-md font-medium transition-all cursor-pointer ${
                 filter === 'unread'
-                  ? 'bg-white text-[#2C3636] shadow-2xs font-semibold'
-                  : 'text-[#5D6B6B] hover:text-[#2C3636]'
+                  ? 'bg-white text-[#0F172A] shadow-2xs font-semibold'
+                  : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
               Unread ({unreadCount})
@@ -193,7 +193,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
           {unreadCount > 0 && (
             <button
               onClick={onMarkAllAsRead}
-              className="inline-flex items-center space-x-1 text-xs font-semibold text-[#5D6B6B] hover:text-[#2C3636] transition-colors cursor-pointer"
+              className="inline-flex items-center space-x-1 text-xs font-semibold text-[#475569] hover:text-[#0F172A] transition-colors cursor-pointer"
             >
               <CheckCheck className="w-3.5 h-3.5" />
               <span>Mark all read</span>
@@ -202,20 +202,20 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
         </div>
 
         {/* Notification List */}
-        <div className="flex-1 overflow-y-auto divide-y divide-[#E5EDED] p-2">
+        <div className="flex-1 overflow-y-auto divide-y divide-[#E2E8F0] p-2">
           {loading && (
-            <div className="p-6 text-center text-xs text-[#5D6B6B]">Loading notifications...</div>
+            <div className="p-6 text-center text-xs text-[#475569]">Loading notifications...</div>
           )}
 
           {!loading && displayedNotifications.length === 0 && (
             <div className="p-12 text-center flex flex-col items-center justify-center">
-              <div className="w-12 h-12 rounded-full bg-[#F1F7F7] border border-[#D5E5E5] text-[#5D6B6B] flex items-center justify-center mb-3">
-                <Bell className="w-6 h-6 text-[#5D6B6B]" />
+              <div className="w-12 h-12 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#475569] flex items-center justify-center mb-3">
+                <Bell className="w-6 h-6 text-[#475569]" />
               </div>
-              <p className="text-sm font-semibold text-[#2C3636] mb-1">
+              <p className="text-sm font-semibold text-[#0F172A] mb-1">
                 {filter === 'unread' ? 'No unread notifications' : 'No notifications yet'}
               </p>
-              <p className="text-xs text-[#5D6B6B] max-w-xs">
+              <p className="text-xs text-[#475569] max-w-xs">
                 {filter === 'unread' 
                   ? 'You are all caught up! New updates will appear here.'
                   : 'When team members submit requests, dispatch shipments, or log events, you will be notified.'}
@@ -229,19 +229,19 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
               <div
                 key={n.id}
                 onClick={() => handleNotificationClick(n)}
-                className={`p-3 rounded-xl transition-all cursor-pointer relative group flex items-start space-x-3 ${
+                className={`p-3 rounded-lg transition-all cursor-pointer relative group flex items-start space-x-3 ${
                   n.isRead
-                    ? 'hover:bg-[#F1F7F7]/60 opacity-80 hover:opacity-100 border-l-4 border-transparent'
-                    : 'bg-[#FDF6F6] hover:bg-[#FCEEEE] border-l-4 border-[#F7CBCA] shadow-2xs'
+                    ? 'hover:bg-[#F8FAFC]/60 opacity-80 hover:opacity-100 border-l-4 border-transparent'
+                    : 'bg-[#FDF6F6] hover:bg-[#FCEEEE] border-l-4 border-[#FECACA] shadow-2xs'
                 }`}
               >
                 {/* Unread indicator dot */}
                 {!n.isRead && (
-                  <span className="absolute top-3.5 right-3 w-2 h-2 rounded-full bg-[#C84B31]" />
+                  <span className="absolute top-3.5 right-3 w-2 h-2 rounded-full bg-[#B91C1C]" />
                 )}
 
                 {/* Event Type Icon */}
-                <div className="mt-0.5 w-7 h-7 rounded-lg bg-white border border-[#D5E5E5] shadow-2xs flex items-center justify-center shrink-0">
+                <div className="mt-0.5 w-7 h-7 rounded-lg bg-white border border-[#E2E8F0] shadow-2xs flex items-center justify-center shrink-0">
                   {badge.icon}
                 </div>
 
@@ -251,25 +251,25 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
                       {badge.label}
                     </span>
                     {n.siteCode && (
-                      <span className="text-[10px] font-mono text-[#5D6B6B] bg-[#F1F7F7] border border-[#D5E5E5] px-1 py-0.5 rounded">
+                      <span className="text-[10px] font-mono text-[#475569] bg-[#F8FAFC] border border-[#E2E8F0] px-1 py-0.5 rounded">
                         [{n.siteCode}]
                       </span>
                     )}
-                    <span className="text-[10px] text-[#5D6B6B] flex items-center space-x-1">
+                    <span className="text-[10px] text-[#475569] flex items-center space-x-1">
                       <Clock className="w-2.5 h-2.5" />
                       <span>{formatTimeAgo(n.createdAt)}</span>
                     </span>
                   </div>
 
-                  <h4 className={`text-xs leading-snug truncate ${n.isRead ? 'font-semibold text-[#2C3636]' : 'font-bold text-[#2C3636]'}`}>
+                  <h4 className={`text-xs leading-snug truncate ${n.isRead ? 'font-semibold text-[#0F172A]' : 'font-bold text-[#0F172A]'}`}>
                     {n.title}
                   </h4>
-                  <p className="text-xs text-[#5D6B6B] line-clamp-2 mt-0.5 leading-relaxed">
+                  <p className="text-xs text-[#475569] line-clamp-2 mt-0.5 leading-relaxed">
                     {n.message}
                   </p>
 
                   <div className="mt-2 flex items-center justify-between text-[11px]">
-                    <span className="text-[#5D6B6B] font-medium inline-flex items-center space-x-1 group-hover:underline">
+                    <span className="text-[#475569] font-medium inline-flex items-center space-x-1 group-hover:underline">
                       <span>View details</span>
                       <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                     </span>
@@ -280,7 +280,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
                           e.stopPropagation();
                           onMarkAsRead(n.id);
                         }}
-                        className="text-[10px] text-[#5D6B6B] hover:text-[#2C3636] underline cursor-pointer"
+                        className="text-[10px] text-[#475569] hover:text-[#0F172A] underline cursor-pointer"
                       >
                         Mark read
                       </button>
@@ -293,7 +293,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-3 border-t border-[#D5E5E5] text-center text-[11px] text-[#5D6B6B] bg-[#FAFCFC]">
+        <div className="p-3 border-t border-[#E2E8F0] text-center text-[11px] text-[#475569] bg-[#F8FAFC]">
           Notifications are retained securely for your active company.
         </div>
       </div>

@@ -138,23 +138,23 @@ export const NotificationsManager: React.FC<NotificationsManagerProps> = ({ onNa
   const getEventBadge = (n: AppNotification) => {
     switch (n.eventType) {
       case 'TRANSFER_DISPATCHED':
-        return { label: 'Transfer Dispatched', icon: <Truck className="w-3.5 h-3.5 text-[#5D6B6B]" />, bg: 'bg-[#E8F4F4] text-[#5D6B6B] border-[#B0D7D8]' };
+        return { label: 'Transfer Dispatched', icon: <Truck className="w-3.5 h-3.5 text-[#475569]" />, bg: 'bg-[#EFF6FF] text-[#475569] border-[#1D4ED8]' };
       case 'TRANSFER_RECEIVED':
-        return { label: 'Transfer Received', icon: <Package className="w-3.5 h-3.5 text-[#5D6B6B]" />, bg: 'bg-[#E8F4F4] text-[#5D6B6B] border-[#B0D7D8]' };
+        return { label: 'Transfer Received', icon: <Package className="w-3.5 h-3.5 text-[#475569]" />, bg: 'bg-[#EFF6FF] text-[#475569] border-[#1D4ED8]' };
       case 'TRANSFER_CANCELLED':
-        return { label: 'Transfer Cancelled', icon: <AlertTriangle className="w-3.5 h-3.5 text-[#C84B31]" />, bg: 'bg-[#FCF1F1] text-[#C84B31] border-[#F7CBCA]' };
+        return { label: 'Transfer Cancelled', icon: <AlertTriangle className="w-3.5 h-3.5 text-[#B91C1C]" />, bg: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]' };
       case 'REQUEST_SUBMITTED':
-        return { label: 'Material Request', icon: <Package className="w-3.5 h-3.5 text-[#5D6B6B]" />, bg: 'bg-[#E8F4F4] text-[#5D6B6B] border-[#B0D7D8]' };
+        return { label: 'Material Request', icon: <Package className="w-3.5 h-3.5 text-[#475569]" />, bg: 'bg-[#EFF6FF] text-[#475569] border-[#1D4ED8]' };
       case 'REQUEST_APPROVED':
-        return { label: 'Request Approved', icon: <CheckSquare className="w-3.5 h-3.5 text-[#5D6B6B]" />, bg: 'bg-[#E8F4F4] text-[#5D6B6B] border-[#B0D7D8]' };
+        return { label: 'Request Approved', icon: <CheckSquare className="w-3.5 h-3.5 text-[#475569]" />, bg: 'bg-[#EFF6FF] text-[#475569] border-[#1D4ED8]' };
       case 'REQUEST_REJECTED':
-        return { label: 'Request Rejected', icon: <AlertTriangle className="w-3.5 h-3.5 text-[#C84B31]" />, bg: 'bg-[#FCF1F1] text-[#C84B31] border-[#F7CBCA]' };
+        return { label: 'Request Rejected', icon: <AlertTriangle className="w-3.5 h-3.5 text-[#B91C1C]" />, bg: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]' };
       case 'EQUIPMENT_MAINTENANCE_LOGGED':
-        return { label: 'Equipment Maintenance', icon: <Wrench className="w-3.5 h-3.5 text-[#C84B31]" />, bg: 'bg-[#FCF1F1] text-[#C84B31] border-[#F7CBCA]' };
+        return { label: 'Equipment Maintenance', icon: <Wrench className="w-3.5 h-3.5 text-[#B91C1C]" />, bg: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]' };
       case 'ATTENDANCE_ANOMALY':
-        return { label: 'Attendance Anomaly', icon: <AlertTriangle className="w-3.5 h-3.5 text-[#C84B31]" />, bg: 'bg-[#FCF1F1] text-[#C84B31] border-[#F7CBCA]' };
+        return { label: 'Attendance Anomaly', icon: <AlertTriangle className="w-3.5 h-3.5 text-[#B91C1C]" />, bg: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]' };
       default:
-        return { label: 'Operational Alert', icon: <Bell className="w-3.5 h-3.5 text-[#5D6B6B]" />, bg: 'bg-[#F1F7F7] text-[#5D6B6B] border-[#D5E5E5]' };
+        return { label: 'Operational Alert', icon: <Bell className="w-3.5 h-3.5 text-[#475569]" />, bg: 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0]' };
     }
   };
 
@@ -163,15 +163,15 @@ export const NotificationsManager: React.FC<NotificationsManagerProps> = ({ onNa
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-black text-[#2C3636] tracking-tight flex items-center space-x-2.5">
+          <h1 className="text-xl sm:text-2xl font-semibold tabular-nums text-[#0F172A] tracking-tight flex items-center space-x-2.5">
             <span>Notifications & Activity Center</span>
             {unreadCount > 0 && (
-              <span className="px-2 py-0.5 rounded-full bg-[#F7CBCA] text-[#2C3636] text-xs font-bold">
+              <span className="px-2 py-0.5 rounded-full bg-[#FECACA] text-[#0F172A] text-xs font-bold">
                 {unreadCount} unread
               </span>
             )}
           </h1>
-          <p className="text-xs sm:text-sm text-[#5D6B6B] mt-1 font-medium">
+          <p className="text-xs sm:text-sm text-[#475569] mt-1 font-medium">
             Real-time audit alerts, cross-site transfer dispatches, approvals, and crew activity across your company.
           </p>
         </div>
@@ -181,7 +181,7 @@ export const NotificationsManager: React.FC<NotificationsManagerProps> = ({ onNa
             <Button
               onClick={handleMarkAllAsRead}
               variant="outline"
-              className="text-xs font-bold text-[#5D6B6B] hover:text-[#2C3636] border-[#D5E5E5] bg-white cursor-pointer"
+              className="text-xs font-bold text-[#475569] hover:text-[#0F172A] border-[#E2E8F0] bg-white cursor-pointer"
             >
               <CheckCheck className="w-3.5 h-3.5 mr-1" />
               <span>Mark All as Read</span>
@@ -191,7 +191,7 @@ export const NotificationsManager: React.FC<NotificationsManagerProps> = ({ onNa
           <Button
             onClick={fetchNotifications}
             variant="outline"
-            className="p-2 border-[#D5E5E5] bg-white text-[#5D6B6B] hover:text-[#2C3636] cursor-pointer"
+            className="p-2 border-[#E2E8F0] bg-white text-[#475569] hover:text-[#0F172A] cursor-pointer"
             title="Refresh notifications"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -200,28 +200,28 @@ export const NotificationsManager: React.FC<NotificationsManagerProps> = ({ onNa
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="p-3.5 rounded-2xl bg-white border border-[#D5E5E5] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="p-3.5 rounded-lg bg-white border border-[#E2E8F0] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center space-x-2 flex-1 min-w-0">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-[#5D6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#475569] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search notifications by title or message..."
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-[#F1F7F7] border border-[#D5E5E5] text-[#2C3636] placeholder-[#5D6B6B] focus:outline-none focus:border-[#5D6B6B]"
+              className="w-full pl-9 pr-3 py-2 text-xs rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A] placeholder-[#475569] focus:outline-none focus:border-[#475569]"
             />
           </div>
         </div>
 
         <div className="flex items-center space-x-2 shrink-0">
-          <div className="flex items-center space-x-1 bg-[#F1F7F7] p-0.5 rounded-xl border border-[#D5E5E5] text-xs">
+          <div className="flex items-center space-x-1 bg-[#F8FAFC] p-0.5 rounded-lg border border-[#E2E8F0] text-xs">
             <button
               onClick={() => setFilter('all')}
               className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
                 filter === 'all'
-                  ? 'bg-white text-[#2C3636] shadow-2xs font-bold'
-                  : 'text-[#5D6B6B] hover:text-[#2C3636]'
+                  ? 'bg-white text-[#0F172A] shadow-2xs font-bold'
+                  : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
               All ({notifications.length})
@@ -230,8 +230,8 @@ export const NotificationsManager: React.FC<NotificationsManagerProps> = ({ onNa
               onClick={() => setFilter('unread')}
               className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
                 filter === 'unread'
-                  ? 'bg-white text-[#2C3636] shadow-2xs font-bold'
-                  : 'text-[#5D6B6B] hover:text-[#2C3636]'
+                  ? 'bg-white text-[#0F172A] shadow-2xs font-bold'
+                  : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
               Unread ({unreadCount})
@@ -240,8 +240,8 @@ export const NotificationsManager: React.FC<NotificationsManagerProps> = ({ onNa
               onClick={() => setFilter('critical')}
               className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
                 filter === 'critical'
-                  ? 'bg-white text-[#C84B31] shadow-2xs font-bold'
-                  : 'text-[#5D6B6B] hover:text-[#C84B31]'
+                  ? 'bg-white text-[#B91C1C] shadow-2xs font-bold'
+                  : 'text-[#475569] hover:text-[#B91C1C]'
               }`}
             >
               Critical
@@ -253,18 +253,18 @@ export const NotificationsManager: React.FC<NotificationsManagerProps> = ({ onNa
       {/* Notification Cards List */}
       <div className="space-y-3">
         {loading ? (
-          <div className="p-12 text-center text-xs text-[#5D6B6B]">
+          <div className="p-12 text-center text-xs text-[#475569]">
             Loading notifications...
           </div>
         ) : filteredNotifications.length === 0 ? (
-          <div className="p-12 rounded-2xl bg-white border border-[#D5E5E5] text-center">
-            <div className="w-12 h-12 rounded-full bg-[#F1F7F7] border border-[#D5E5E5] text-[#5D6B6B] flex items-center justify-center mx-auto mb-3">
+          <div className="p-12 rounded-lg bg-white border border-[#E2E8F0] text-center">
+            <div className="w-12 h-12 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#475569] flex items-center justify-center mx-auto mb-3">
               <Bell className="w-6 h-6" />
             </div>
-            <h3 className="text-sm font-bold text-[#2C3636]">
+            <h3 className="text-sm font-bold text-[#0F172A]">
               {filter === 'unread' ? 'All caught up' : 'No notifications'}
             </h3>
-            <p className="text-xs text-[#5D6B6B] max-w-sm mx-auto mt-1">
+            <p className="text-xs text-[#475569] max-w-sm mx-auto mt-1">
               {filter === 'unread'
                 ? 'You have reviewed all outstanding notifications.'
                 : 'Activity and audit logs will automatically populate here as crew members perform actions.'}
@@ -277,13 +277,13 @@ export const NotificationsManager: React.FC<NotificationsManagerProps> = ({ onNa
               <div
                 key={n.id}
                 onClick={() => handleNotificationClick(n)}
-                className={`p-4 rounded-2xl bg-white border transition-all cursor-pointer flex items-start space-x-3.5 shadow-2xs group ${
+                className={`p-4 rounded-lg bg-white border transition-all cursor-pointer flex items-start space-x-3.5 shadow-2xs group ${
                   n.isRead
-                    ? 'border-[#D5E5E5] opacity-80 hover:opacity-100 hover:border-[#B0D7D8]'
-                    : 'border-[#F7CBCA] bg-[#FDF6F6] hover:bg-[#FCEEEE] shadow-xs'
+                    ? 'border-[#E2E8F0] opacity-80 hover:opacity-100 hover:border-[#1D4ED8]'
+                    : 'border-[#FECACA] bg-[#FDF6F6] hover:bg-[#FCEEEE] shadow-xs'
                 }`}
               >
-                <div className="w-9 h-9 rounded-xl bg-white border border-[#D5E5E5] shadow-2xs flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-9 h-9 rounded-lg bg-white border border-[#E2E8F0] shadow-2xs flex items-center justify-center shrink-0 mt-0.5">
                   {badge.icon}
                 </div>
 
@@ -293,25 +293,25 @@ export const NotificationsManager: React.FC<NotificationsManagerProps> = ({ onNa
                       {badge.label}
                     </span>
                     {n.siteCode && (
-                      <span className="text-[10px] font-mono text-[#5D6B6B] bg-[#F1F7F7] border border-[#D5E5E5] px-1.5 py-0.5 rounded">
+                      <span className="text-[10px] font-mono text-[#475569] bg-[#F8FAFC] border border-[#E2E8F0] px-1.5 py-0.5 rounded">
                         [{n.siteCode}]
                       </span>
                     )}
-                    <span className="text-[10px] text-[#5D6B6B] flex items-center space-x-1 ml-auto">
-                      <Clock className="w-3 h-3 text-[#5D6B6B]" />
+                    <span className="text-[10px] text-[#475569] flex items-center space-x-1 ml-auto">
+                      <Clock className="w-3 h-3 text-[#475569]" />
                       <span>{new Date(n.createdAt).toLocaleDateString()} at {new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                     </span>
                   </div>
 
-                  <h3 className={`text-xs sm:text-sm leading-snug ${n.isRead ? 'font-semibold text-[#2C3636]' : 'font-extrabold text-[#2C3636]'}`}>
+                  <h3 className={`text-xs sm:text-sm leading-snug ${n.isRead ? 'font-semibold text-[#0F172A]' : 'font-extrabold text-[#0F172A]'}`}>
                     {n.title}
                   </h3>
-                  <p className="text-xs text-[#5D6B6B] mt-1 leading-relaxed">
+                  <p className="text-xs text-[#475569] mt-1 leading-relaxed">
                     {n.message}
                   </p>
 
                   <div className="mt-2.5 flex items-center justify-between text-xs">
-                    <span className="text-[#5D6B6B] font-semibold inline-flex items-center space-x-1 group-hover:underline">
+                    <span className="text-[#475569] font-semibold inline-flex items-center space-x-1 group-hover:underline">
                       <span>View related record</span>
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                     </span>
@@ -322,7 +322,7 @@ export const NotificationsManager: React.FC<NotificationsManagerProps> = ({ onNa
                           e.stopPropagation();
                           handleMarkAsRead(n.id);
                         }}
-                        className="text-[11px] font-medium text-[#5D6B6B] hover:text-[#2C3636] underline cursor-pointer"
+                        className="text-[11px] font-medium text-[#475569] hover:text-[#0F172A] underline cursor-pointer"
                       >
                         Mark as read
                       </button>

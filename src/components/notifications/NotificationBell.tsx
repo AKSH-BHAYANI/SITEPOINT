@@ -117,13 +117,13 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTa
     <>
       <button
         onClick={handleOpenDrawer}
-        className="relative p-2 rounded-xl text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7] transition-colors cursor-pointer"
+        className="relative p-2 rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
         title="View Notifications"
         aria-label="View notifications"
       >
         <Bell className="w-4 h-4" />
         {unreadCount > 0 && (
-          <span className="absolute top-1.5 right-1.5 flex h-2 w-2 rounded-full bg-[#F7CBCA] ring-2 ring-white" />
+          <span className="absolute top-1.5 right-1.5 flex h-2 w-2 rounded-full bg-[#FECACA] ring-2 ring-white" />
         )}
       </button>
 

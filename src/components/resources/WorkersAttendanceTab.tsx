@@ -271,7 +271,7 @@ export const WorkersAttendanceTab: React.FC<WorkersAttendanceTabProps> = ({
   return (
     <div className="space-y-4">
       {/* Top Controls Bar */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         {/* Site & Date Controls */}
         <div className="flex flex-wrap items-center gap-3">
           <div className="w-64">
@@ -372,37 +372,37 @@ export const WorkersAttendanceTab: React.FC<WorkersAttendanceTabProps> = ({
       {/* Summary KPI Strip (Only on specific site attendance view) */}
       {summary && isSpecificSite && (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-2xs">
+          <div className="bg-white border border-slate-200 rounded-lg p-3 shadow-2xs">
             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Assigned Crew</span>
             <span className="text-xl font-extrabold text-slate-900 block mt-0.5">{summary.totalWorkers}</span>
             <span className="text-[11px] text-slate-500">Active on site</span>
           </div>
 
-          <div className="bg-emerald-50/60 border border-emerald-200 rounded-xl p-3 shadow-2xs">
+          <div className="bg-emerald-50/60 border border-emerald-200 rounded-lg p-3 shadow-2xs">
             <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider block">Present</span>
             <span className="text-xl font-extrabold text-emerald-800 block mt-0.5">{summary.presentCount}</span>
             <span className="text-[11px] text-emerald-600">Full shift</span>
           </div>
 
-          <div className="bg-amber-50/60 border border-amber-200 rounded-xl p-3 shadow-2xs">
+          <div className="bg-amber-50/60 border border-amber-200 rounded-lg p-3 shadow-2xs">
             <span className="text-[10px] font-bold text-amber-700 uppercase tracking-wider block">Half-Day</span>
             <span className="text-xl font-extrabold text-amber-800 block mt-0.5">{summary.halfDayCount}</span>
             <span className="text-[11px] text-amber-600">0.5 shift</span>
           </div>
 
-          <div className="bg-rose-50/60 border border-rose-200 rounded-xl p-3 shadow-2xs">
+          <div className="bg-rose-50/60 border border-rose-200 rounded-lg p-3 shadow-2xs">
             <span className="text-[10px] font-bold text-rose-700 uppercase tracking-wider block">Absent</span>
             <span className="text-xl font-extrabold text-rose-800 block mt-0.5">{summary.absentCount}</span>
             <span className="text-[11px] text-rose-600">Non-attendance</span>
           </div>
 
-          <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 shadow-2xs">
+          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 shadow-2xs">
             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Unmarked</span>
             <span className="text-xl font-extrabold text-slate-700 block mt-0.5">{summary.unmarkedCount}</span>
             <span className="text-[11px] text-slate-400">Pending roll-call</span>
           </div>
 
-          <div className="bg-indigo-50/60 border border-indigo-200 rounded-xl p-3 shadow-2xs">
+          <div className="bg-indigo-50/60 border border-indigo-200 rounded-lg p-3 shadow-2xs">
             <span className="text-[10px] font-bold text-indigo-700 uppercase tracking-wider block">Turnout Rate</span>
             <span className="text-xl font-extrabold text-indigo-900 block mt-0.5">{summary.attendanceRate}%</span>
             <span className="text-[11px] text-indigo-600">Effective strength</span>
@@ -411,7 +411,7 @@ export const WorkersAttendanceTab: React.FC<WorkersAttendanceTabProps> = ({
       )}
 
       {/* Roster Table Card */}
-      <div className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+      <div className="bg-white border border-slate-200 rounded-lg shadow-xs overflow-hidden">
         {/* Table Filter Controls */}
         <div className="p-3.5 border-b border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50/50">
           <div className="flex items-center space-x-2 w-full sm:w-auto">

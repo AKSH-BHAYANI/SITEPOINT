@@ -30,20 +30,20 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ) => {
     // Base styles: accessible focus ring, transition, flex centering
     const baseStyles =
-      'inline-flex items-center justify-center font-medium transition-all select-none rounded-xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#5D6B6B] focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:opacity-50 disabled:pointer-events-none cursor-pointer disabled:cursor-not-allowed';
+      'inline-flex items-center justify-center font-medium transition-colors select-none rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:opacity-50 disabled:pointer-events-none cursor-pointer disabled:cursor-not-allowed';
 
-    // Variant styles aligned with Pastel 6-Color Palette
+    // Variant styles aligned with restrained enterprise palette
     const variantStyles: Record<ButtonVariant, string> = {
       primary:
-        'bg-[#5D6B6B] hover:bg-[#4E5B5B] active:bg-[#3D4747] text-white font-semibold shadow-xs border border-transparent',
+        'bg-[#0F172A] hover:bg-[#1E293B] active:bg-[#020617] text-white font-medium shadow-2xs border border-transparent',
       secondary:
-        'bg-[#F1F7F7] hover:bg-[#E2EDED] active:bg-[#D5E5E5] text-[#2C3636] font-semibold border border-[#D5E5E5] shadow-2xs',
+        'bg-[#F1F5F9] hover:bg-[#E2E8F0] active:bg-[#CBD5E1] text-[#0F172A] font-medium border border-[#E2E8F0]',
       outline:
-        'bg-white hover:bg-[#F1F7F7] active:bg-[#E2EDED] text-[#2C3636] font-medium border border-[#D5E5E5] shadow-2xs',
+        'bg-white hover:bg-[#F8FAFC] active:bg-[#F1F5F9] text-[#0F172A] font-medium border border-[#CBD5E1] shadow-2xs',
       ghost:
-        'bg-transparent hover:bg-[#F1F7F7] active:bg-[#E2EDED] text-[#5D6B6B] hover:text-[#2C3636]',
+        'bg-transparent hover:bg-[#F1F5F9] active:bg-[#E2E8F0] text-[#475569] hover:text-[#0F172A]',
       danger:
-        'bg-[#FCF1F1] hover:bg-[#F7CBCA] active:bg-[#F3B7B6] text-[#C84B31] font-semibold border border-[#F7CBCA]',
+        'bg-[#FEF2F2] hover:bg-[#FEE2E2] active:bg-[#FECACA] text-[#B91C1C] font-medium border border-[#FECACA]',
     };
 
     // Size styles

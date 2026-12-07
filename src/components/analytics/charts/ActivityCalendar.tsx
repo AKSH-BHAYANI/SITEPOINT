@@ -15,7 +15,7 @@ export const ActivityCalendar: React.FC<ActivityCalendarProps> = ({
 }) => {
   if (!activity || activity.length === 0) {
     return (
-      <div className="w-full flex items-center justify-center text-xs text-[#5D6B6B] bg-[#F1F7F7] rounded-xl border border-[#D5E5E5] py-8">
+      <div className="w-full flex items-center justify-center text-xs text-[#475569] bg-[#F8FAFC] rounded-lg border border-[#E2E8F0] py-8">
         No daily reporting activity recorded for this period.
       </div>
     );
@@ -24,19 +24,19 @@ export const ActivityCalendar: React.FC<ActivityCalendarProps> = ({
   return (
     <div className="space-y-4">
       {/* Consistency Header Metric */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-white border border-[#D5E5E5] flex items-center justify-center text-[#5D6B6B]">
+          <div className="w-8 h-8 rounded-lg bg-white border border-[#E2E8F0] flex items-center justify-center text-[#475569]">
             <Calendar className="w-4 h-4" />
           </div>
           <div>
-            <div className="text-[11px] text-[#5D6B6B] font-semibold uppercase tracking-wider">
+            <div className="text-[11px] text-[#475569] font-semibold uppercase tracking-wider">
               Reporting Consistency Index
             </div>
-            <div className="text-sm font-bold text-[#2C3636] flex items-center gap-2">
+            <div className="text-sm font-bold text-[#0F172A] flex items-center gap-2">
               <span className="tabular-nums">{consistencyScore}% of operational days recorded</span>
               <span className={`text-[11px] font-mono font-medium ${
-                consistencyScore >= 80 ? 'text-[#5D6B6B]' : consistencyScore >= 50 ? 'text-[#B0D7D8]' : 'text-[#C84B31]'
+                consistencyScore >= 80 ? 'text-[#475569]' : consistencyScore >= 50 ? 'text-[#1D4ED8]' : 'text-[#B91C1C]'
               }`}>
                 ({consistencyScore >= 80 ? 'Optimal' : consistencyScore >= 50 ? 'Moderate' : 'Under-reported'})
               </span>
@@ -45,7 +45,7 @@ export const ActivityCalendar: React.FC<ActivityCalendarProps> = ({
         </div>
 
         {missingDates.length > 0 && (
-          <div className="flex items-center gap-1.5 text-xs text-[#C84B31] bg-[#FCF1F1] px-2.5 py-1 rounded-lg border border-[#F7CBCA]">
+          <div className="flex items-center gap-1.5 text-xs text-[#B91C1C] bg-[#FEF2F2] px-2.5 py-1 rounded-lg border border-[#FECACA]">
             <AlertTriangle className="w-3.5 h-3.5" />
             <span className="tabular-nums">{missingDates.length} operational weekday(s) without logged activity</span>
           </div>
@@ -59,19 +59,19 @@ export const ActivityCalendar: React.FC<ActivityCalendarProps> = ({
             const isMissing = missingDates.includes(day.date);
             const dateNumber = day.date.split('-')[2];
 
-            let cellBg = 'bg-white border-[#D5E5E5] text-[#2C3636]';
+            let cellBg = 'bg-white border-[#E2E8F0] text-[#0F172A]';
             if (day.active) {
               cellBg = day.evidenceUploaded 
-                ? 'bg-[#B0D7D8]/20 border-[#B0D7D8] text-[#2C3636]' 
-                : 'bg-[#F1F7F7] border-[#D5E5E5] text-[#2C3636]';
+                ? 'bg-[#1D4ED8]/20 border-[#1D4ED8] text-[#0F172A]' 
+                : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#0F172A]';
             } else if (isMissing) {
-              cellBg = 'bg-[#FCF1F1] border-[#F7CBCA] text-[#C84B31]';
+              cellBg = 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]';
             }
 
             return (
               <div
                 key={`act-${day.date}`}
-                className={`flex flex-col items-center justify-between p-2 rounded-xl border text-center transition-all w-11 h-20 shadow-2xs ${cellBg}`}
+                className={`flex flex-col items-center justify-between p-2 rounded-lg border text-center transition-all w-11 h-20 shadow-2xs ${cellBg}`}
                 title={`${day.date} (${day.dayOfWeek}): ${
                   day.active
                     ? `${day.updatesCount} status transitions, ${day.attendanceLogged ? 'Attendance roll-call recorded' : 'No attendance'}, ${day.evidenceUploaded ? 'Photo proof uploaded' : ''}`
@@ -80,21 +80,21 @@ export const ActivityCalendar: React.FC<ActivityCalendarProps> = ({
                     : 'Weekend / Inactive'
                 }`}
               >
-                <span className="text-[10px] text-[#5D6B6B] font-mono uppercase">{day.dayOfWeek}</span>
+                <span className="text-[10px] text-[#475569] font-mono uppercase">{day.dayOfWeek}</span>
                 <span className="text-xs font-bold font-mono my-0.5 tabular-nums">{dateNumber}</span>
                 
                 <div className="flex items-center justify-center gap-1 mt-auto">
                   {day.attendanceLogged && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#5D6B6B]" title="Attendance recorded" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#475569]" title="Attendance recorded" />
                   )}
                   {day.evidenceUploaded && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#B0D7D8]" title="Photo evidence submitted" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#1D4ED8]" title="Photo evidence submitted" />
                   )}
                   {day.updatesCount > 0 && !day.attendanceLogged && !day.evidenceUploaded && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#DDD3D3]" title="Task update recorded" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#CBD5E1]" title="Task update recorded" />
                   )}
                   {!day.active && isMissing && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#F7CBCA]" title="Missing report" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#FECACA]" title="Missing report" />
                   )}
                 </div>
               </div>
@@ -104,21 +104,21 @@ export const ActivityCalendar: React.FC<ActivityCalendarProps> = ({
       </div>
 
       {/* Legend */}
-      <div className="flex flex-wrap items-center gap-4 text-[11px] text-[#5D6B6B] pt-1 border-t border-[#D5E5E5] font-mono">
+      <div className="flex flex-wrap items-center gap-4 text-[11px] text-[#475569] pt-1 border-t border-[#E2E8F0] font-mono">
         <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-[#5D6B6B]" />
+          <span className="w-2 h-2 rounded-full bg-[#475569]" />
           <span>Attendance Recorded</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-[#B0D7D8]" />
+          <span className="w-2 h-2 rounded-full bg-[#1D4ED8]" />
           <span>Photo Evidence Attached</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-[#DDD3D3]" />
+          <span className="w-2 h-2 rounded-full bg-[#CBD5E1]" />
           <span>Task Updates Submitted</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-[#F7CBCA]" />
+          <span className="w-2 h-2 rounded-full bg-[#FECACA]" />
           <span>Missing Weekday Report</span>
         </div>
       </div>

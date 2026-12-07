@@ -180,7 +180,7 @@ export const InvitationsManager: React.FC<InvitationsManagerProps> = ({ companyS
   return (
     <div className="space-y-5">
       {/* Header & Action Button */}
-      <div className="bg-white border border-slate-200/90 rounded-xl p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white border border-slate-200/90 rounded-lg p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight flex items-center space-x-2">
             <Users className="w-5 h-5 text-amber-500" />
@@ -215,33 +215,33 @@ export const InvitationsManager: React.FC<InvitationsManagerProps> = ({ companyS
 
       {/* Summary KPI Badges */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-3 rounded-xl border border-amber-200 bg-amber-50/50 shadow-2xs">
+        <div className="p-3 rounded-lg border border-amber-200 bg-amber-50/50 shadow-2xs">
           <span className="text-[10px] font-bold text-amber-800 block uppercase tracking-wider">Pending</span>
           <span className="text-xl font-extrabold text-amber-900 mt-0.5 block">{stats.pending}</span>
         </div>
-        <div className="p-3 rounded-xl border border-emerald-200 bg-emerald-50/50 shadow-2xs">
+        <div className="p-3 rounded-lg border border-emerald-200 bg-emerald-50/50 shadow-2xs">
           <span className="text-[10px] font-bold text-emerald-700 block uppercase tracking-wider">Accepted</span>
           <span className="text-xl font-extrabold text-emerald-800 mt-0.5 block">{stats.accepted}</span>
         </div>
-        <div className="p-3 rounded-xl border border-slate-200/90 bg-white shadow-2xs">
+        <div className="p-3 rounded-lg border border-slate-200/90 bg-white shadow-2xs">
           <span className="text-[10px] font-bold text-slate-500 block uppercase tracking-wider">Expired</span>
           <span className="text-xl font-extrabold text-slate-700 mt-0.5 block">{stats.expired}</span>
         </div>
-        <div className="p-3 rounded-xl border border-slate-200/90 bg-white shadow-2xs">
+        <div className="p-3 rounded-lg border border-slate-200/90 bg-white shadow-2xs">
           <span className="text-[10px] font-bold text-slate-500 block uppercase tracking-wider">Revoked</span>
           <span className="text-xl font-extrabold text-slate-700 mt-0.5 block">{stats.revoked}</span>
         </div>
       </div>
 
       {error && (
-        <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center space-x-2 shadow-2xs">
+        <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center space-x-2 shadow-2xs">
           <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
           <span className="font-medium">{error}</span>
         </div>
       )}
 
       {/* Invitations List Table */}
-      <div className="bg-white border border-slate-200/90 rounded-xl overflow-hidden shadow-xs">
+      <div className="bg-white border border-slate-200/90 rounded-lg overflow-hidden shadow-xs">
         {loading && invitations.length === 0 ? (
           <div className="py-12 text-center text-slate-500 text-xs">
             <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2 text-amber-500" />
@@ -326,7 +326,7 @@ export const InvitationsManager: React.FC<InvitationsManagerProps> = ({ companyS
       {/* Create Invitation Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
-          <div className="bg-white rounded-xl shadow-xl border border-slate-200 max-w-md w-full p-6 animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-lg shadow-xl border border-slate-200 max-w-md w-full p-6 animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
               <h3 className="text-sm font-extrabold text-slate-900 flex items-center space-x-2">
                 <UserPlus className="w-4 h-4 text-amber-600" />

@@ -315,7 +315,7 @@ export const RequestDetailsModal: React.FC<RequestDetailsModalProps> = ({
           )}
 
           {/* Header Summary Card */}
-          <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
             <div>
               <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
                 Target Site
@@ -378,7 +378,7 @@ export const RequestDetailsModal: React.FC<RequestDetailsModalProps> = ({
           </div>
 
           {/* Line Items Table */}
-          <div className="border border-slate-200 rounded-xl overflow-hidden">
+          <div className="border border-slate-200 rounded-lg overflow-hidden">
             <div className="bg-slate-100/75 px-3 py-2 border-b border-slate-200 flex items-center justify-between">
               <div className="flex items-center space-x-2">
                 <Layers className="w-4 h-4 text-amber-600" />
@@ -458,7 +458,7 @@ export const RequestDetailsModal: React.FC<RequestDetailsModalProps> = ({
 
           {/* Rejection Form (Expandable) */}
           {isRejectOpen && (
-            <div className="p-3 rounded-xl bg-rose-50/60 border border-rose-200 space-y-2">
+            <div className="p-3 rounded-lg bg-rose-50/60 border border-rose-200 space-y-2">
               <label className="text-xs font-bold text-rose-900 block">
                 Reason for Rejection <span className="text-rose-600">*</span>
               </label>
@@ -493,7 +493,7 @@ export const RequestDetailsModal: React.FC<RequestDetailsModalProps> = ({
 
           {/* Activity Audit Timeline */}
           {activityList.length > 0 && (
-            <div className="border border-slate-200 rounded-xl p-3 bg-white space-y-2">
+            <div className="border border-slate-200 rounded-lg p-3 bg-white space-y-2">
               <div className="flex items-center space-x-2 text-xs font-bold text-slate-700 uppercase tracking-wider">
                 <History className="w-4 h-4 text-slate-500" />
                 <span>Request Activity History ({activityList.length})</span>

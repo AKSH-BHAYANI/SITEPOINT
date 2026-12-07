@@ -62,7 +62,7 @@ export const Modal: React.FC<ModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#2C3636]/40 backdrop-blur-xs overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#0F172A]/45 backdrop-blur-[1px] overflow-y-auto"
       role="dialog"
       aria-modal="true"
     >
@@ -75,21 +75,21 @@ export const Modal: React.FC<ModalProps> = ({
 
       {/* Modal Dialog Card */}
       <div
-        className={`relative w-full ${sizeClasses[size]} bg-white rounded-2xl shadow-xl border border-[#D5E5E5] overflow-hidden flex flex-col my-auto max-h-[calc(100vh-2rem)] sm:max-h-[calc(100vh-4rem)] z-10 animate-in fade-in zoom-in-95 duration-150 text-[#2C3636]`}
+        className={`relative w-full ${sizeClasses[size]} bg-white rounded-lg shadow-lg border border-[#E2E8F0] overflow-hidden flex flex-col my-auto max-h-[calc(100vh-2rem)] sm:max-h-[calc(100vh-4rem)] z-10 text-[#0F172A]`}
       >
         {/* Header */}
         {(title || subtitle) && (
-          <div className="px-5 py-4 border-b border-[#E5EDED] flex items-start justify-between gap-4 bg-[#F1F7F7]/60 shrink-0">
+          <div className="px-5 py-3.5 border-b border-[#E2E8F0] flex items-start justify-between gap-4 bg-[#F8FAFC] shrink-0">
             <div>
               {typeof title === 'string' ? (
-                <h2 className="text-sm sm:text-base font-bold text-[#2C3636] tracking-tight">
+                <h2 className="text-sm sm:text-base font-semibold text-[#0F172A] tracking-tight">
                   {title}
                 </h2>
               ) : (
                 title
               )}
               {subtitle && (
-                <p className="text-xs text-[#5D6B6B] mt-0.5 leading-relaxed">
+                <p className="text-xs text-[#475569] mt-0.5 leading-relaxed">
                   {subtitle}
                 </p>
               )}
@@ -97,7 +97,7 @@ export const Modal: React.FC<ModalProps> = ({
 
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#DDD3D3]/40 transition-colors cursor-pointer shrink-0"
+              className="p-1.5 rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-[#CBD5E1]/40 transition-colors cursor-pointer shrink-0"
               aria-label="Close dialog"
             >
               <X className="w-4 h-4" />
@@ -106,13 +106,13 @@ export const Modal: React.FC<ModalProps> = ({
         )}
 
         {/* Scrollable Content */}
-        <div className="p-5 overflow-y-auto flex-1 text-xs text-[#2C3636]">
+        <div className="p-5 overflow-y-auto flex-1 text-xs text-[#0F172A]">
           {children}
         </div>
 
         {/* Optional Footer */}
         {footer && (
-          <div className="px-5 py-3.5 bg-[#FAFCFC] border-t border-[#E5EDED] flex items-center justify-end gap-2.5 shrink-0">
+          <div className="px-5 py-3.5 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end gap-2.5 shrink-0">
             {footer}
           </div>
         )}

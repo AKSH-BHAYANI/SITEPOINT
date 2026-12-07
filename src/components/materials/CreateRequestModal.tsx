@@ -264,7 +264,7 @@ export const CreateRequestModal: React.FC<CreateRequestModalProps> = ({
         </div>
 
         {/* Line Items List */}
-        <div className="border border-slate-200 rounded-xl p-3 bg-slate-50/50 space-y-3">
+        <div className="border border-slate-200 rounded-lg p-3 bg-slate-50/50 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <Layers className="w-4 h-4 text-amber-600" />

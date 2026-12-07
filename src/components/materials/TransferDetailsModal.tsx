@@ -158,7 +158,7 @@ export const TransferDetailsModal: React.FC<TransferDetailsModalProps> = ({
       ) : transfer ? (
         <div className="space-y-5">
           {/* Top Route Card */}
-          <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+          <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
               <div className="flex items-center space-x-3 text-xs">
                 <div>
@@ -231,7 +231,7 @@ export const TransferDetailsModal: React.FC<TransferDetailsModalProps> = ({
           </div>
 
           {/* Transfer Line Items Table */}
-          <div className="border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
+          <div className="border border-slate-200 rounded-lg overflow-hidden shadow-2xs">
             <div className="bg-slate-100 px-3 py-2 border-b border-slate-200 text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center justify-between">
               <span>Transferred Inventory Breakdown ({itemsList.length})</span>
             </div>
@@ -296,7 +296,7 @@ export const TransferDetailsModal: React.FC<TransferDetailsModalProps> = ({
             </div>
 
             {trucksList.length === 0 ? (
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500">
+              <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 text-center text-xs text-slate-500">
                 No trucks have been dispatched yet for this transfer.
               </div>
             ) : (
@@ -308,7 +308,7 @@ export const TransferDetailsModal: React.FC<TransferDetailsModalProps> = ({
                   return (
                     <div
                       key={trk.id || idx}
-                      className="border border-slate-200 rounded-xl p-3.5 bg-slate-50/50 space-y-3"
+                      className="border border-slate-200 rounded-lg p-3.5 bg-slate-50/50 space-y-3"
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-2">
                         <div className="flex items-center space-x-2.5">
@@ -408,7 +408,7 @@ export const TransferDetailsModal: React.FC<TransferDetailsModalProps> = ({
 
           {/* Activity Log */}
           {activityList.length > 0 && (
-            <div className="border border-slate-200 rounded-xl p-3 bg-white space-y-2">
+            <div className="border border-slate-200 rounded-lg p-3 bg-white space-y-2">
               <div className="flex items-center space-x-2 text-xs font-bold text-slate-700 uppercase tracking-wider">
                 <History className="w-4 h-4 text-slate-500" />
                 <span>Transfer Audit Timeline ({activityList.length})</span>
@@ -431,7 +431,7 @@ export const TransferDetailsModal: React.FC<TransferDetailsModalProps> = ({
 
           {/* Protected Evidence Viewer Modal for Boss */}
           {activeEvidence && (
-            <div className="p-3.5 bg-amber-50/70 border border-amber-200 rounded-xl space-y-2">
+            <div className="p-3.5 bg-amber-50/70 border border-amber-200 rounded-lg space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-1.5 text-xs font-bold text-amber-900">
                   <FileText className="w-4 h-4 text-amber-700" />

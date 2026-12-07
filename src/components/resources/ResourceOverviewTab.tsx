@@ -70,41 +70,41 @@ export const ResourceOverviewTab: React.FC<ResourceOverviewTabProps> = ({
     <div className="space-y-4">
       {/* Overview Metric Banner (Active Operations Only) */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
+        <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Active Workforce</span>
             <Users className="w-4 h-4 text-slate-400" />
           </div>
-          <span className="text-2xl font-black text-slate-900 block mt-1">{totalAssignedWorkers}</span>
+          <span className="text-2xl font-semibold tabular-nums text-slate-900 block mt-1">{totalAssignedWorkers}</span>
           <span className="text-xs text-emerald-600 font-semibold">{totalPresentToday} present on active sites today</span>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
+        <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Active Fleet</span>
             <Truck className="w-4 h-4 text-slate-400" />
           </div>
-          <span className="text-2xl font-black text-slate-900 block mt-1">{totalEquipment}</span>
+          <span className="text-2xl font-semibold tabular-nums text-slate-900 block mt-1">{totalEquipment}</span>
           <span className="text-xs text-slate-500 font-medium">Deployed across active sites</span>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
+        <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Active Breakdowns</span>
             <AlertTriangle className={`w-4 h-4 ${totalBreakdowns > 0 ? 'text-rose-500' : 'text-slate-400'}`} />
           </div>
-          <span className={`text-2xl font-black block mt-1 ${totalBreakdowns > 0 ? 'text-rose-600' : 'text-slate-900'}`}>
+          <span className={`text-2xl font-semibold tabular-nums block mt-1 ${totalBreakdowns > 0 ? 'text-rose-600' : 'text-slate-900'}`}>
             {totalBreakdowns}
           </span>
           <span className="text-xs text-slate-500 font-medium">Requiring field repair</span>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
+        <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Stock Depletions</span>
             <Boxes className={`w-4 h-4 ${totalZeroStock > 0 ? 'text-amber-500' : 'text-slate-400'}`} />
           </div>
-          <span className={`text-2xl font-black block mt-1 ${totalZeroStock > 0 ? 'text-amber-600' : 'text-slate-900'}`}>
+          <span className={`text-2xl font-semibold tabular-nums block mt-1 ${totalZeroStock > 0 ? 'text-amber-600' : 'text-slate-900'}`}>
             {totalZeroStock}
           </span>
           <span className="text-xs text-slate-500 font-medium">Active materials at 0 balance</span>
@@ -169,7 +169,7 @@ export const ResourceOverviewTab: React.FC<ResourceOverviewTabProps> = ({
 
       {/* Empty State */}
       {!loading && overviews.length === 0 && (
-        <div className="p-8 text-center bg-white border border-slate-200 rounded-xl">
+        <div className="p-8 text-center bg-white border border-slate-200 rounded-lg">
           <Building2 className="w-8 h-8 text-slate-300 mx-auto mb-2" />
           <h4 className="text-sm font-bold text-slate-800">No project sites found</h4>
           <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
@@ -183,7 +183,7 @@ export const ResourceOverviewTab: React.FC<ResourceOverviewTabProps> = ({
       {/* Site Resource Overview Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {overviews.map((site) => (
-          <div key={site.siteId} className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs hover:border-slate-300 transition-all">
+          <div key={site.siteId} className="bg-white border border-slate-200 rounded-lg p-4 shadow-xs hover:border-slate-300 transition-all">
             {/* Header */}
             <div className="flex items-start justify-between pb-3 border-b border-slate-100">
               <div>

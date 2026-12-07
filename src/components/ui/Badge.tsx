@@ -19,32 +19,32 @@ export const Badge: React.FC<BadgeProps> = ({
   className = '',
   ...props
 }) => {
-  const baseStyles = 'inline-flex items-center font-semibold rounded-lg border select-none transition-colors';
+  const baseStyles = 'inline-flex items-center font-medium rounded-md border select-none transition-colors';
 
   const variantStyles: Record<BadgeVariant, { badge: string; dot: string }> = {
     slate: {
-      badge: 'bg-[#F1F7F7] text-[#5D6B6B] border-[#D5E5E5]',
-      dot: 'bg-[#5D6B6B]',
+      badge: 'bg-[#F1F5F9] text-[#475569] border-[#E2E8F0]',
+      dot: 'bg-[#64748B]',
     },
     amber: {
-      badge: 'bg-[#F1F7F7] text-[#5D6B6B] border-[#DDD3D3]',
-      dot: 'bg-[#5D6B6B]',
+      badge: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]',
+      dot: 'bg-[#D97706]',
     },
     sky: {
-      badge: 'bg-[#E8F4F4] text-[#3D6E70] border-[#B0D7D8]',
-      dot: 'bg-[#4A7C7D]',
+      badge: 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]',
+      dot: 'bg-[#2563EB]',
     },
     emerald: {
-      badge: 'bg-[#EAF5F2] text-[#2C6352] border-[#B0D7D8]',
-      dot: 'bg-[#3D7463]',
+      badge: 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]',
+      dot: 'bg-[#16A34A]',
     },
     rose: {
-      badge: 'bg-[#FCF1F1] text-[#C84B31] border-[#F7CBCA]',
-      dot: 'bg-[#E07A5F]',
+      badge: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]',
+      dot: 'bg-[#DC2626]',
     },
     violet: {
-      badge: 'bg-[#F4F1F7] text-[#584D63] border-[#DDD3D3]',
-      dot: 'bg-[#695D75]',
+      badge: 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1]',
+      dot: 'bg-[#475569]',
     },
   };
 

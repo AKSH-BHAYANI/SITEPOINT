@@ -49,8 +49,8 @@ const COMPANY_STATUS_LABEL: Record<AdminCompanyStatus, string> = {
 const COMPANY_STATUS_STYLE: Record<AdminCompanyStatus, string> = {
   active: 'bg-[#ECF7F0] border-[#B9DFC5] text-[#26633D]',
   suspended: 'bg-[#FDF6EC] border-[#F3D9B1] text-[#8E5B15]',
-  archived: 'bg-[#F1F7F7] border-[#D5E5E5] text-[#5D6B6B]',
-  unknown: 'bg-[#FCF1F1] border-[#F7CBCA] text-[#C84B31]',
+  archived: 'bg-[#F8FAFC] border-[#E2E8F0] text-[#475569]',
+  unknown: 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]',
 };
 
 const ROLE_LABEL: Record<string, string> = {
@@ -61,9 +61,9 @@ const ROLE_LABEL: Record<string, string> = {
 
 const AUDIT_ACTION_STYLE: Record<string, string> = {
   COMPANY_SUSPENDED: 'bg-[#FDF6EC] border-[#F3D9B1] text-[#8E5B15]',
-  COMPANY_ARCHIVED: 'bg-[#FCF1F1] border-[#F7CBCA] text-[#C84B31]',
+  COMPANY_ARCHIVED: 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]',
   COMPANY_REACTIVATED: 'bg-[#ECF7F0] border-[#B9DFC5] text-[#26633D]',
-  COMPANY_RESTORED: 'bg-[#E8F4F4] border-[#B0D7D8] text-[#2C3636]',
+  COMPANY_RESTORED: 'bg-[#EFF6FF] border-[#1D4ED8] text-[#0F172A]',
 };
 
 interface PendingTransition {
@@ -315,27 +315,27 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
   return (
     <div className="space-y-5">
       {/* Governance Header, Status Tabs & Search */}
-      <div className="bg-white border border-[#D5E5E5] rounded-2xl p-5 space-y-4">
+      <div className="bg-white border border-[#E2E8F0] rounded-lg p-5 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
-            <h1 className="text-base font-extrabold text-[#2C3636] tracking-tight">
+            <h1 className="text-base font-extrabold text-[#0F172A] tracking-tight">
               Organization Lifecycle Management
             </h1>
-            <p className="text-xs text-[#5D6B6B] mt-0.5">
+            <p className="text-xs text-[#475569] mt-0.5">
               Inspect onboarded construction companies, review members and audit trails, and enforce active, suspended, or archived states.
             </p>
           </div>
 
           <div className="flex items-center gap-2">
             <div className="relative flex-1 md:w-64">
-              <Search className="w-3.5 h-3.5 text-[#5D6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-[#475569] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search name, slug, or owner..."
                 aria-label="Search companies"
-                className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5] text-xs text-[#2C3636] placeholder-[#5D6B6B] focus:outline-none focus:bg-white focus:border-[#5D6B6B]"
+                className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#0F172A] placeholder-[#475569] focus:outline-none focus:bg-white focus:border-[#475569]"
               />
             </div>
             <button
@@ -344,7 +344,7 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
                 fetchCompanies(statusFilter, appliedSearch);
                 if (selectedId) fetchCompanyDetail(selectedId);
               }}
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-[#F1F7F7] hover:bg-[#E8F4F4] border border-[#D5E5E5] text-[#2C3636] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#0F172A] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
@@ -352,7 +352,7 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2 border-t border-[#D5E5E5] pt-3">
+        <div className="flex flex-wrap gap-2 border-t border-[#E2E8F0] pt-3">
           {filterTabs.map((tab) => {
             const isActive = statusFilter === tab.key;
             return (
@@ -360,16 +360,16 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
                 key={tab.key}
                 type="button"
                 onClick={() => setStatusFilter(tab.key)}
-                className={`inline-flex items-center space-x-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   isActive
-                    ? 'bg-[#5D6B6B] text-white'
-                    : 'bg-[#F1F7F7] hover:bg-[#E8F4F4] text-[#2C3636] border border-[#D5E5E5]'
+                    ? 'bg-[#475569] text-white'
+                    : 'bg-[#F8FAFC] hover:bg-[#EFF6FF] text-[#0F172A] border border-[#E2E8F0]'
                 }`}
               >
                 <span>{tab.label}</span>
                 <span
                   className={`font-mono text-[11px] tabular-nums px-1.5 py-0.5 rounded-md ${
-                    isActive ? 'bg-white/20 text-white' : 'bg-white text-[#5D6B6B] border border-[#D5E5E5]'
+                    isActive ? 'bg-white/20 text-white' : 'bg-white text-[#475569] border border-[#E2E8F0]'
                   }`}
                 >
                   {tab.count}
@@ -381,14 +381,14 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
       </div>
 
       {error && (
-        <div className="p-3.5 rounded-xl bg-[#FCF1F1] border border-[#F7CBCA] text-[#C84B31] text-xs flex items-start space-x-2">
+        <div className="p-3.5 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-xs flex items-start space-x-2">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
 
       {successNotice && (
-        <div className="p-3.5 rounded-xl bg-[#ECF7F0] border border-[#B9DFC5] text-[#26633D] text-xs flex items-start justify-between gap-2">
+        <div className="p-3.5 rounded-lg bg-[#ECF7F0] border border-[#B9DFC5] text-[#26633D] text-xs flex items-start justify-between gap-2">
           <div className="flex items-start space-x-2">
             <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{successNotice}</span>
@@ -406,26 +406,26 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
       {/* Two-Column Directory + Inspector */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Company Directory */}
-        <div className="lg:col-span-7 bg-white border border-[#D5E5E5] rounded-2xl overflow-hidden">
+        <div className="lg:col-span-7 bg-white border border-[#E2E8F0] rounded-lg overflow-hidden">
           {loading && companies.length === 0 ? (
-            <div className="divide-y divide-[#D5E5E5]">
+            <div className="divide-y divide-[#E2E8F0]">
               {[0, 1, 2].map((idx) => (
                 <div key={idx} className="p-4 animate-pulse space-y-2">
-                  <div className="h-4 w-48 bg-[#E8F4F4] rounded" />
-                  <div className="h-3 w-64 bg-[#F1F7F7] rounded" />
+                  <div className="h-4 w-48 bg-[#EFF6FF] rounded" />
+                  <div className="h-3 w-64 bg-[#F8FAFC] rounded" />
                 </div>
               ))}
             </div>
           ) : companies.length === 0 ? (
             <div className="p-10 text-center space-y-2">
-              <Building2 className="w-6 h-6 text-[#5D6B6B] mx-auto opacity-60" />
-              <p className="text-xs font-semibold text-[#2C3636]">No companies match the current filter.</p>
-              <p className="text-[11px] text-[#5D6B6B]">
+              <Building2 className="w-6 h-6 text-[#475569] mx-auto opacity-60" />
+              <p className="text-xs font-semibold text-[#0F172A]">No companies match the current filter.</p>
+              <p className="text-[11px] text-[#475569]">
                 Try clearing your search query or switching to All Companies.
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-[#D5E5E5]">
+            <div className="divide-y divide-[#E2E8F0]">
               {companies.map((company) => {
                 const isSelected = company.id === selectedId;
                 return (
@@ -434,23 +434,23 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
                     type="button"
                     onClick={() => setSelectedId(company.id)}
                     className={`w-full text-left p-4 transition-colors cursor-pointer ${
-                      isSelected ? 'bg-[#E8F4F4]/60' : 'hover:bg-[#F1F7F7]'
+                      isSelected ? 'bg-[#EFF6FF]/60' : 'hover:bg-[#F8FAFC]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 space-y-1">
                         <div className="flex items-center flex-wrap gap-2">
-                          <span className="text-sm font-bold text-[#2C3636] truncate">
+                          <span className="text-sm font-bold text-[#0F172A] truncate">
                             {company.name}
                           </span>
-                          <span className="text-[11px] font-mono text-[#5D6B6B] bg-[#F1F7F7] px-1.5 py-0.5 rounded border border-[#D5E5E5]">
+                          <span className="text-[11px] font-mono text-[#475569] bg-[#F8FAFC] px-1.5 py-0.5 rounded border border-[#E2E8F0]">
                             {company.slug}
                           </span>
                         </div>
 
-                        <p className="text-xs text-[#5D6B6B] truncate">
+                        <p className="text-xs text-[#475569] truncate">
                           Owner:{' '}
-                          <span className="font-semibold text-[#2C3636]">
+                          <span className="font-semibold text-[#0F172A]">
                             {company.owner?.fullName || 'Unassigned'}
                           </span>
                           {company.owner?.loginIdentifier ? (
@@ -460,7 +460,7 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
                           ) : null}
                         </p>
 
-                        <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#5D6B6B] pt-0.5">
+                        <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#475569] pt-0.5">
                           <span className="inline-flex items-center space-x-1 font-mono tabular-nums">
                             <Users className="w-3 h-3" />
                             <span>
@@ -494,7 +494,7 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
                           );
                         })()}
                         {company.statusUpdatedAt && (
-                          <span className="text-[10px] font-mono tabular-nums text-[#5D6B6B]">
+                          <span className="text-[10px] font-mono tabular-nums text-[#475569]">
                             Updated {new Date(company.statusUpdatedAt).toLocaleDateString()}
                           </span>
                         )}
@@ -508,26 +508,26 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
         </div>
 
         {/* Company Detail & Lifecycle Action Inspector */}
-        <div className="lg:col-span-5 bg-white border border-[#D5E5E5] rounded-2xl p-5 space-y-5">
+        <div className="lg:col-span-5 bg-white border border-[#E2E8F0] rounded-lg p-5 space-y-5">
           {!activeCompany ? (
-            <div className="py-10 text-center text-xs text-[#5D6B6B]">
+            <div className="py-10 text-center text-xs text-[#475569]">
               Select a company from the directory to view lifecycle metadata, team members, and audit history.
             </div>
           ) : (
             <>
               {/* Header */}
-              <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#D5E5E5]">
+              <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#E2E8F0]">
                 <div className="min-w-0">
                   <div className="flex items-center space-x-2">
-                    <Building2 className="w-4 h-4 text-[#5D6B6B] shrink-0" />
-                    <h2 className="text-base font-extrabold text-[#2C3636] truncate">
+                    <Building2 className="w-4 h-4 text-[#475569] shrink-0" />
+                    <h2 className="text-base font-extrabold text-[#0F172A] truncate">
                       {activeCompany.name}
                     </h2>
                   </div>
-                  <p className="text-xs font-mono text-[#5D6B6B] mt-0.5">
+                  <p className="text-xs font-mono text-[#475569] mt-0.5">
                     Slug: {activeCompany.slug}
                   </p>
-                  <p className="text-[10px] font-mono text-[#5D6B6B] mt-0.5 break-all">
+                  <p className="text-[10px] font-mono text-[#475569] mt-0.5 break-all">
                     ID: {activeCompany.id}
                   </p>
                 </div>
@@ -543,7 +543,7 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
               </div>
 
               {detailError && (
-                <div className="p-2.5 rounded-xl bg-[#FCF1F1] border border-[#F7CBCA] text-[#C84B31] text-xs">
+                <div className="p-2.5 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-xs">
                   {detailError}
                 </div>
               )}
@@ -551,28 +551,28 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
               {/* Structured Metadata Grid */}
               <div className="space-y-2 text-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#5D6B6B]">Created</span>
-                  <span className="font-mono tabular-nums text-[#2C3636]">
+                  <span className="text-[#475569]">Created</span>
+                  <span className="font-mono tabular-nums text-[#0F172A]">
                     {new Date(activeCompany.createdAt).toLocaleString()}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#5D6B6B]">Primary Owner (Boss)</span>
-                  <span className="font-semibold text-[#2C3636] text-right">
+                  <span className="text-[#475569]">Primary Owner (Boss)</span>
+                  <span className="font-semibold text-[#0F172A] text-right">
                     {detail?.owner?.fullName || activeCompanySummary?.owner?.fullName || 'Not assigned'}
                   </span>
                 </div>
                 {(detail?.owner?.loginIdentifier || activeCompanySummary?.owner?.loginIdentifier) && (
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#5D6B6B]">Owner Identifier</span>
-                    <span className="font-mono text-[11px] text-[#2C3636] break-all text-right">
+                    <span className="text-[#475569]">Owner Identifier</span>
+                    <span className="font-mono text-[11px] text-[#0F172A] break-all text-right">
                       {detail?.owner?.loginIdentifier || activeCompanySummary?.owner?.loginIdentifier}
                     </span>
                   </div>
                 )}
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#5D6B6B]">Construction Sites</span>
-                  <span className="font-mono tabular-nums text-[#2C3636]">
+                  <span className="text-[#475569]">Construction Sites</span>
+                  <span className="font-mono tabular-nums text-[#0F172A]">
                     {detail
                       ? `${detail.sitesSummary.active} active / ${detail.sitesSummary.total} total`
                       : `${activeCompanySummary?.activeSiteCount ?? 0} active / ${activeCompanySummary?.siteCount ?? 0} total`}
@@ -580,24 +580,24 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
                 </div>
                 {activeCompany.statusUpdatedAt && (
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#5D6B6B]">Status Updated</span>
-                    <span className="font-mono tabular-nums text-[#2C3636] text-right">
+                    <span className="text-[#475569]">Status Updated</span>
+                    <span className="font-mono tabular-nums text-[#0F172A] text-right">
                       {new Date(activeCompany.statusUpdatedAt).toLocaleString()}
                     </span>
                   </div>
                 )}
                 {activeCompany.statusUpdatedByAdmin && (
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#5D6B6B]">Updated By</span>
-                    <span className="text-[#2C3636] font-mono text-[11px] text-right">
+                    <span className="text-[#475569]">Updated By</span>
+                    <span className="text-[#0F172A] font-mono text-[11px] text-right">
                       {activeCompany.statusUpdatedByAdmin.email}
                     </span>
                   </div>
                 )}
                 {activeCompany.archivedAt && (
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#5D6B6B]">Archived At</span>
-                    <span className="font-mono tabular-nums text-[#2C3636]">
+                    <span className="text-[#475569]">Archived At</span>
+                    <span className="font-mono tabular-nums text-[#0F172A]">
                       {new Date(activeCompany.archivedAt).toLocaleString()}
                     </span>
                   </div>
@@ -605,11 +605,11 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
               </div>
 
               {(activeCompany.statusReason || activeCompany.archiveReason) && (
-                <div className="p-3 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5] text-xs space-y-1">
-                  <span className="text-[11px] font-bold text-[#5D6B6B] block">
+                <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs space-y-1">
+                  <span className="text-[11px] font-bold text-[#475569] block">
                     {activeCompany.status === 'archived' ? 'Archive Reason' : 'Latest Lifecycle Reason'}
                   </span>
-                  <p className="text-[#2C3636] leading-relaxed">
+                  <p className="text-[#0F172A] leading-relaxed">
                     {activeCompany.status === 'archived'
                       ? activeCompany.archiveReason || activeCompany.statusReason
                       : activeCompany.statusReason}
@@ -618,10 +618,10 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
               )}
 
               {/* Lifecycle Controls (Matches Migration 00020 State Machine) */}
-              <div className="pt-3 border-t border-[#D5E5E5] space-y-3">
+              <div className="pt-3 border-t border-[#E2E8F0] space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold text-[#2C3636]">Lifecycle Controls</h3>
-                  <span className="text-[10px] font-mono text-[#5D6B6B]">
+                  <h3 className="text-xs font-bold text-[#0F172A]">Lifecycle Controls</h3>
+                  <span className="text-[10px] font-mono text-[#475569]">
                     Non-destructive · Audited
                   </span>
                 </div>
@@ -633,7 +633,7 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
                         type="button"
                         disabled={actionBusy}
                         onClick={() => openTransitionDialog('suspended')}
-                        className="flex-1 inline-flex items-center justify-center space-x-1.5 px-3.5 py-2 rounded-xl bg-[#FDF6EC] hover:bg-[#FAECD4] border border-[#F3D9B1] text-[#8E5B15] text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                        className="flex-1 inline-flex items-center justify-center space-x-1.5 px-3.5 py-2 rounded-lg bg-[#FDF6EC] hover:bg-[#FAECD4] border border-[#F3D9B1] text-[#8E5B15] text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
                       >
                         <ShieldAlert className="w-3.5 h-3.5" />
                         <span>Suspend Company</span>
@@ -642,7 +642,7 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
                         type="button"
                         disabled={actionBusy}
                         onClick={() => openTransitionDialog('archived')}
-                        className="flex-1 inline-flex items-center justify-center space-x-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-[#FCF1F1] border border-[#F7CBCA] text-[#C84B31] text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                        className="flex-1 inline-flex items-center justify-center space-x-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
                       >
                         <Archive className="w-3.5 h-3.5" />
                         <span>Archive Company</span>
@@ -656,7 +656,7 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
                         type="button"
                         disabled={actionBusy}
                         onClick={() => openTransitionDialog('active')}
-                        className="flex-1 inline-flex items-center justify-center space-x-1.5 px-3.5 py-2 rounded-xl bg-[#5D6B6B] hover:bg-[#4A5757] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                        className="flex-1 inline-flex items-center justify-center space-x-1.5 px-3.5 py-2 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>Reactivate Company</span>
@@ -665,7 +665,7 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
                         type="button"
                         disabled={actionBusy}
                         onClick={() => openTransitionDialog('archived')}
-                        className="flex-1 inline-flex items-center justify-center space-x-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-[#FCF1F1] border border-[#F7CBCA] text-[#C84B31] text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                        className="flex-1 inline-flex items-center justify-center space-x-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
                       >
                         <Archive className="w-3.5 h-3.5" />
                         <span>Archive Company</span>
@@ -679,19 +679,19 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
                         type="button"
                         disabled={actionBusy}
                         onClick={() => openTransitionDialog('active')}
-                        className="w-full inline-flex items-center justify-center space-x-1.5 px-3.5 py-2 rounded-xl bg-[#5D6B6B] hover:bg-[#4A5757] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+                        className="w-full inline-flex items-center justify-center space-x-1.5 px-3.5 py-2 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                         <span>Restore to Active</span>
                       </button>
-                      <p className="text-[11px] text-[#5D6B6B]">
+                      <p className="text-[11px] text-[#475569]">
                         Archived organizations must be restored to Active before any suspension state can be applied.
                       </p>
                     </div>
                   )}
 
                   {activeDisplayStatus === 'unknown' && (
-                    <div className="w-full p-3 rounded-xl bg-[#FCF1F1] border border-[#F7CBCA] text-[#C84B31] text-xs space-y-1">
+                    <div className="w-full p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-xs space-y-1">
                       <div className="flex items-center space-x-1.5 font-bold">
                         <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                         <span>Unknown / Invalid Status — Lifecycle Actions Disabled</span>
@@ -707,29 +707,29 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
                 {pendingTransition && activeDisplayStatus !== 'unknown' && (
                   <form
                     onSubmit={handleSubmitStatusChange}
-                    className={`p-4 rounded-xl border space-y-3 ${
+                    className={`p-4 rounded-lg border space-y-3 ${
                       pendingTransition.tone === 'danger'
-                        ? 'bg-[#FCF1F1] border-[#F7CBCA]'
+                        ? 'bg-[#FEF2F2] border-[#FECACA]'
                         : pendingTransition.tone === 'warning'
                         ? 'bg-[#FDF6EC] border-[#F3D9B1]'
-                        : 'bg-[#E8F4F4] border-[#B0D7D8]'
+                        : 'bg-[#EFF6FF] border-[#1D4ED8]'
                     }`}
                   >
                     <div>
-                      <h4 className="text-xs font-extrabold text-[#2C3636]">
+                      <h4 className="text-xs font-extrabold text-[#0F172A]">
                         {pendingTransition.title}
                       </h4>
-                      <p className="text-[11px] text-[#5D6B6B] mt-1 leading-relaxed">
+                      <p className="text-[11px] text-[#475569] mt-1 leading-relaxed">
                         {pendingTransition.impactDescription}
                       </p>
                     </div>
 
                     <div className="space-y-1">
                       <div className="flex items-center justify-between">
-                        <label className="text-[11px] font-bold text-[#2C3636]">
+                        <label className="text-[11px] font-bold text-[#0F172A]">
                           Audit Reason (Required)
                         </label>
-                        <span className="text-[10px] font-mono tabular-nums text-[#5D6B6B]">
+                        <span className="text-[10px] font-mono tabular-nums text-[#475569]">
                           {transitionReason.trim().length}/1000
                         </span>
                       </div>
@@ -740,14 +740,14 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
                         maxLength={1000}
                         required
                         placeholder="State the operational, billing, or compliance reason for this lifecycle action..."
-                        className="w-full px-3 py-2 text-xs rounded-xl border border-[#D5E5E5] bg-white text-[#2C3636] focus:outline-none focus:border-[#5D6B6B]"
+                        className="w-full px-3 py-2 text-xs rounded-lg border border-[#E2E8F0] bg-white text-[#0F172A] focus:outline-none focus:border-[#475569]"
                       />
                     </div>
 
                     {pendingTransition.requiresSlugConfirmation && (
                       <div className="space-y-1">
-                        <label className="block text-[11px] font-bold text-[#2C3636]">
-                          Type <span className="font-mono text-[#C84B31]">{activeCompany.slug}</span> to confirm
+                        <label className="block text-[11px] font-bold text-[#0F172A]">
+                          Type <span className="font-mono text-[#B91C1C]">{activeCompany.slug}</span> to confirm
                         </label>
                         <input
                           type="text"
@@ -755,7 +755,7 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
                           onChange={(e) => setSlugConfirmation(e.target.value)}
                           placeholder={activeCompany.slug}
                           required
-                          className="w-full px-3 py-1.5 text-xs font-mono rounded-xl border border-[#D5E5E5] bg-white text-[#2C3636] focus:outline-none focus:border-[#5D6B6B]"
+                          className="w-full px-3 py-1.5 text-xs font-mono rounded-lg border border-[#E2E8F0] bg-white text-[#0F172A] focus:outline-none focus:border-[#475569]"
                         />
                       </div>
                     )}
@@ -765,7 +765,7 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
                         type="button"
                         disabled={actionBusy}
                         onClick={() => setPendingTransition(null)}
-                        className="px-3 py-1.5 rounded-lg bg-white border border-[#D5E5E5] text-xs font-semibold text-[#5D6B6B] cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg bg-white border border-[#E2E8F0] text-xs font-semibold text-[#475569] cursor-pointer"
                       >
                         Cancel
                       </button>
@@ -774,10 +774,10 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
                         disabled={actionBusy}
                         className={`inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg text-white text-xs font-bold cursor-pointer disabled:opacity-50 ${
                           pendingTransition.tone === 'danger'
-                            ? 'bg-[#C84B31] hover:bg-[#A63A23]'
+                            ? 'bg-[#B91C1C] hover:bg-[#A63A23]'
                             : pendingTransition.tone === 'warning'
                             ? 'bg-[#8E5B15] hover:bg-[#734910]'
-                            : 'bg-[#5D6B6B] hover:bg-[#4A5757]'
+                            : 'bg-[#0F172A] hover:bg-[#1E293B]'
                         }`}
                       >
                         {actionBusy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
@@ -789,35 +789,35 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
               </div>
 
               {/* Associated Members */}
-              <div className="pt-3 border-t border-[#D5E5E5] space-y-2.5">
+              <div className="pt-3 border-t border-[#E2E8F0] space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold text-[#2C3636] inline-flex items-center space-x-1.5">
-                    <UserCheck className="w-3.5 h-3.5 text-[#5D6B6B]" />
+                  <h3 className="text-xs font-bold text-[#0F172A] inline-flex items-center space-x-1.5">
+                    <UserCheck className="w-3.5 h-3.5 text-[#475569]" />
                     <span>Associated Users ({detail?.members.length ?? 0})</span>
                   </h3>
-                  {detailLoading && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#5D6B6B]" />}
+                  {detailLoading && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#475569]" />}
                 </div>
 
                 {detail && detail.members.length === 0 ? (
-                  <p className="text-[11px] text-[#5D6B6B]">No company members recorded.</p>
+                  <p className="text-[11px] text-[#475569]">No company members recorded.</p>
                 ) : (
                   <div className="space-y-1.5 max-h-44 overflow-y-auto">
                     {(detail?.members || []).map((member) => (
                       <div
                         key={member.id}
-                        className="px-3 py-2 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5] text-[11px] flex items-center justify-between gap-2"
+                        className="px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-[11px] flex items-center justify-between gap-2"
                       >
                         <div className="min-w-0">
-                          <p className="font-bold text-[#2C3636] truncate">{member.fullName}</p>
-                          <p className="font-mono text-[10px] text-[#5D6B6B] truncate">
+                          <p className="font-bold text-[#0F172A] truncate">{member.fullName}</p>
+                          <p className="font-mono text-[10px] text-[#475569] truncate">
                             {member.loginIdentifier}
                           </p>
                         </div>
                         <div className="text-right shrink-0">
-                          <span className="font-semibold text-[#2C3636] block">
+                          <span className="font-semibold text-[#0F172A] block">
                             {ROLE_LABEL[member.role] || member.role}
                           </span>
-                          <span className="font-mono text-[10px] text-[#5D6B6B] uppercase">
+                          <span className="font-mono text-[10px] text-[#475569] uppercase">
                             {member.status}
                           </span>
                         </div>
@@ -828,14 +828,14 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
               </div>
 
               {/* Company Audit History */}
-              <div className="pt-3 border-t border-[#D5E5E5] space-y-2.5">
-                <h3 className="text-xs font-bold text-[#2C3636] inline-flex items-center space-x-1.5">
-                  <History className="w-3.5 h-3.5 text-[#5D6B6B]" />
+              <div className="pt-3 border-t border-[#E2E8F0] space-y-2.5">
+                <h3 className="text-xs font-bold text-[#0F172A] inline-flex items-center space-x-1.5">
+                  <History className="w-3.5 h-3.5 text-[#475569]" />
                   <span>Company Audit History ({detail?.auditLogs.length ?? 0})</span>
                 </h3>
 
                 {detail && detail.auditLogs.length === 0 ? (
-                  <p className="text-[11px] text-[#5D6B6B]">
+                  <p className="text-[11px] text-[#475569]">
                     No lifecycle status transitions logged for this company yet.
                   </p>
                 ) : (
@@ -855,29 +855,29 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
                       return (
                         <div
                           key={log.id}
-                          className="p-2.5 rounded-xl bg-white border border-[#D5E5E5] text-[11px] space-y-1"
+                          className="p-2.5 rounded-lg bg-white border border-[#E2E8F0] text-[11px] space-y-1"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span
                               className={`px-1.5 py-0.5 rounded border font-mono text-[10px] font-semibold ${
                                 AUDIT_ACTION_STYLE[log.action] ||
-                                'bg-[#F1F7F7] border-[#D5E5E5] text-[#2C3636]'
+                                'bg-[#F8FAFC] border-[#E2E8F0] text-[#0F172A]'
                               }`}
                             >
                               {log.action}
                             </span>
-                            <span className="font-mono tabular-nums text-[10px] text-[#5D6B6B] shrink-0">
+                            <span className="font-mono tabular-nums text-[10px] text-[#475569] shrink-0">
                               {new Date(log.createdAt).toLocaleString()}
                             </span>
                           </div>
                           {prevStatus && nextStatus && (
-                            <p className="font-mono text-[10px] text-[#5D6B6B]">
+                            <p className="font-mono text-[10px] text-[#475569]">
                               {prevStatus} -&gt; {nextStatus}
                             </p>
                           )}
-                          {reason && <p className="text-[#2C3636] leading-snug">{reason}</p>}
+                          {reason && <p className="text-[#0F172A] leading-snug">{reason}</p>}
                           {log.actorAdmin && (
-                            <p className="text-[10px] text-[#5D6B6B] font-mono">
+                            <p className="text-[10px] text-[#475569] font-mono">
                               By {log.actorAdmin.fullName} ({log.actorAdmin.email})
                             </p>
                           )}

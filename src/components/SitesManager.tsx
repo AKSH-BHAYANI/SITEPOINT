@@ -413,7 +413,7 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
   return (
     <div className="space-y-5">
       {/* Header & Primary Controls */}
-      <div className="bg-white border border-slate-200/90 rounded-xl p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white border border-slate-200/90 rounded-lg p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center space-x-2">
             <Building className="w-5 h-5 text-amber-500" />
@@ -451,7 +451,7 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
 
       {/* Success Notification */}
       {successMessage && (
-        <div className="flex items-center space-x-2 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs shadow-2xs">
+        <div className="flex items-center space-x-2 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs shadow-2xs">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
           <span className="font-medium">{successMessage}</span>
         </div>
@@ -459,7 +459,7 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
 
       {/* Global Error Notification */}
       {error && (
-        <div className="flex items-center space-x-2 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs shadow-2xs">
+        <div className="flex items-center space-x-2 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs shadow-2xs">
           <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0" />
           <span className="font-medium">{error}</span>
         </div>
@@ -468,15 +468,15 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
       {/* Summary KPI Badges (Boss Only) */}
       {isBoss && (
         <div className="grid grid-cols-3 gap-3">
-          <div className="p-3 rounded-xl border border-slate-200/90 bg-white shadow-2xs">
+          <div className="p-3 rounded-lg border border-slate-200/90 bg-white shadow-2xs">
             <span className="text-[10px] font-bold text-slate-500 block uppercase tracking-wider">Total Sites</span>
             <span className="text-xl font-extrabold text-slate-900 mt-0.5 block">{stats.total}</span>
           </div>
-          <div className="p-3 rounded-xl border border-emerald-200 bg-emerald-50/50 shadow-2xs">
+          <div className="p-3 rounded-lg border border-emerald-200 bg-emerald-50/50 shadow-2xs">
             <span className="text-[10px] font-bold text-emerald-700 block uppercase tracking-wider">Active Sites</span>
             <span className="text-xl font-extrabold text-emerald-800 mt-0.5 block">{stats.active}</span>
           </div>
-          <div className="p-3 rounded-xl border border-slate-200/90 bg-white shadow-2xs">
+          <div className="p-3 rounded-lg border border-slate-200/90 bg-white shadow-2xs">
             <span className="text-[10px] font-bold text-slate-500 block uppercase tracking-wider">Archived</span>
             <span className="text-xl font-extrabold text-slate-700 mt-0.5 block">{stats.archived}</span>
           </div>
@@ -484,7 +484,7 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
       )}
 
       {/* Search & Filters Toolbar */}
-      <div className="bg-white border border-slate-200/90 rounded-xl p-3 sm:p-4 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div className="bg-white border border-slate-200/90 rounded-lg p-3 sm:p-4 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         {/* Search */}
         <div className="relative flex-1">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
@@ -541,7 +541,7 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
           <p className="text-xs text-slate-500">Loading construction sites...</p>
         </div>
       ) : filteredSites.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center space-y-3">
+        <div className="rounded-lg border border-dashed border-slate-200 p-8 text-center space-y-3">
           <div className="w-10 h-10 rounded-full bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto">
             <Building className="w-5 h-5" />
           </div>
@@ -577,7 +577,7 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
             return (
               <div
                 key={site.id}
-                className={`border rounded-xl p-4 transition-all ${
+                className={`border rounded-lg p-4 transition-all ${
                   isArchived 
                     ? 'border-slate-200 bg-slate-50/70 opacity-80' 
                     : 'border-slate-200 bg-white hover:border-slate-300 shadow-xs'
@@ -715,7 +715,7 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
       {/* ========================================================================= */}
       {isCreateOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-          <div className="bg-white rounded-xl max-w-md w-full border border-slate-200 shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-lg max-w-md w-full border border-slate-200 shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between p-4 border-b border-slate-100 bg-slate-50">
               <div className="flex items-center space-x-2">
                 <Building className="w-4 h-4 text-amber-500" />
@@ -827,7 +827,7 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
       {/* ========================================================================= */}
       {editingSite && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-          <div className="bg-white rounded-xl max-w-md w-full border border-slate-200 shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-lg max-w-md w-full border border-slate-200 shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between p-4 border-b border-slate-100 bg-slate-50">
               <div className="flex items-center space-x-2">
                 <Edit3 className="w-4 h-4 text-amber-500" />
@@ -931,7 +931,7 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
       {/* ========================================================================= */}
       {archivingSite && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-          <div className="bg-white rounded-xl max-w-md w-full border border-slate-200 shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-lg max-w-md w-full border border-slate-200 shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between p-4 border-b border-slate-100 bg-rose-50">
               <div className="flex items-center space-x-2">
                 <Archive className="w-4 h-4 text-rose-600" />
@@ -955,7 +955,7 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
 
               {/* R-01 Structured Blocker Alert */}
               {archivalBlockers && (
-                <div className="rounded-xl bg-rose-50 border border-rose-200 p-3.5 space-y-3">
+                <div className="rounded-lg bg-rose-50 border border-rose-200 p-3.5 space-y-3">
                   <div className="flex items-center space-x-2 text-rose-900 font-bold text-xs">
                     <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
                     <span>Archival Blocked — Active Dependencies Detected</span>
@@ -1089,7 +1089,7 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
       {/* ========================================================================= */}
       {managingCrewSite && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-          <div className="bg-white rounded-xl max-w-lg w-full border border-slate-200 shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] flex flex-col">
+          <div className="bg-white rounded-lg max-w-lg w-full border border-slate-200 shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] flex flex-col">
             {/* Modal Header */}
             <div className="flex items-center justify-between p-4 border-b border-slate-100 bg-slate-50">
               <div className="flex items-center space-x-2">

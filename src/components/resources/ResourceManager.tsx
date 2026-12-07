@@ -139,20 +139,20 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
       />
 
       {error && (
-        <div className="p-3.5 rounded-2xl bg-[#FCF1F1] border border-[#F7CBCA] text-[#C84B31] text-xs font-semibold flex items-center space-x-2">
-          <AlertCircle className="w-4 h-4 shrink-0 text-[#C84B31]" />
+        <div className="p-3.5 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-xs font-semibold flex items-center space-x-2">
+          <AlertCircle className="w-4 h-4 shrink-0 text-[#B91C1C]" />
           <span>{error}</span>
         </div>
       )}
 
       {/* Tabs Navigation in Strict Pastel Palette */}
-      <div className="flex flex-wrap items-center gap-1.5 bg-white p-2 rounded-2xl border border-[#D5E5E5] shadow-2xs">
+      <div className="flex flex-wrap items-center gap-1.5 bg-white p-2 rounded-lg border border-[#E2E8F0] shadow-2xs">
         <button
           onClick={() => handleTabChange('workforce')}
-          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             activeTab === 'workforce'
-              ? 'bg-[#5D6B6B] text-white shadow-2xs font-bold'
-              : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
+              ? 'bg-[#475569] text-white shadow-2xs font-bold'
+              : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
           }`}
         >
           <Users className="w-3.5 h-3.5" />
@@ -161,10 +161,10 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
 
         <button
           onClick={() => handleTabChange('attendance')}
-          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             activeTab === 'attendance'
-              ? 'bg-[#5D6B6B] text-white shadow-2xs font-bold'
-              : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
+              ? 'bg-[#475569] text-white shadow-2xs font-bold'
+              : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
           }`}
         >
           <Calendar className="w-3.5 h-3.5" />
@@ -173,10 +173,10 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
 
         <button
           onClick={() => handleTabChange('equipment')}
-          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             activeTab === 'equipment'
-              ? 'bg-[#5D6B6B] text-white shadow-2xs font-bold'
-              : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
+              ? 'bg-[#475569] text-white shadow-2xs font-bold'
+              : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
           }`}
         >
           <Truck className="w-3.5 h-3.5" />
@@ -185,10 +185,10 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
 
         <button
           onClick={() => handleTabChange('movements')}
-          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             activeTab === 'movements'
-              ? 'bg-[#5D6B6B] text-white shadow-2xs font-bold'
-              : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
+              ? 'bg-[#475569] text-white shadow-2xs font-bold'
+              : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
           }`}
         >
           <ArrowRightLeft className="w-3.5 h-3.5" />
@@ -197,10 +197,10 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
 
         <button
           onClick={() => handleTabChange('maintenance')}
-          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             activeTab === 'maintenance'
-              ? 'bg-[#5D6B6B] text-white shadow-2xs font-bold'
-              : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
+              ? 'bg-[#475569] text-white shadow-2xs font-bold'
+              : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
           }`}
         >
           <Wrench className="w-3.5 h-3.5" />
@@ -209,10 +209,10 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
 
         <button
           onClick={() => handleTabChange('overview')}
-          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             activeTab === 'overview'
-              ? 'bg-[#5D6B6B] text-white shadow-2xs font-bold'
-              : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
+              ? 'bg-[#475569] text-white shadow-2xs font-bold'
+              : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
           }`}
         >
           <LayoutDashboard className="w-3.5 h-3.5" />

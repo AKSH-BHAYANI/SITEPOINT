@@ -262,7 +262,7 @@ export const ReceiveTruckModal: React.FC<ReceiveTruckModalProps> = ({
         )}
 
         {/* Truck Selection Header */}
-        <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="space-y-1">
             <label className="text-xs font-bold text-slate-700 uppercase tracking-wider block">
               Receiving Truck <span className="text-rose-500">*</span>
@@ -295,7 +295,7 @@ export const ReceiveTruckModal: React.FC<ReceiveTruckModalProps> = ({
         </div>
 
         {/* Proof of Delivery / Signed Waybill Staging */}
-        <div className="p-3 border border-slate-200 rounded-xl bg-slate-50/50 space-y-1.5">
+        <div className="p-3 border border-slate-200 rounded-lg bg-slate-50/50 space-y-1.5">
           <label className="text-xs font-bold text-slate-700 uppercase tracking-wider block">
             Attach Signed Proof of Delivery / Waybill (Protected)
           </label>
@@ -319,7 +319,7 @@ export const ReceiveTruckModal: React.FC<ReceiveTruckModalProps> = ({
         </div>
 
         {/* Receipt Line Items Table */}
-        <div className="border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
+        <div className="border border-slate-200 rounded-lg overflow-hidden shadow-2xs">
           <div className="bg-slate-100 px-3 py-2 border-b border-slate-200 flex items-center justify-between text-xs font-bold text-slate-800 uppercase tracking-wider">
             <span>Material Inspection & Quantities</span>
             {!canAuthorizeReturns && (

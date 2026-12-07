@@ -20,88 +20,88 @@ export const KPICard: React.FC<KPICardProps> = ({
   const variantStyles = {
     default: {
       cardBg: 'bg-white',
-      border: 'border-[#D5E5E5] hover:border-[#B0D7D8]',
-      iconBg: 'bg-[#F1F7F7]',
-      iconColor: 'text-[#5D6B6B]',
-      valueColor: 'text-[#2C3636]',
-      dotColor: 'bg-[#5D6B6B]',
+      border: 'border-[#E2E8F0] hover:border-[#1D4ED8]',
+      iconBg: 'bg-[#F8FAFC]',
+      iconColor: 'text-[#475569]',
+      valueColor: 'text-[#0F172A]',
+      dotColor: 'bg-[#475569]',
     },
     success: {
       cardBg: 'bg-[#EFF7F7]',
-      border: 'border-[#D5E5E5] hover:border-[#B0D7D8]',
+      border: 'border-[#E2E8F0] hover:border-[#1D4ED8]',
       iconBg: 'bg-white',
-      iconColor: 'text-[#2C6352]',
-      valueColor: 'text-[#2C3636]',
-      dotColor: 'bg-[#3D7463]',
+      iconColor: 'text-[#15803D]',
+      valueColor: 'text-[#0F172A]',
+      dotColor: 'bg-[#16A34A]',
     },
     warning: {
       cardBg: 'bg-[#F7F5F5]',
-      border: 'border-[#D5E5E5] hover:border-[#DDD3D3]',
+      border: 'border-[#E2E8F0] hover:border-[#CBD5E1]',
       iconBg: 'bg-white',
-      iconColor: 'text-[#5D6B6B]',
-      valueColor: 'text-[#2C3636]',
-      dotColor: 'bg-[#5D6B6B]',
+      iconColor: 'text-[#475569]',
+      valueColor: 'text-[#0F172A]',
+      dotColor: 'bg-[#475569]',
     },
     danger: {
-      cardBg: 'bg-[#FCF1F1]',
-      border: 'border-[#F7CBCA] hover:border-[#F7CBCA]',
+      cardBg: 'bg-[#FEF2F2]',
+      border: 'border-[#FECACA] hover:border-[#FECACA]',
       iconBg: 'bg-white',
-      iconColor: 'text-[#C84B31]',
-      valueColor: 'text-[#2C3636]',
-      dotColor: 'bg-[#E07A5F]',
+      iconColor: 'text-[#B91C1C]',
+      valueColor: 'text-[#0F172A]',
+      dotColor: 'bg-[#DC2626]',
     },
     amber: {
       cardBg: 'bg-[#F7F5F5]',
-      border: 'border-[#D5E5E5] hover:border-[#DDD3D3]',
+      border: 'border-[#E2E8F0] hover:border-[#CBD5E1]',
       iconBg: 'bg-white',
-      iconColor: 'text-[#5D6B6B]',
-      valueColor: 'text-[#2C3636]',
-      dotColor: 'bg-[#5D6B6B]',
+      iconColor: 'text-[#475569]',
+      valueColor: 'text-[#0F172A]',
+      dotColor: 'bg-[#475569]',
     },
     aqua: {
       cardBg: 'bg-[#F0F8F8]',
-      border: 'border-[#D5E5E5] hover:border-[#B0D7D8]',
+      border: 'border-[#E2E8F0] hover:border-[#1D4ED8]',
       iconBg: 'bg-white',
-      iconColor: 'text-[#3D6E70]',
-      valueColor: 'text-[#2C3636]',
-      dotColor: 'bg-[#B0D7D8]',
+      iconColor: 'text-[#1D4ED8]',
+      valueColor: 'text-[#0F172A]',
+      dotColor: 'bg-[#1D4ED8]',
     },
     mint: {
       cardBg: 'bg-[#EFF7F7]',
-      border: 'border-[#D5E5E5] hover:border-[#B0D7D8]',
+      border: 'border-[#E2E8F0] hover:border-[#1D4ED8]',
       iconBg: 'bg-white',
-      iconColor: 'text-[#2C6352]',
-      valueColor: 'text-[#2C3636]',
-      dotColor: 'bg-[#3D7463]',
+      iconColor: 'text-[#15803D]',
+      valueColor: 'text-[#0F172A]',
+      dotColor: 'bg-[#16A34A]',
     },
     warmgrey: {
       cardBg: 'bg-[#F7F5F5]',
-      border: 'border-[#D5E5E5] hover:border-[#DDD3D3]',
+      border: 'border-[#E2E8F0] hover:border-[#CBD5E1]',
       iconBg: 'bg-white',
-      iconColor: 'text-[#5D6B6B]',
-      valueColor: 'text-[#2C3636]',
-      dotColor: 'bg-[#5D6B6B]',
+      iconColor: 'text-[#475569]',
+      valueColor: 'text-[#0F172A]',
+      dotColor: 'bg-[#475569]',
     },
   };
 
   const currentStyle = variantStyles[variant] || variantStyles.default;
 
   return (
-    <div className={`p-4 sm:p-5 rounded-2xl ${currentStyle.cardBg} border ${currentStyle.border} shadow-xs flex flex-col justify-between transition-all group`}>
+    <div className={`p-4 sm:p-5 rounded-lg ${currentStyle.cardBg} border ${currentStyle.border} shadow-xs flex flex-col justify-between transition-all group`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center space-x-1.5">
             <span className={`w-2 h-2 rounded-full ${currentStyle.dotColor}`} />
-            <span className="text-[11px] font-bold text-[#5D6B6B] uppercase tracking-wider truncate block">
+            <span className="text-[11px] font-bold text-[#475569] uppercase tracking-wider truncate block">
               {label}
             </span>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className={`text-2xl sm:text-3xl font-black tracking-tight ${currentStyle.valueColor}`}>
+            <span className={`text-2xl sm:text-3xl font-semibold tabular-nums tracking-tight ${currentStyle.valueColor}`}>
               {value}
             </span>
             {trendText && (
-              <span className="text-[11px] text-[#5D6B6B] font-medium">
+              <span className="text-[11px] text-[#475569] font-medium">
                 {trendText}
               </span>
             )}
@@ -109,14 +109,14 @@ export const KPICard: React.FC<KPICardProps> = ({
         </div>
 
         {icon && (
-          <div className={`w-9 h-9 rounded-xl ${currentStyle.iconBg} border border-[#D5E5E5] flex items-center justify-center ${currentStyle.iconColor} shrink-0 shadow-2xs`}>
+          <div className={`w-9 h-9 rounded-lg ${currentStyle.iconBg} border border-[#E2E8F0] flex items-center justify-center ${currentStyle.iconColor} shrink-0 shadow-2xs`}>
             {icon}
           </div>
         )}
       </div>
 
       {subtext && (
-        <div className="mt-3 pt-2.5 border-t border-[#D5E5E5]/60 text-[11px] text-[#5D6B6B] leading-snug">
+        <div className="mt-3 pt-2.5 border-t border-[#E2E8F0]/60 text-[11px] text-[#475569] leading-snug">
           {subtext}
         </div>
       )}

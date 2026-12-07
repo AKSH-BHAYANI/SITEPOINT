@@ -623,7 +623,7 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
 
       {/* Feedback Banners */}
       {feedbackSuccess && (
-        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs px-4 py-3 rounded-xl flex items-center justify-between animate-in fade-in">
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs px-4 py-3 rounded-lg flex items-center justify-between animate-in fade-in">
           <div className="flex items-center space-x-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             <span className="font-semibold">{feedbackSuccess}</span>
@@ -635,7 +635,7 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
       )}
 
       {feedbackError && (
-        <div className="bg-rose-50 border border-rose-200 text-rose-800 text-xs px-4 py-3 rounded-xl flex items-center justify-between animate-in fade-in">
+        <div className="bg-rose-50 border border-rose-200 text-rose-800 text-xs px-4 py-3 rounded-lg flex items-center justify-between animate-in fade-in">
           <div className="flex items-center space-x-2">
             <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
             <span className="font-semibold">{feedbackError}</span>
@@ -647,20 +647,20 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
       )}
 
       {/* Sub-Tab Navigation Bar in Pastel Palette */}
-      <div className="flex flex-wrap items-center gap-1.5 bg-white p-2 rounded-2xl border border-[#D5E5E5] shadow-2xs">
+      <div className="flex flex-wrap items-center gap-1.5 bg-white p-2 rounded-lg border border-[#E2E8F0] shadow-2xs">
         <button
           onClick={() => handleTabChange('inventory')}
-          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             currentTab === 'inventory'
-              ? 'bg-[#5D6B6B] text-white shadow-2xs font-bold'
-              : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
+              ? 'bg-[#475569] text-white shadow-2xs font-bold'
+              : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
           }`}
         >
           <Boxes className="w-3.5 h-3.5" />
           <span>Site Inventory</span>
           {stock.length > 0 && (
             <span className={`ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-              currentTab === 'inventory' ? 'bg-[#4A5757] text-white' : 'bg-[#E8F4F4] text-[#5D6B6B]'
+              currentTab === 'inventory' ? 'bg-[#4A5757] text-white' : 'bg-[#EFF6FF] text-[#475569]'
             }`}>
               {stock.length}
             </span>
@@ -669,17 +669,17 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
 
         <button
           onClick={() => handleTabChange('catalog')}
-          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             currentTab === 'catalog'
-              ? 'bg-[#5D6B6B] text-white shadow-2xs font-bold'
-              : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
+              ? 'bg-[#475569] text-white shadow-2xs font-bold'
+              : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
           }`}
         >
           <Package className="w-3.5 h-3.5" />
           <span>Material Catalog</span>
           {materials.length > 0 && (
             <span className={`ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-              currentTab === 'catalog' ? 'bg-[#4A5757] text-white' : 'bg-[#E8F4F4] text-[#5D6B6B]'
+              currentTab === 'catalog' ? 'bg-[#4A5757] text-white' : 'bg-[#EFF6FF] text-[#475569]'
             }`}>
               {materials.length}
             </span>
@@ -691,10 +691,10 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
             handleTabChange('ledger');
             fetchTransactions(selectedSiteId);
           }}
-          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             currentTab === 'ledger'
-              ? 'bg-[#5D6B6B] text-white shadow-2xs font-bold'
-              : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
+              ? 'bg-[#475569] text-white shadow-2xs font-bold'
+              : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
           }`}
         >
           <History className="w-3.5 h-3.5" />
@@ -703,10 +703,10 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
 
         <button
           onClick={() => handleTabChange('requests')}
-          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             currentTab === 'requests'
-              ? 'bg-[#5D6B6B] text-white shadow-2xs font-bold'
-              : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
+              ? 'bg-[#475569] text-white shadow-2xs font-bold'
+              : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
           }`}
         >
           <FileText className="w-3.5 h-3.5" />
@@ -715,10 +715,10 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
 
         <button
           onClick={() => handleTabChange('transfers')}
-          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             currentTab === 'transfers'
-              ? 'bg-[#5D6B6B] text-white shadow-2xs font-bold'
-              : 'text-[#5D6B6B] hover:text-[#2C3636] hover:bg-[#F1F7F7]'
+              ? 'bg-[#475569] text-white shadow-2xs font-bold'
+              : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
           }`}
         >
           <Truck className="w-3.5 h-3.5" />
@@ -732,10 +732,10 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
       {currentTab === 'inventory' && (
         <div className="space-y-5">
           {/* Site Selector Context Card */}
-          <div className="bg-white border border-slate-200/90 rounded-xl p-4 sm:p-5 shadow-xs">
+          <div className="bg-white border border-slate-200/90 rounded-lg p-4 sm:p-5 shadow-xs">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="flex items-start sm:items-center space-x-3.5">
-                <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-700 shrink-0">
+                <div className="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-700 shrink-0">
                   <Building className="w-5 h-5" />
                 </div>
                 <div>
@@ -807,7 +807,7 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
 
           {/* Metric Summary Counters */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <div className="bg-white border border-slate-200/90 rounded-xl p-3.5 shadow-xs">
+            <div className="bg-white border border-slate-200/90 rounded-lg p-3.5 shadow-xs">
               <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
                 Total Tracked Materials
               </span>
@@ -817,7 +817,7 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
               <span className="text-[11px] text-slate-500">items registered at this site</span>
             </div>
 
-            <div className="bg-white border border-slate-200/90 rounded-xl p-3.5 shadow-xs">
+            <div className="bg-white border border-slate-200/90 rounded-lg p-3.5 shadow-xs">
               <span className="text-[11px] font-bold text-emerald-600 uppercase tracking-wider block">
                 Available In-Stock
               </span>
@@ -827,7 +827,7 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
               <span className="text-[11px] text-slate-500">positive quantity on hand</span>
             </div>
 
-            <div className="bg-white border border-slate-200/90 rounded-xl p-3.5 shadow-xs">
+            <div className="bg-white border border-slate-200/90 rounded-lg p-3.5 shadow-xs">
               <span className="text-[11px] font-bold text-amber-600 uppercase tracking-wider block">
                 Depleted / Zero Stock
               </span>
@@ -839,7 +839,7 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
           </div>
 
           {/* Filter Toolbar */}
-          <div className="bg-white border border-slate-200/90 rounded-xl p-3 sm:p-4 shadow-xs">
+          <div className="bg-white border border-slate-200/90 rounded-lg p-3 sm:p-4 shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="relative flex-1">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -889,12 +889,12 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
 
           {/* Inventory Stock Table */}
           {loadingStock ? (
-            <div className="bg-white border border-slate-200 rounded-xl p-12 text-center shadow-xs space-y-3">
+            <div className="bg-white border border-slate-200 rounded-lg p-12 text-center shadow-xs space-y-3">
               <RefreshCw className="w-6 h-6 animate-spin text-amber-500 mx-auto" />
               <p className="text-xs font-semibold text-slate-600">Retrieving real-time site stock balances...</p>
             </div>
           ) : !selectedSiteId ? (
-            <div className="bg-white border border-slate-200 rounded-xl p-12 text-center shadow-xs space-y-3">
+            <div className="bg-white border border-slate-200 rounded-lg p-12 text-center shadow-xs space-y-3">
               <Building className="w-8 h-8 text-slate-300 mx-auto" />
               <h3 className="text-sm font-bold text-slate-800">No Construction Site Selected</h3>
               <p className="text-xs text-slate-500 max-w-sm mx-auto">
@@ -902,7 +902,7 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
               </p>
             </div>
           ) : filteredStock.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-xl p-12 text-center shadow-xs space-y-3">
+            <div className="bg-white border border-slate-200 rounded-lg p-12 text-center shadow-xs space-y-3">
               <Boxes className="w-8 h-8 text-slate-300 mx-auto" />
               <h3 className="text-sm font-bold text-slate-800">No Stock Records Found</h3>
               <p className="text-xs text-slate-500 max-w-sm mx-auto">
@@ -923,7 +923,7 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
               )}
             </div>
           ) : (
-            <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs overflow-hidden">
+            <div className="bg-white border border-slate-200/90 rounded-lg shadow-xs overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
@@ -1041,7 +1041,7 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
       {currentTab === 'catalog' && (
         <div className="space-y-5">
           {/* Filter Toolbar */}
-          <div className="bg-white border border-slate-200/90 rounded-xl p-3 sm:p-4 shadow-xs">
+          <div className="bg-white border border-slate-200/90 rounded-lg p-3 sm:p-4 shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="relative flex-1">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -1116,12 +1116,12 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
 
           {/* Catalog Table */}
           {loadingMaterials ? (
-            <div className="bg-white border border-slate-200 rounded-xl p-12 text-center shadow-xs space-y-3">
+            <div className="bg-white border border-slate-200 rounded-lg p-12 text-center shadow-xs space-y-3">
               <RefreshCw className="w-6 h-6 animate-spin text-amber-500 mx-auto" />
               <p className="text-xs font-semibold text-slate-600">Loading company material catalog...</p>
             </div>
           ) : filteredCatalog.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-xl p-12 text-center shadow-xs space-y-3">
+            <div className="bg-white border border-slate-200 rounded-lg p-12 text-center shadow-xs space-y-3">
               <Package className="w-8 h-8 text-slate-300 mx-auto" />
               <h3 className="text-sm font-bold text-slate-800">No Catalog Materials</h3>
               <p className="text-xs text-slate-500 max-w-sm mx-auto">
@@ -1142,7 +1142,7 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
               )}
             </div>
           ) : (
-            <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs overflow-hidden">
+            <div className="bg-white border border-slate-200/90 rounded-lg shadow-xs overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
@@ -1224,7 +1224,7 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
       {currentTab === 'ledger' && (
         <div className="space-y-5">
           {/* Ledger Filter Toolbar */}
-          <div className="bg-white border border-slate-200/90 rounded-xl p-3 sm:p-4 shadow-xs">
+          <div className="bg-white border border-slate-200/90 rounded-lg p-3 sm:p-4 shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-3">
                 {/* Site Filter */}
@@ -1312,12 +1312,12 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
 
           {/* Ledger Table */}
           {loadingTransactions ? (
-            <div className="bg-white border border-slate-200 rounded-xl p-12 text-center shadow-xs space-y-3">
+            <div className="bg-white border border-slate-200 rounded-lg p-12 text-center shadow-xs space-y-3">
               <RefreshCw className="w-6 h-6 animate-spin text-amber-500 mx-auto" />
               <p className="text-xs font-semibold text-slate-600">Loading append-only stock movement history...</p>
             </div>
           ) : transactions.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-xl p-12 text-center shadow-xs space-y-3">
+            <div className="bg-white border border-slate-200 rounded-lg p-12 text-center shadow-xs space-y-3">
               <History className="w-8 h-8 text-slate-300 mx-auto" />
               <h3 className="text-sm font-bold text-slate-800">No Transactions Recorded</h3>
               <p className="text-xs text-slate-500 max-w-sm mx-auto">
@@ -1325,7 +1325,7 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
               </p>
             </div>
           ) : (
-            <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs overflow-hidden">
+            <div className="bg-white border border-slate-200/90 rounded-lg shadow-xs overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
@@ -1470,7 +1470,7 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
       {/* ========================================================================= */}
       {actionModalType && (
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white border border-slate-200 rounded-xl shadow-xl max-w-md w-full p-6 space-y-4 animate-in fade-in duration-200">
+          <div className="bg-white border border-slate-200 rounded-lg shadow-xl max-w-md w-full p-6 space-y-4 animate-in fade-in duration-200">
             {/* Header */}
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center space-x-2">
@@ -1706,7 +1706,7 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
           <form
             onSubmit={handleSaveMaterial}
-            className="bg-white border border-slate-200 rounded-xl shadow-xl max-w-md w-full p-6 space-y-4 animate-in fade-in duration-200"
+            className="bg-white border border-slate-200 rounded-lg shadow-xl max-w-md w-full p-6 space-y-4 animate-in fade-in duration-200"
           >
             {/* Header */}
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">

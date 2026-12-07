@@ -122,17 +122,17 @@ export const AcceptCompanyOnboardingView: React.FC<AcceptCompanyOnboardingViewPr
 
   if (validating) {
     return (
-      <div className="bg-white border border-[#D5E5E5] rounded-2xl p-8 max-w-md mx-auto text-center shadow-xs">
+      <div className="bg-white border border-[#E2E8F0] rounded-lg p-8 max-w-md mx-auto text-center shadow-xs">
         <img
           src="/assets/logos/sitepoint-circular.png"
           alt="SITEPOINT"
           className="w-16 h-16 object-contain rounded-full mx-auto mb-4"
         />
-        <div className="flex items-center justify-center space-x-2 text-[#2C3636] text-sm font-bold">
-          <Loader2 className="w-4 h-4 animate-spin text-[#5D6B6B]" />
+        <div className="flex items-center justify-center space-x-2 text-[#0F172A] text-sm font-bold">
+          <Loader2 className="w-4 h-4 animate-spin text-[#475569]" />
           <span>Verifying Onboarding Link...</span>
         </div>
-        <p className="text-xs text-[#5D6B6B] mt-1.5">
+        <p className="text-xs text-[#475569] mt-1.5">
           Confirming approval status, expiration window, and email binding.
         </p>
       </div>
@@ -146,16 +146,16 @@ export const AcceptCompanyOnboardingView: React.FC<AcceptCompanyOnboardingViewPr
     const isUsed = reason === 'ALREADY_USED';
 
     return (
-      <div className="bg-white border border-[#D5E5E5] rounded-2xl p-8 max-w-md mx-auto shadow-xs text-center space-y-4 text-[#2C3636]">
+      <div className="bg-white border border-[#E2E8F0] rounded-lg p-8 max-w-md mx-auto shadow-xs text-center space-y-4 text-[#0F172A]">
         <div
-          className={`w-12 h-12 rounded-xl flex items-center justify-center mx-auto border ${
+          className={`w-12 h-12 rounded-lg flex items-center justify-center mx-auto border ${
             isExpired
               ? 'bg-[#FDF6EC] border-[#F3D9B1] text-[#A46B1E]'
               : isRevoked
-              ? 'bg-[#FCF1F1] border-[#F7CBCA] text-[#C84B31]'
+              ? 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
               : isUsed
-              ? 'bg-[#E8F4F4] border-[#B0D7D8] text-[#5D6B6B]'
-              : 'bg-[#F1F7F7] border-[#D5E5E5] text-[#5D6B6B]'
+              ? 'bg-[#EFF6FF] border-[#1D4ED8] text-[#475569]'
+              : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#475569]'
           }`}
         >
           {isExpired ? (
@@ -170,7 +170,7 @@ export const AcceptCompanyOnboardingView: React.FC<AcceptCompanyOnboardingViewPr
         </div>
 
         <div>
-          <h2 className="text-base font-extrabold text-[#2C3636]">
+          <h2 className="text-base font-extrabold text-[#0F172A]">
             {isExpired
               ? 'Onboarding Link Expired'
               : isRevoked
@@ -179,7 +179,7 @@ export const AcceptCompanyOnboardingView: React.FC<AcceptCompanyOnboardingViewPr
               ? 'Onboarding Link Already Used'
               : 'Invalid Onboarding Link'}
           </h2>
-          <p className="text-xs text-[#5D6B6B] mt-2 leading-relaxed">
+          <p className="text-xs text-[#475569] mt-2 leading-relaxed">
             {validationResult?.error || 'This onboarding link is invalid or cannot be verified.'}
           </p>
         </div>
@@ -188,14 +188,14 @@ export const AcceptCompanyOnboardingView: React.FC<AcceptCompanyOnboardingViewPr
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 rounded-xl bg-[#F1F7F7] hover:bg-[#E8F4F4] border border-[#D5E5E5] text-[#2C3636] text-xs font-semibold transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#0F172A] text-xs font-semibold transition-colors cursor-pointer"
           >
             Back to Overview
           </button>
           <button
             type="button"
             onClick={onSwitchToSignIn}
-            className="px-4 py-2 rounded-xl bg-[#5D6B6B] hover:bg-[#4A5757] text-white text-xs font-bold transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-bold transition-colors cursor-pointer"
           >
             Sign In
           </button>
@@ -208,61 +208,61 @@ export const AcceptCompanyOnboardingView: React.FC<AcceptCompanyOnboardingViewPr
   const expiresLabel = new Date(onboarding.expiresAt).toLocaleString();
 
   return (
-    <div className="bg-white border border-[#D5E5E5] rounded-2xl p-6 sm:p-8 max-w-lg mx-auto shadow-xs w-full space-y-6 text-[#2C3636]">
+    <div className="bg-white border border-[#E2E8F0] rounded-lg p-6 sm:p-8 max-w-lg mx-auto shadow-xs w-full space-y-6 text-[#0F172A]">
       <div>
-        <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#E8F4F4] border border-[#B0D7D8] text-[#5D6B6B] text-[11px] font-semibold mb-2">
+        <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#EFF6FF] border border-[#BFDBFE] text-[#475569] text-[11px] font-semibold mb-2">
           Approved Organization Setup
         </span>
-        <h2 className="text-lg font-extrabold text-[#2C3636] tracking-tight">
+        <h2 className="text-lg font-extrabold text-[#0F172A] tracking-tight">
           Complete Boss Account Setup
         </h2>
-        <p className="text-xs text-[#5D6B6B] mt-1 leading-relaxed">
+        <p className="text-xs text-[#475569] mt-1 leading-relaxed">
           Your company access request was approved. Set your password below to provision your organization and Boss account.
         </p>
       </div>
 
       {/* Read-Only Approved Metadata Card */}
-      <div className="p-4 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5] space-y-2.5 text-xs">
-        <div className="flex items-center justify-between pb-2 border-b border-[#D5E5E5]">
+      <div className="p-4 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] space-y-2.5 text-xs">
+        <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0]">
           <div className="flex items-center space-x-2">
-            <Building2 className="w-4 h-4 text-[#5D6B6B]" />
-            <span className="font-bold text-[#2C3636]">{onboarding.companyName}</span>
+            <Building2 className="w-4 h-4 text-[#475569]" />
+            <span className="font-bold text-[#0F172A]">{onboarding.companyName}</span>
           </div>
-          <span className="font-mono text-[11px] text-[#5D6B6B] bg-white px-2 py-0.5 rounded-md border border-[#D5E5E5]">
+          <span className="font-mono text-[11px] text-[#475569] bg-white px-2 py-0.5 rounded-md border border-[#E2E8F0]">
             {onboarding.companySlug}
           </span>
         </div>
 
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center space-x-1.5 text-[#5D6B6B]">
+          <div className="flex items-center space-x-1.5 text-[#475569]">
             <Mail className="w-3.5 h-3.5" />
             <span>Approved Business Email</span>
           </div>
-          <span className="font-mono font-semibold text-[#2C3636] break-all">
+          <span className="font-mono font-semibold text-[#0F172A] break-all">
             {onboarding.businessEmail}
           </span>
         </div>
 
-        <div className="flex items-center justify-between gap-2 text-[11px] text-[#5D6B6B]">
+        <div className="flex items-center justify-between gap-2 text-[11px] text-[#475569]">
           <span>Link Expires</span>
           <span>{expiresLabel}</span>
         </div>
       </div>
 
       {error && (
-        <div className="p-3 rounded-xl bg-[#FCF1F1] border border-[#F7CBCA] text-[#C84B31] text-xs flex items-start space-x-2">
-          <AlertCircle className="w-4 h-4 text-[#E07A5F] shrink-0 mt-0.5" />
+        <div className="p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-xs flex items-start space-x-2">
+          <AlertCircle className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs font-semibold text-[#2C3636] mb-1.5">
+          <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
             Boss Full Name
           </label>
           <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#5D6B6B]">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#475569]">
               <User className="w-4 h-4" />
             </div>
             <input
@@ -270,18 +270,18 @@ export const AcceptCompanyOnboardingView: React.FC<AcceptCompanyOnboardingViewPr
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="e.g. Jordan Reyes"
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-[#D5E5E5] bg-[#F1F7F7] text-[#2C3636] focus:outline-none focus:ring-1 focus:ring-[#B0D7D8] focus:border-[#5D6B6B]"
+              className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#1D4ED8] focus:border-[#475569]"
               required
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#2C3636] mb-1.5">
+          <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
             Phone Number (Optional)
           </label>
           <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#5D6B6B]">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#475569]">
               <Phone className="w-4 h-4" />
             </div>
             <input
@@ -289,18 +289,18 @@ export const AcceptCompanyOnboardingView: React.FC<AcceptCompanyOnboardingViewPr
               value={phoneNumber}
               onChange={(e) => setPhoneNumber(e.target.value)}
               placeholder="+1 (555) 234-5678"
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-[#D5E5E5] bg-[#F1F7F7] text-[#2C3636] focus:outline-none focus:ring-1 focus:ring-[#B0D7D8] focus:border-[#5D6B6B]"
+              className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#1D4ED8] focus:border-[#475569]"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label className="block text-xs font-semibold text-[#2C3636] mb-1.5">
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
               Create Password
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#5D6B6B]">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#475569]">
                 <Lock className="w-4 h-4" />
               </div>
               <input
@@ -309,18 +309,18 @@ export const AcceptCompanyOnboardingView: React.FC<AcceptCompanyOnboardingViewPr
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Min. 8 characters"
                 minLength={8}
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-[#D5E5E5] bg-[#F1F7F7] text-[#2C3636] focus:outline-none focus:ring-1 focus:ring-[#B0D7D8] focus:border-[#5D6B6B]"
+                className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#1D4ED8] focus:border-[#475569]"
                 required
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#2C3636] mb-1.5">
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
               Confirm Password
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#5D6B6B]">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#475569]">
                 <Lock className="w-4 h-4" />
               </div>
               <input
@@ -329,7 +329,7 @@ export const AcceptCompanyOnboardingView: React.FC<AcceptCompanyOnboardingViewPr
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Repeat password"
                 minLength={8}
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-[#D5E5E5] bg-[#F1F7F7] text-[#2C3636] focus:outline-none focus:ring-1 focus:ring-[#B0D7D8] focus:border-[#5D6B6B]"
+                className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#1D4ED8] focus:border-[#475569]"
                 required
               />
             </div>
@@ -339,7 +339,7 @@ export const AcceptCompanyOnboardingView: React.FC<AcceptCompanyOnboardingViewPr
         <button
           type="submit"
           disabled={submitting}
-          className="w-full mt-2 inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-[#5D6B6B] hover:bg-[#4A5757] text-white font-bold text-xs shadow-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          className="w-full mt-2 inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold text-xs shadow-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
           {submitting ? (
             <>

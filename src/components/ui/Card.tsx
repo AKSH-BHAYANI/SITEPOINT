@@ -9,7 +9,7 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
     return (
       <Component
         ref={ref}
-        className={`bg-white border border-[#D5E5E5] rounded-2xl shadow-xs overflow-hidden text-[#2C3636] ${className}`}
+        className={`bg-white border border-[#E2E8F0] rounded-lg shadow-2xs overflow-hidden text-[#0F172A] ${className}`}
         {...props}
       >
         {children}
@@ -26,7 +26,7 @@ export const CardHeader: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
 }) => {
   return (
     <div
-      className={`px-5 py-4 border-b border-[#E5EDED] flex items-center justify-between gap-3 bg-white ${className}`}
+      className={`px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between gap-3 bg-white ${className}`}
       {...props}
     >
       {children}
@@ -41,7 +41,7 @@ export const CardTitle: React.FC<React.HTMLAttributes<HTMLHeadingElement>> = ({
 }) => {
   return (
     <h3
-      className={`text-sm font-bold text-[#2C3636] tracking-tight ${className}`}
+      className={`text-sm font-semibold text-[#0F172A] tracking-tight ${className}`}
       {...props}
     >
       {children}
@@ -55,7 +55,7 @@ export const CardDescription: React.FC<React.HTMLAttributes<HTMLParagraphElement
   ...props
 }) => {
   return (
-    <p className={`text-xs text-[#5D6B6B] mt-0.5 leading-relaxed ${className}`} {...props}>
+    <p className={`text-xs text-[#64748B] mt-0.5 leading-relaxed ${className}`} {...props}>
       {children}
     </p>
   );
@@ -67,7 +67,7 @@ export const CardContent: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
   ...props
 }) => {
   return (
-    <div className={`p-5 text-[#2C3636] ${className}`} {...props}>
+    <div className={`p-5 text-[#0F172A] ${className}`} {...props}>
       {children}
     </div>
   );
@@ -80,7 +80,7 @@ export const CardFooter: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
 }) => {
   return (
     <div
-      className={`px-5 py-3.5 bg-[#FAFCFC] border-t border-[#E5EDED] flex items-center justify-between gap-3 text-xs text-[#5D6B6B] ${className}`}
+      className={`px-5 py-3 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-between gap-3 text-xs text-[#64748B] ${className}`}
       {...props}
     >
       {children}

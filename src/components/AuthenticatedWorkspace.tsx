@@ -328,8 +328,8 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
               title="Company & Security Governance"
               description="Active tenant profile, cryptographic session credentials, and multi-tenant row-level security controls."
               badge={
-                <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full bg-[#E8F4F4] text-[#5D6B6B] border border-[#B0D7D8] text-xs font-semibold">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#5D6B6B]" />
+                <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] text-xs font-semibold">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#475569]" />
                   <span>Live Tenant Enforced</span>
                 </span>
               }
@@ -337,8 +337,8 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               {/* Identity & Company Card */}
-              <div className="rounded-2xl bg-white border border-[#D5E5E5] p-5 shadow-2xs space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-[#E5EDED]">
+              <div className="rounded-lg bg-white border border-[#E2E8F0] p-5 shadow-2xs space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
                   <div className="flex items-center space-x-2.5">
                     <img
                       src="/assets/logos/sitepoint-circular.png"
@@ -346,65 +346,65 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
                       className="w-8 h-8 object-contain rounded-full shrink-0 shadow-2xs"
                     />
                     <div>
-                      <h3 className="text-sm font-extrabold text-[#2C3636]">Active Identity & Tenant</h3>
-                      <p className="text-xs text-[#5D6B6B]">Authenticated crew profile and company binding</p>
+                      <h3 className="text-sm font-extrabold text-[#0F172A]">Active Identity & Tenant</h3>
+                      <p className="text-xs text-[#475569]">Authenticated crew profile and company binding</p>
                     </div>
                   </div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F4F4] text-[#5D6B6B] border border-[#B0D7D8]">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]">
                     {currentRole.replace('_', ' ').toUpperCase()}
                   </span>
                 </div>
 
                 <div className="space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="bg-[#F1F7F7] rounded-xl p-3 border border-[#D5E5E5]">
-                      <span className="text-[#5D6B6B] text-[10px] font-bold uppercase tracking-wider block">
+                    <div className="bg-[#F8FAFC] rounded-lg p-3 border border-[#E2E8F0]">
+                      <span className="text-[#475569] text-[10px] font-bold uppercase tracking-wider block">
                         Company Name
                       </span>
-                      <span className="font-bold text-[#2C3636] text-xs sm:text-sm truncate block mt-0.5">
+                      <span className="font-bold text-[#0F172A] text-xs sm:text-sm truncate block mt-0.5">
                         {company?.name || 'Sarjan Construction'}
                       </span>
                     </div>
 
-                    <div className="bg-[#F1F7F7] rounded-xl p-3 border border-[#D5E5E5]">
-                      <span className="text-[#5D6B6B] text-[10px] font-bold uppercase tracking-wider block">
+                    <div className="bg-[#F8FAFC] rounded-lg p-3 border border-[#E2E8F0]">
+                      <span className="text-[#475569] text-[10px] font-bold uppercase tracking-wider block">
                         Organization Slug
                       </span>
-                      <span className="font-mono text-[#5D6B6B] bg-white px-2 py-0.5 rounded-md border border-[#D5E5E5] text-xs font-bold inline-block mt-0.5">
+                      <span className="font-mono text-[#475569] bg-white px-2 py-0.5 rounded-md border border-[#E2E8F0] text-xs font-bold inline-block mt-0.5">
                         {company?.slug || 'sarjan'}
                       </span>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="bg-[#F1F7F7] rounded-xl p-3 border border-[#D5E5E5]">
-                      <span className="text-[#5D6B6B] text-[10px] font-bold uppercase tracking-wider block">
+                    <div className="bg-[#F8FAFC] rounded-lg p-3 border border-[#E2E8F0]">
+                      <span className="text-[#475569] text-[10px] font-bold uppercase tracking-wider block">
                         Full Name
                       </span>
-                      <span className="font-bold text-[#2C3636] text-xs sm:text-sm truncate block mt-0.5">
+                      <span className="font-bold text-[#0F172A] text-xs sm:text-sm truncate block mt-0.5">
                         {user?.fullName || 'Kishore Bhayani'}
                       </span>
                     </div>
 
-                    <div className="bg-[#F1F7F7] rounded-xl p-3 border border-[#D5E5E5]">
-                      <span className="text-[#5D6B6B] text-[10px] font-bold uppercase tracking-wider block">
+                    <div className="bg-[#F8FAFC] rounded-lg p-3 border border-[#E2E8F0]">
+                      <span className="text-[#475569] text-[10px] font-bold uppercase tracking-wider block">
                         Membership Status
                       </span>
-                      <span className="font-bold text-[#2C3636] text-xs inline-flex items-center space-x-1.5 mt-1">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#5D6B6B] shrink-0" />
+                      <span className="font-bold text-[#0F172A] text-xs inline-flex items-center space-x-1.5 mt-1">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#475569] shrink-0" />
                         <span className="capitalize">{authSession.membership?.status || 'Active'}</span>
                       </span>
                     </div>
                   </div>
 
-                  <div className="bg-[#F1F7F7] rounded-xl p-3 border border-[#D5E5E5]">
+                  <div className="bg-[#F8FAFC] rounded-lg p-3 border border-[#E2E8F0]">
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-[#5D6B6B] text-[10px] font-bold uppercase tracking-wider block">
+                      <span className="text-[#475569] text-[10px] font-bold uppercase tracking-wider block">
                         Synthetic Login Identifier
                       </span>
-                      <span className="text-[10px] text-[#5D6B6B] font-mono">system-assigned</span>
+                      <span className="text-[10px] text-[#475569] font-mono">system-assigned</span>
                     </div>
-                    <span className="font-mono text-[#2C3636] bg-white px-2.5 py-1.5 rounded-lg border border-[#D5E5E5] text-xs block break-all select-all shadow-2xs font-semibold">
+                    <span className="font-mono text-[#0F172A] bg-white px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] text-xs block break-all select-all shadow-2xs font-semibold">
                       {user?.loginIdentifier || 'boss-kishore@sarjan.sitepoint.internal'}
                     </span>
                   </div>
@@ -412,58 +412,58 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
               </div>
 
               {/* Security Architecture Card */}
-              <div className="rounded-2xl bg-white border border-[#D5E5E5] p-5 shadow-2xs space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-[#E5EDED]">
+              <div className="rounded-lg bg-white border border-[#E2E8F0] p-5 shadow-2xs space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
                   <div className="flex items-center space-x-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-[#E8F4F4] border border-[#B0D7D8] flex items-center justify-center text-[#5D6B6B]">
+                    <div className="w-8 h-8 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center text-[#475569]">
                       <ShieldCheck className="w-4 h-4" />
                     </div>
                     <div>
-                      <h3 className="text-sm font-extrabold text-[#2C3636]">Multi-Tenant Security Architecture</h3>
-                      <p className="text-xs text-[#5D6B6B]">PostgreSQL row-level isolation & cryptographic constraints</p>
+                      <h3 className="text-sm font-extrabold text-[#0F172A]">Multi-Tenant Security Architecture</h3>
+                      <p className="text-xs text-[#475569]">PostgreSQL row-level isolation & cryptographic constraints</p>
                     </div>
                   </div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F4F4] text-[#5D6B6B] border border-[#B0D7D8]">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]">
                     ENFORCED
                   </span>
                 </div>
 
-                <div className="space-y-2.5 text-xs text-[#5D6B6B]">
-                  <div className="flex items-start space-x-2.5 p-3 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5]">
-                    <CheckCircle2 className="w-4 h-4 text-[#5D6B6B] shrink-0 mt-0.5" />
+                <div className="space-y-2.5 text-xs text-[#475569]">
+                  <div className="flex items-start space-x-2.5 p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
+                    <CheckCircle2 className="w-4 h-4 text-[#475569] shrink-0 mt-0.5" />
                     <div className="min-w-0">
-                      <span className="font-bold text-[#2C3636] block text-xs">Single-Active-Boss Constraint</span>
-                      <p className="text-[11px] text-[#5D6B6B] leading-snug mt-0.5">
+                      <span className="font-bold text-[#0F172A] block text-xs">Single-Active-Boss Constraint</span>
+                      <p className="text-[11px] text-[#475569] leading-snug mt-0.5">
                         PostgreSQL partial unique index guarantees strictly one active executive per organization.
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-start space-x-2.5 p-3 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5]">
-                    <KeyRound className="w-4 h-4 text-[#5D6B6B] shrink-0 mt-0.5" />
+                  <div className="flex items-start space-x-2.5 p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
+                    <KeyRound className="w-4 h-4 text-[#475569] shrink-0 mt-0.5" />
                     <div className="min-w-0">
-                      <span className="font-bold text-[#2C3636] block text-xs">Cryptographic Single-Use Invitations</span>
-                      <p className="text-[11px] text-[#5D6B6B] leading-snug mt-0.5">
+                      <span className="font-bold text-[#0F172A] block text-xs">Cryptographic Single-Use Invitations</span>
+                      <p className="text-[11px] text-[#475569] leading-snug mt-0.5">
                         256-bit CSPRNG tokens with SHA-256 digest hashing for secure crew onboarding.
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-start space-x-2.5 p-3 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5]">
-                    <Lock className="w-4 h-4 text-[#5D6B6B] shrink-0 mt-0.5" />
+                  <div className="flex items-start space-x-2.5 p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
+                    <Lock className="w-4 h-4 text-[#475569] shrink-0 mt-0.5" />
                     <div className="min-w-0">
-                      <span className="font-bold text-[#2C3636] block text-xs">Row-Level Security & Role Escalation Barriers</span>
-                      <p className="text-[11px] text-[#5D6B6B] leading-snug mt-0.5">
+                      <span className="font-bold text-[#0F172A] block text-xs">Row-Level Security & Role Escalation Barriers</span>
+                      <p className="text-[11px] text-[#475569] leading-snug mt-0.5">
                         Strict tenant scoping on all tables; membership creation limited to non-boss operational roles.
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-start space-x-2.5 p-3 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5]">
-                    <FileCheck2 className="w-4 h-4 text-[#5D6B6B] shrink-0 mt-0.5" />
+                  <div className="flex items-start space-x-2.5 p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
+                    <FileCheck2 className="w-4 h-4 text-[#475569] shrink-0 mt-0.5" />
                     <div className="min-w-0">
-                      <span className="font-bold text-[#2C3636] block text-xs">Atomic Concurrency & Task Evidence</span>
-                      <p className="text-[11px] text-[#5D6B6B] leading-snug mt-0.5">
+                      <span className="font-bold text-[#0F172A] block text-xs">Atomic Concurrency & Task Evidence</span>
+                      <p className="text-[11px] text-[#475569] leading-snug mt-0.5">
                         State transitions enforced by atomic database functions, optimistic locking, and signed photo verification.
                       </p>
                     </div>
@@ -473,20 +473,20 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
             </div>
 
             {/* Cloudflare R2 Storage & Quotas Card */}
-            <div className="rounded-2xl bg-white border border-[#D5E5E5] p-5 shadow-2xs space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-[#E5EDED] gap-3">
+            <div className="rounded-lg bg-white border border-[#E2E8F0] p-5 shadow-2xs space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-[#E2E8F0] gap-3">
                 <div className="flex items-center space-x-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-[#E8F4F4] border border-[#B0D7D8] flex items-center justify-center text-[#5D6B6B]">
+                  <div className="w-8 h-8 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center text-[#475569]">
                     <Database className="w-4 h-4" />
                   </div>
                   <div>
                     <div className="flex items-center space-x-2">
-                      <h3 className="text-sm font-extrabold text-[#2C3636]">Cloudflare R2 Evidence Vault</h3>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F4F4] text-[#5D6B6B] border border-[#B0D7D8]">
+                      <h3 className="text-sm font-extrabold text-[#0F172A]">Cloudflare R2 Evidence Vault</h3>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]">
                         EVIDENCE_BUCKET
                       </span>
                     </div>
-                    <p className="text-xs text-[#5D6B6B]">Private multi-tenant S3-compatible storage with zero egress fees</p>
+                    <p className="text-xs text-[#475569]">Private multi-tenant S3-compatible storage with zero egress fees</p>
                   </div>
                 </div>
 
@@ -494,13 +494,13 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
                   <button
                     onClick={fetchStorageUsage}
                     disabled={storageLoading}
-                    className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-[#D5E5E5] bg-[#F1F7F7] hover:bg-[#E8F4F4] text-[#5D6B6B] text-xs font-semibold cursor-pointer transition-colors disabled:opacity-50"
+                    className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#EFF6FF] text-[#475569] text-xs font-semibold cursor-pointer transition-colors disabled:opacity-50"
                     title="Refresh storage metrics"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${storageLoading ? 'animate-spin' : ''}`} />
                     <span>{storageLoading ? 'Refreshing...' : 'Refresh Quota'}</span>
                   </button>
-                  <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#E8F4F4] text-[#5D6B6B] border border-[#B0D7D8]">
+                  <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]">
                     AES-256 ENCRYPTED
                   </span>
                 </div>
@@ -508,98 +508,98 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
 
               {/* Top 4 Storage Metric Tiles */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                <div className="p-3.5 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5]">
-                  <div className="flex items-center justify-between text-[#5D6B6B] mb-1">
+                <div className="p-3.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
+                  <div className="flex items-center justify-between text-[#475569] mb-1">
                     <span className="text-[10px] font-bold uppercase tracking-wider">Total Evidence</span>
                     <FileImage className="w-3.5 h-3.5" />
                   </div>
-                  <div className="text-lg font-black text-[#2C3636]">
+                  <div className="text-lg font-semibold tabular-nums text-[#0F172A]">
                     {storageUsage ? storageUsage.totalFiles : '—'}
                   </div>
-                  <span className="text-[10px] text-[#5D6B6B]">Signed photos staged</span>
+                  <span className="text-[10px] text-[#475569]">Signed photos staged</span>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5]">
-                  <div className="flex items-center justify-between text-[#5D6B6B] mb-1">
+                <div className="p-3.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
+                  <div className="flex items-center justify-between text-[#475569] mb-1">
                     <span className="text-[10px] font-bold uppercase tracking-wider">Storage Consumed</span>
                     <HardDrive className="w-3.5 h-3.5" />
                   </div>
-                  <div className="text-lg font-black text-[#2C3636]">
+                  <div className="text-lg font-semibold tabular-nums text-[#0F172A]">
                     {storageUsage ? storageUsage.totalSizeFormatted : '—'}
                   </div>
-                  <span className="text-[10px] text-[#5D6B6B]">Zero egress cost</span>
+                  <span className="text-[10px] text-[#475569]">Zero egress cost</span>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5]">
-                  <div className="flex items-center justify-between text-[#5D6B6B] mb-1">
+                <div className="p-3.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
+                  <div className="flex items-center justify-between text-[#475569] mb-1">
                     <span className="text-[10px] font-bold uppercase tracking-wider">Account Quota</span>
                     <Database className="w-3.5 h-3.5" />
                   </div>
-                  <div className="text-lg font-black text-[#2C3636]">
+                  <div className="text-lg font-semibold tabular-nums text-[#0F172A]">
                     {storageUsage ? storageUsage.quotaFormatted : '50.00 GB'}
                   </div>
-                  <span className="text-[10px] text-[#5D6B6B]">Tier 1 storage allocation</span>
+                  <span className="text-[10px] text-[#475569]">Tier 1 storage allocation</span>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5]">
-                  <div className="flex items-center justify-between text-[#5D6B6B] mb-1">
+                <div className="p-3.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
+                  <div className="flex items-center justify-between text-[#475569] mb-1">
                     <span className="text-[10px] font-bold uppercase tracking-wider">Upload Cap</span>
                     <Camera className="w-3.5 h-3.5" />
                   </div>
-                  <div className="text-lg font-black text-[#2C3636]">
+                  <div className="text-lg font-semibold tabular-nums text-[#0F172A]">
                     {storageUsage ? storageUsage.maxUploadLimitFormatted : '10.00 MB'}
                   </div>
-                  <span className="text-[10px] text-[#5D6B6B]">Per-photo ceiling</span>
+                  <span className="text-[10px] text-[#475569]">Per-photo ceiling</span>
                 </div>
               </div>
 
               {/* Quota Progress Bar */}
-              <div className="p-3.5 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5] space-y-2">
+              <div className="p-3.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-[#2C3636]">Capacity Utilization</span>
-                  <span className="text-[#5D6B6B] font-mono">
+                  <span className="text-[#0F172A]">Capacity Utilization</span>
+                  <span className="text-[#475569] font-mono">
                     {storageUsage ? `${storageUsage.percentUsed}%` : '0.00%'}
                   </span>
                 </div>
-                <div className="w-full h-2 rounded-full bg-[#E5EDED] overflow-hidden">
+                <div className="w-full h-2 rounded-full bg-[#E2E8F0] overflow-hidden">
                   <div
-                    className="h-full bg-[#5D6B6B] rounded-full transition-all duration-500"
+                    className="h-full bg-[#475569] rounded-full transition-all duration-500"
                     style={{ width: `${Math.max(storageUsage?.percentUsed || 1, 1)}%` }}
                   />
                 </div>
-                <div className="flex items-center justify-between text-[10px] text-[#5D6B6B]">
-                  <span>Bucket: <strong className="text-[#2C3636]">sitepoint-evidence</strong></span>
-                  <span>Isolation: <strong className="text-[#2C3636]">Tenant Scoped Object Prefix</strong></span>
+                <div className="flex items-center justify-between text-[10px] text-[#475569]">
+                  <span>Bucket: <strong className="text-[#0F172A]">sitepoint-evidence</strong></span>
+                  <span>Isolation: <strong className="text-[#0F172A]">Tenant Scoped Object Prefix</strong></span>
                 </div>
               </div>
 
               {/* Sub-grid: Evidence Breakdown & Storage Security Rules */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Entity Breakdown */}
-                <div className="p-3.5 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5] space-y-2.5">
-                  <span className="text-[#5D6B6B] text-[10px] font-bold uppercase tracking-wider block">
+                <div className="p-3.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] space-y-2.5">
+                  <span className="text-[#475569] text-[10px] font-bold uppercase tracking-wider block">
                     Storage Allocation by Operation
                   </span>
                   
-                  <div className="flex items-center justify-between p-2.5 rounded-lg bg-white border border-[#D5E5E5] text-xs">
+                  <div className="flex items-center justify-between p-2.5 rounded-lg bg-white border border-[#E2E8F0] text-xs">
                     <div className="flex items-center space-x-2">
-                      <FileCheck2 className="w-4 h-4 text-[#5D6B6B]" />
-                      <span className="font-bold text-[#2C3636]">Task Completion Proofs</span>
+                      <FileCheck2 className="w-4 h-4 text-[#475569]" />
+                      <span className="font-bold text-[#0F172A]">Task Completion Proofs</span>
                     </div>
                     <div className="text-right">
-                      <span className="font-mono font-bold text-[#2C3636]">
+                      <span className="font-mono font-bold text-[#0F172A]">
                         {storageUsage?.entityBreakdown.tasks.count ?? 0} photos
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between p-2.5 rounded-lg bg-white border border-[#D5E5E5] text-xs">
+                  <div className="flex items-center justify-between p-2.5 rounded-lg bg-white border border-[#E2E8F0] text-xs">
                     <div className="flex items-center space-x-2">
-                      <Camera className="w-4 h-4 text-[#5D6B6B]" />
-                      <span className="font-bold text-[#2C3636]">Daily Field Reports</span>
+                      <Camera className="w-4 h-4 text-[#475569]" />
+                      <span className="font-bold text-[#0F172A]">Daily Field Reports</span>
                     </div>
                     <div className="text-right">
-                      <span className="font-mono font-bold text-[#2C3636]">
+                      <span className="font-mono font-bold text-[#0F172A]">
                         {storageUsage?.entityBreakdown.daily_reports.count ?? 0} photos
                       </span>
                     </div>
@@ -607,26 +607,26 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
                 </div>
 
                 {/* Storage Security Architecture Rules */}
-                <div className="p-3.5 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5] space-y-2 text-xs text-[#5D6B6B]">
-                  <span className="text-[#5D6B6B] text-[10px] font-bold uppercase tracking-wider block">
+                <div className="p-3.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] space-y-2 text-xs text-[#475569]">
+                  <span className="text-[#475569] text-[10px] font-bold uppercase tracking-wider block">
                     Locked Storage Security Policy
                   </span>
                   
                   <div className="space-y-1.5 text-[11px] leading-snug">
                     <div className="flex items-start space-x-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#5D6B6B] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#475569] shrink-0 mt-0.5" />
                       <span><strong>Private Bucket:</strong> No public access or URLs. Media served via authenticated Cloudflare Functions streaming.</span>
                     </div>
                     <div className="flex items-start space-x-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#5D6B6B] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#475569] shrink-0 mt-0.5" />
                       <span><strong>Role Barriers:</strong> Boss has exclusive view/stream/download rights. PM & SE have blind write-only upload.</span>
                     </div>
                     <div className="flex items-start space-x-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#5D6B6B] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#475569] shrink-0 mt-0.5" />
                       <span><strong>Binary Magic Bytes:</strong> JPEG, PNG, and WebP signatures checked; spoofed extensions rejected.</span>
                     </div>
                     <div className="flex items-start space-x-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#5D6B6B] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#475569] shrink-0 mt-0.5" />
                       <span><strong>Zero-Leak Rollback:</strong> Database insertion failure triggers automatic deletion of newly written R2 objects.</span>
                     </div>
                   </div>

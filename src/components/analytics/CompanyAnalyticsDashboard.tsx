@@ -59,19 +59,19 @@ export const CompanyAnalyticsDashboard: React.FC<CompanyAnalyticsDashboardProps>
   return (
     <div className="space-y-6 font-sans">
       {/* HEADER & PERIOD FILTER */}
-      <div className="p-5 rounded-2xl bg-white border border-[#D5E5E5] shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-5 rounded-lg bg-white border border-[#E2E8F0] shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2.5 text-xs text-[#5D6B6B]">
-            <Building2 className="w-4 h-4 text-[#5D6B6B]" />
+          <div className="flex items-center gap-2.5 text-xs text-[#475569]">
+            <Building2 className="w-4 h-4 text-[#475569]" />
             <span className="font-semibold uppercase tracking-wider">Executive Multi-Site Intelligence</span>
             <span>·</span>
-            <span className="font-mono text-[#5D6B6B] font-bold">{summaryKPIs.activeSites} Active Sites</span>
+            <span className="font-mono text-[#475569] font-bold">{summaryKPIs.activeSites} Active Sites</span>
           </div>
-          <h1 className="text-xl font-black text-[#2C3636] tracking-tight mt-1">
+          <h1 className="text-xl font-semibold tabular-nums text-[#0F172A] tracking-tight mt-1">
             Company-Wide Construction Portfolio Performance
           </h1>
-          <div className="text-[11px] text-[#5D6B6B] mt-1 flex items-center gap-3">
-            <span>Period: <strong className="text-[#2C3636]">{data.period.label} ({data.period.startDate} to {data.period.endDate})</strong></span>
+          <div className="text-[11px] text-[#475569] mt-1 flex items-center gap-3">
+            <span>Period: <strong className="text-[#0F172A]">{data.period.label} ({data.period.startDate} to {data.period.endDate})</strong></span>
             <span>·</span>
             <span>Updated: <span className="font-mono">{formattedUpdateTime}</span></span>
           </div>
@@ -89,10 +89,10 @@ export const CompanyAnalyticsDashboard: React.FC<CompanyAnalyticsDashboardProps>
             type="button"
             onClick={onRefresh}
             disabled={refreshing}
-            className="p-2 rounded-xl bg-[#F1F7F7] border border-[#D5E5E5] text-[#5D6B6B] hover:text-[#2C3636] transition-colors cursor-pointer"
+            className="p-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-[#475569] hover:text-[#0F172A] transition-colors cursor-pointer"
             title="Refresh portfolio metrics"
           >
-            <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-[#5D6B6B]' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-[#475569]' : ''}`} />
           </button>
         </div>
       </div>
@@ -149,13 +149,13 @@ export const CompanyAnalyticsDashboard: React.FC<CompanyAnalyticsDashboardProps>
         <Card>
           <CardHeader>
             <CardTitle>Site-Wise Completion Progress Percentage</CardTitle>
-            <div className="text-[11px] text-[#5D6B6B]">Comparison of completed tasks across all project sites</div>
+            <div className="text-[11px] text-[#475569]">Comparison of completed tasks across all project sites</div>
           </CardHeader>
           <CardContent>
             <SvgBarChart
               data={progressChartData}
               series={[
-                { key: 'progressPct', label: 'Progress (%)', color: '#5D6B6B' }
+                { key: 'progressPct', label: 'Progress (%)', color: '#475569' }
               ]}
               yAxisLabel="%"
               height={220}
@@ -168,15 +168,15 @@ export const CompanyAnalyticsDashboard: React.FC<CompanyAnalyticsDashboardProps>
         <Card>
           <CardHeader>
             <CardTitle>Task Execution Distribution by Site</CardTitle>
-            <div className="text-[11px] text-[#5D6B6B]">Done, pending, and blocked task volumes per project</div>
+            <div className="text-[11px] text-[#475569]">Done, pending, and blocked task volumes per project</div>
           </CardHeader>
           <CardContent>
             <SvgBarChart
               data={taskStatusChartData}
               series={[
-                { key: 'done', label: 'Done', color: '#5D6B6B' },
-                { key: 'pending', label: 'Pending', color: '#B0D7D8' },
-                { key: 'blocked', label: 'Blocked', color: '#F7CBCA' },
+                { key: 'done', label: 'Done', color: '#475569' },
+                { key: 'pending', label: 'Pending', color: '#1D4ED8' },
+                { key: 'blocked', label: 'Blocked', color: '#FECACA' },
               ]}
               stacked={true}
               yAxisLabel="Tasks"
@@ -192,7 +192,7 @@ export const CompanyAnalyticsDashboard: React.FC<CompanyAnalyticsDashboardProps>
         <CardHeader>
           <div>
             <CardTitle>Detailed Construction Sites Benchmark Matrix</CardTitle>
-            <div className="text-[11px] text-[#5D6B6B]">
+            <div className="text-[11px] text-[#475569]">
               Click any site row to open its dedicated deep-dive performance dashboard
             </div>
           </div>
@@ -200,7 +200,7 @@ export const CompanyAnalyticsDashboard: React.FC<CompanyAnalyticsDashboardProps>
         <CardContent>
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="bg-[#F1F7F7] text-[#5D6B6B] uppercase text-[10px] tracking-wider border-b border-[#D5E5E5] font-mono">
+              <thead className="bg-[#F8FAFC] text-[#475569] uppercase text-[10px] tracking-wider border-b border-[#E2E8F0] font-mono">
                 <tr>
                   <th className="py-3 px-3">Site</th>
                   <th className="py-3 px-3">Status</th>
@@ -213,10 +213,10 @@ export const CompanyAnalyticsDashboard: React.FC<CompanyAnalyticsDashboardProps>
                   <th className="py-3 px-3 text-center">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5EDED] font-mono">
+              <tbody className="divide-y divide-[#E2E8F0] font-mono">
                 {siteComparisons.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="py-8 text-center text-[#5D6B6B] font-sans">
+                    <td colSpan={9} className="py-8 text-center text-[#475569] font-sans">
                       No construction sites found in this portfolio.
                     </td>
                   </tr>
@@ -228,55 +228,55 @@ export const CompanyAnalyticsDashboard: React.FC<CompanyAnalyticsDashboardProps>
                       <tr
                         key={sc.siteId}
                         onClick={() => onSelectSite(sc.siteId)}
-                        className="hover:bg-[#F1F7F7] transition-colors cursor-pointer group"
+                        className="hover:bg-[#F8FAFC] transition-colors cursor-pointer group"
                       >
                         <td className="py-3 px-3 font-sans">
-                          <div className="font-bold text-[#2C3636] group-hover:text-[#5D6B6B] transition-colors flex items-center gap-1.5">
+                          <div className="font-bold text-[#0F172A] group-hover:text-[#475569] transition-colors flex items-center gap-1.5">
                             {sc.siteName}
                           </div>
-                          <div className="text-[11px] text-[#5D6B6B] font-mono">
+                          <div className="text-[11px] text-[#475569] font-mono">
                             {sc.siteCode} · {sc.location}
                           </div>
                         </td>
                         <td className="py-3 px-3">
                           <span className={`text-[10px] uppercase font-bold ${
-                            isArchived ? 'text-[#5D6B6B]' : 'text-[#5D6B6B]'
+                            isArchived ? 'text-[#475569]' : 'text-[#475569]'
                           }`}>
                             {sc.status}
                           </span>
                         </td>
                         <td className="py-3 px-3 text-right">
-                          <span className="font-bold text-[#2C3636]">{sc.progressPct}%</span>
+                          <span className="font-bold text-[#0F172A]">{sc.progressPct}%</span>
                         </td>
                         <td className="py-3 px-3 text-right">
-                          <span className="text-[#2C3636] font-bold">{sc.doneTasks}</span>
-                          <span className="text-[#5D6B6B]">/{sc.totalTasks}</span>
+                          <span className="text-[#0F172A] font-bold">{sc.doneTasks}</span>
+                          <span className="text-[#475569]">/{sc.totalTasks}</span>
                         </td>
                         <td className="py-3 px-3 text-right">
                           {sc.blockedTasks > 0 ? (
-                            <span className="text-[#C84B31] font-bold">{sc.blockedTasks} blk</span>
+                            <span className="text-[#B91C1C] font-bold">{sc.blockedTasks} blk</span>
                           ) : sc.overdueTasks > 0 ? (
-                            <span className="text-[#5D6B6B] font-bold">{sc.overdueTasks} od</span>
+                            <span className="text-[#475569] font-bold">{sc.overdueTasks} od</span>
                           ) : (
-                            <span className="text-[#5D6B6B]/50">0</span>
+                            <span className="text-[#475569]/50">0</span>
                           )}
                         </td>
                         <td className="py-3 px-3 text-right">
-                          <span className="font-bold text-[#2C3636]">{sc.attendanceRatePct}%</span>
-                          <span className="text-[10px] text-[#5D6B6B] block">({sc.activeWorkers} workers)</span>
+                          <span className="font-bold text-[#0F172A]">{sc.attendanceRatePct}%</span>
+                          <span className="text-[10px] text-[#475569] block">({sc.activeWorkers} workers)</span>
                         </td>
                         <td className="py-3 px-3 text-right">
                           {sc.lowStockCount > 0 ? (
-                            <span className="text-[#C84B31] font-bold">{sc.lowStockCount} items</span>
+                            <span className="text-[#B91C1C] font-bold">{sc.lowStockCount} items</span>
                           ) : (
-                            <span className="text-[#5D6B6B] font-medium">Healthy</span>
+                            <span className="text-[#475569] font-medium">Healthy</span>
                           )}
                         </td>
                         <td className="py-3 px-3 text-right">
                           {sc.breakdownEquipment > 0 ? (
-                            <span className="text-[#C84B31] font-bold">{sc.breakdownEquipment} down</span>
+                            <span className="text-[#B91C1C] font-bold">{sc.breakdownEquipment} down</span>
                           ) : (
-                            <span className="text-[#5D6B6B]">0</span>
+                            <span className="text-[#475569]">0</span>
                           )}
                         </td>
                         <td className="py-3 px-3 text-center">
@@ -286,7 +286,7 @@ export const CompanyAnalyticsDashboard: React.FC<CompanyAnalyticsDashboardProps>
                               e.stopPropagation();
                               onSelectSite(sc.siteId);
                             }}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-[#5D6B6B] hover:bg-[#4A5757] shadow-2xs transition-all cursor-pointer"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-[#0F172A] hover:bg-[#1E293B] shadow-2xs transition-all cursor-pointer"
                           >
                             <span>Inspect</span>
                             <ArrowRight className="w-3.5 h-3.5 text-white" />

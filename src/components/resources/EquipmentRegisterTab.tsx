@@ -107,7 +107,7 @@ export const EquipmentRegisterTab: React.FC<EquipmentRegisterTabProps> = ({
   return (
     <div className="space-y-4">
       {/* Top Filter & Action Bar */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
           <div className="w-64">
             <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
@@ -180,25 +180,25 @@ export const EquipmentRegisterTab: React.FC<EquipmentRegisterTabProps> = ({
 
       {/* Metric Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-2xs">
+        <div className="bg-white border border-slate-200 rounded-lg p-3 shadow-2xs">
           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Fleet</span>
           <span className="text-xl font-extrabold text-slate-900 block mt-0.5">{equipmentList.length}</span>
           <span className="text-[11px] text-slate-500">Registered machines</span>
         </div>
 
-        <div className="bg-emerald-50/60 border border-emerald-200 rounded-xl p-3 shadow-2xs">
+        <div className="bg-emerald-50/60 border border-emerald-200 rounded-lg p-3 shadow-2xs">
           <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider block">Operational</span>
           <span className="text-xl font-extrabold text-emerald-800 block mt-0.5">{operationalCount}</span>
           <span className="text-[11px] text-emerald-600">Fit for duty</span>
         </div>
 
-        <div className="bg-rose-50/60 border border-rose-200 rounded-xl p-3 shadow-2xs">
+        <div className="bg-rose-50/60 border border-rose-200 rounded-lg p-3 shadow-2xs">
           <span className="text-[10px] font-bold text-rose-700 uppercase tracking-wider block">Broken Down</span>
           <span className="text-xl font-extrabold text-rose-800 block mt-0.5">{breakdownCount}</span>
           <span className="text-[11px] text-rose-600">Requires repair</span>
         </div>
 
-        <div className="bg-amber-50/60 border border-amber-200 rounded-xl p-3 shadow-2xs">
+        <div className="bg-amber-50/60 border border-amber-200 rounded-lg p-3 shadow-2xs">
           <span className="text-[10px] font-bold text-amber-700 uppercase tracking-wider block">Under Maintenance</span>
           <span className="text-xl font-extrabold text-amber-800 block mt-0.5">{maintenanceCount}</span>
           <span className="text-[11px] text-amber-600">In service</span>
@@ -206,7 +206,7 @@ export const EquipmentRegisterTab: React.FC<EquipmentRegisterTabProps> = ({
       </div>
 
       {/* Table Card */}
-      <div className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+      <div className="bg-white border border-slate-200 rounded-lg shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>

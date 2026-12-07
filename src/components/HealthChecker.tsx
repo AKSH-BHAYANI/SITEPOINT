@@ -37,7 +37,7 @@ export const HealthChecker: React.FC = () => {
   }, [checkHealth]);
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+    <div className="bg-white border border-slate-200 rounded-lg shadow-xs overflow-hidden">
       {/* Top action header */}
       <div className="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50">
         <div className="flex items-center space-x-3">

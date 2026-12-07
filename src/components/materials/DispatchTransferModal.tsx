@@ -254,7 +254,7 @@ export const DispatchTransferModal: React.FC<DispatchTransferModalProps> = ({
           {trucks.map((truck, idx) => (
             <div
               key={truck.id}
-              className="border border-slate-200 rounded-xl p-4 bg-slate-50/70 space-y-3 shadow-2xs"
+              className="border border-slate-200 rounded-lg p-4 bg-slate-50/70 space-y-3 shadow-2xs"
             >
               <div className="flex items-center justify-between border-b border-slate-200 pb-2">
                 <div className="flex items-center space-x-2">

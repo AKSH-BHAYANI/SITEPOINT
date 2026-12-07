@@ -67,7 +67,7 @@ export const ArchitectureCard: React.FC = () => {
       {pillars.map((pillar) => (
         <div
           key={pillar.category}
-          className="bg-white border border-slate-200 rounded-xl p-4.5 shadow-xs hover:border-slate-300 transition-colors"
+          className="bg-white border border-slate-200 rounded-lg p-4.5 shadow-xs hover:border-slate-300 transition-colors"
         >
           {/* Pillar Header */}
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
