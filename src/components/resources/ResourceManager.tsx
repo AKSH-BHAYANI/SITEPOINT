@@ -146,13 +146,13 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
       )}
 
       {/* Tabs Navigation in Strict Pastel Palette */}
-      <div className="flex flex-wrap items-center gap-1.5 bg-white p-2 rounded-lg border border-[#E2E8F0] shadow-2xs">
+      <div className="flex flex-wrap items-center gap-1.5 bg-white p-2 rounded-lg border border-[#EAECEF] shadow-2xs">
         <button
           onClick={() => handleTabChange('workforce')}
           className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             activeTab === 'workforce'
-              ? 'bg-[#475569] text-white shadow-2xs font-bold'
-              : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
+              ? 'bg-[#6B7280] text-white shadow-2xs font-bold'
+              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
           }`}
         >
           <Users className="w-3.5 h-3.5" />
@@ -163,8 +163,8 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
           onClick={() => handleTabChange('attendance')}
           className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             activeTab === 'attendance'
-              ? 'bg-[#475569] text-white shadow-2xs font-bold'
-              : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
+              ? 'bg-[#6B7280] text-white shadow-2xs font-bold'
+              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
           }`}
         >
           <Calendar className="w-3.5 h-3.5" />
@@ -175,8 +175,8 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
           onClick={() => handleTabChange('equipment')}
           className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             activeTab === 'equipment'
-              ? 'bg-[#475569] text-white shadow-2xs font-bold'
-              : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
+              ? 'bg-[#6B7280] text-white shadow-2xs font-bold'
+              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
           }`}
         >
           <Truck className="w-3.5 h-3.5" />
@@ -187,8 +187,8 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
           onClick={() => handleTabChange('movements')}
           className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             activeTab === 'movements'
-              ? 'bg-[#475569] text-white shadow-2xs font-bold'
-              : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
+              ? 'bg-[#6B7280] text-white shadow-2xs font-bold'
+              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
           }`}
         >
           <ArrowRightLeft className="w-3.5 h-3.5" />
@@ -199,8 +199,8 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
           onClick={() => handleTabChange('maintenance')}
           className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             activeTab === 'maintenance'
-              ? 'bg-[#475569] text-white shadow-2xs font-bold'
-              : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
+              ? 'bg-[#6B7280] text-white shadow-2xs font-bold'
+              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
           }`}
         >
           <Wrench className="w-3.5 h-3.5" />
@@ -211,8 +211,8 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
           onClick={() => handleTabChange('overview')}
           className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             activeTab === 'overview'
-              ? 'bg-[#475569] text-white shadow-2xs font-bold'
-              : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
+              ? 'bg-[#6B7280] text-white shadow-2xs font-bold'
+              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
           }`}
         >
           <LayoutDashboard className="w-3.5 h-3.5" />

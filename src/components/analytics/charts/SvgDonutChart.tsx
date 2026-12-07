@@ -31,7 +31,7 @@ export const SvgDonutChart: React.FC<SvgDonutChartProps> = ({
   if (total === 0) {
     return (
       <div 
-        className="w-full flex items-center justify-center text-xs text-[#475569] bg-[#F8FAFC] rounded-lg border border-[#E2E8F0] py-8 font-sans"
+        className="w-full flex items-center justify-center text-xs text-[#6B7280] bg-[#F6F7F9] rounded-lg border border-[#EAECEF] py-8 font-sans"
       >
         {emptyMessage}
       </div>
@@ -57,7 +57,7 @@ export const SvgDonutChart: React.FC<SvgDonutChartProps> = ({
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="#F8FAFC"
+            stroke="#F6F7F9"
             strokeWidth={strokeWidth}
           />
 
@@ -93,14 +93,14 @@ export const SvgDonutChart: React.FC<SvgDonutChartProps> = ({
 
         {/* Center label */}
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
-          <span className="text-[10px] text-[#475569] uppercase tracking-wider font-bold">
+          <span className="text-[10px] text-[#6B7280] uppercase tracking-wider font-bold">
             {hoveredIdx !== null ? segments[hoveredIdx].label : centerLabel}
           </span>
-          <span className="text-xl font-semibold tabular-nums text-[#0F172A] font-mono tracking-tight">
+          <span className="text-xl font-semibold tabular-nums text-[#111827] font-mono tracking-tight">
             {hoveredIdx !== null ? segments[hoveredIdx].value : centerValue ?? total}
           </span>
           {hoveredIdx !== null && (
-            <span className="text-[10px] text-[#475569] font-mono font-bold">
+            <span className="text-[10px] text-[#6B7280] font-mono font-bold">
               {Math.round(((segments[hoveredIdx].value || 0) / total) * 1000) / 10}%
             </span>
           )}
@@ -118,18 +118,18 @@ export const SvgDonutChart: React.FC<SvgDonutChartProps> = ({
             <div
               key={`legend-${idx}`}
               className={`flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer ${
-                isHovered ? 'bg-[#F8FAFC] shadow-2xs font-bold' : 'hover:bg-[#F8FAFC]/60'
+                isHovered ? 'bg-[#F6F7F9] shadow-2xs font-bold' : 'hover:bg-[#F6F7F9]/60'
               }`}
               onMouseEnter={() => setHoveredIdx(idx)}
               onMouseLeave={() => setHoveredIdx(null)}
             >
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: seg.color }} />
-                <span className="text-[#0F172A] font-semibold text-[11px]">{seg.label}</span>
+                <span className="text-[#111827] font-semibold text-[11px]">{seg.label}</span>
               </div>
               <div className="flex items-center gap-2 font-mono text-[11px]">
-                <span className="text-[#0F172A] font-bold">{val}</span>
-                <span className="text-[#475569] text-[10px]">{pct}%</span>
+                <span className="text-[#111827] font-bold">{val}</span>
+                <span className="text-[#6B7280] text-[10px]">{pct}%</span>
               </div>
             </div>
           );

@@ -21,17 +21,17 @@ export const MasterRecoveryCodeModal: React.FC<MasterRecoveryCodeModalProps> = (
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F172A]/50 backdrop-blur-xs">
-      <div className="bg-white rounded-lg shadow-2xl border border-[#E2E8F0] max-w-lg w-full p-6 sm:p-8 animate-in fade-in zoom-in-95 duration-200 text-[#0F172A]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#111827]/50 backdrop-blur-xs">
+      <div className="bg-white rounded-lg shadow-2xl border border-[#EAECEF] max-w-lg w-full p-6 sm:p-8 animate-in fade-in zoom-in-95 duration-200 text-[#111827]">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 rounded-lg bg-[#F8FAFC] border border-[#1D4ED8] flex items-center justify-center text-[#475569] shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-[#F6F7F9] border border-[#4F46E5] flex items-center justify-center text-[#6B7280] shrink-0">
             <KeyRound className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-extrabold text-[#0F172A]">
+            <h3 className="text-base font-extrabold text-[#111827]">
               Master Recovery Code Generated
             </h3>
-            <p className="text-xs text-[#475569]">
+            <p className="text-xs text-[#6B7280]">
               Company: {registrationData.company.name} ({registrationData.company.slug})
             </p>
           </div>
@@ -52,22 +52,22 @@ export const MasterRecoveryCodeModal: React.FC<MasterRecoveryCodeModalProps> = (
 
         {/* Recovery Code Display */}
         <div className="mb-5">
-          <label className="block text-[11px] font-bold text-[#475569] uppercase tracking-wider mb-1.5">
+          <label className="block text-[11px] font-bold text-[#6B7280] uppercase tracking-wider mb-1.5">
             Your Emergency Recovery Key
           </label>
           <div className="flex items-center space-x-2">
-            <div className="flex-1 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg py-2.5 px-3 font-mono font-bold text-[#0F172A] text-sm tracking-wider select-all text-center">
+            <div className="flex-1 bg-[#F6F7F9] border border-[#EAECEF] rounded-lg py-2.5 px-3 font-mono font-bold text-[#111827] text-sm tracking-wider select-all text-center">
               {registrationData.recoveryCode}
             </div>
             <button
               type="button"
               onClick={handleCopy}
-              className="px-3.5 py-2.5 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold flex items-center space-x-1.5 transition-colors cursor-pointer"
+              className="px-3.5 py-2.5 rounded-lg bg-[#111827] hover:bg-[#4338CA] text-white text-xs font-semibold flex items-center space-x-1.5 transition-colors cursor-pointer"
             >
               {copied ? (
                 <>
-                  <Check className="w-4 h-4 text-[#1D4ED8]" />
-                  <span className="text-[#1D4ED8]">Copied</span>
+                  <Check className="w-4 h-4 text-[#4F46E5]" />
+                  <span className="text-[#4F46E5]">Copied</span>
                 </>
               ) : (
                 <>
@@ -80,11 +80,11 @@ export const MasterRecoveryCodeModal: React.FC<MasterRecoveryCodeModalProps> = (
         </div>
 
         {/* Assigned Synthetic Identifier */}
-        <div className="mb-6 p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs">
-          <span className="block text-[#475569] font-semibold text-[11px] mb-1">
+        <div className="mb-6 p-3 rounded-lg bg-[#F6F7F9] border border-[#EAECEF] text-xs">
+          <span className="block text-[#6B7280] font-semibold text-[11px] mb-1">
             Assigned Boss Login Identifier:
           </span>
-          <span className="font-mono text-[#0F172A] font-semibold break-all">
+          <span className="font-mono text-[#111827] font-semibold break-all">
             {registrationData.user.loginIdentifier}
           </span>
         </div>
@@ -96,9 +96,9 @@ export const MasterRecoveryCodeModal: React.FC<MasterRecoveryCodeModalProps> = (
               type="checkbox"
               checked={confirmedBackup}
               onChange={(e) => setConfirmedBackup(e.target.checked)}
-              className="mt-0.5 rounded border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] focus:ring-[#475569]"
+              className="mt-0.5 rounded border-[#EAECEF] bg-[#F6F7F9] text-[#6B7280] focus:ring-[#6B7280]"
             />
-            <span className="text-xs text-[#475569] leading-snug">
+            <span className="text-xs text-[#6B7280] leading-snug">
               I have safely copied, saved, or printed this Master Recovery Code. I understand that without this code, account recovery is impossible if credentials are lost.
             </span>
           </label>
@@ -109,7 +109,7 @@ export const MasterRecoveryCodeModal: React.FC<MasterRecoveryCodeModalProps> = (
           type="button"
           disabled={!confirmedBackup}
           onClick={onAcknowledge}
-          className="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold text-xs shadow-md transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          className="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#111827] hover:bg-[#4338CA] text-white font-bold text-xs shadow-md transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
           <span>Continue to Workspace</span>
           <ArrowRight className="w-4 h-4" />

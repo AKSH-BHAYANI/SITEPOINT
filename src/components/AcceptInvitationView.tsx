@@ -134,14 +134,14 @@ export const AcceptInvitationView: React.FC<AcceptInvitationViewProps> = ({
   // 1. Loading State
   if (validating) {
     return (
-      <div className="bg-white border border-[#E2E8F0] rounded-lg p-8 max-w-md mx-auto text-center shadow-xs">
+      <div className="bg-white border border-[#EAECEF] rounded-lg p-8 max-w-md mx-auto text-center shadow-xs">
         <img
           src="/assets/logos/sitepoint-circular.png"
           alt="SITEPOINT"
           className="w-16 h-16 object-contain rounded-full shadow-xs mx-auto mb-4 animate-pulse"
         />
-        <h3 className="text-sm font-bold text-[#0F172A]">Verifying Invitation Token...</h3>
-        <p className="text-xs text-[#475569] mt-1">Checking cryptographic signature and expiration status.</p>
+        <h3 className="text-sm font-bold text-[#111827]">Verifying Invitation Token...</h3>
+        <p className="text-xs text-[#6B7280] mt-1">Checking cryptographic signature and expiration status.</p>
       </div>
     );
   }
@@ -149,7 +149,7 @@ export const AcceptInvitationView: React.FC<AcceptInvitationViewProps> = ({
   // 2. Success state (if auto-signin did not immediately trigger)
   if (acceptedSuccess) {
     return (
-      <div className="bg-white border border-[#E2E8F0] rounded-lg p-8 max-w-md mx-auto text-center shadow-xs space-y-4">
+      <div className="bg-white border border-[#EAECEF] rounded-lg p-8 max-w-md mx-auto text-center shadow-xs space-y-4">
         <img
           src="/assets/logos/sitepoint-circular.png"
           alt="SITEPOINT"
@@ -160,16 +160,16 @@ export const AcceptInvitationView: React.FC<AcceptInvitationViewProps> = ({
           alt="SITEPOINT"
           className="h-8 w-auto max-w-[160px] object-contain mx-auto"
         />
-        <h2 className="text-lg font-extrabold text-[#0F172A]">Welcome to SITEPOINT</h2>
-        <p className="text-xs text-[#475569] leading-relaxed">
+        <h2 className="text-lg font-extrabold text-[#111827]">Welcome to SITEPOINT</h2>
+        <p className="text-xs text-[#6B7280] leading-relaxed">
           Your account has been activated and enrolled in your company organization.
         </p>
-        <div className="p-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg text-xs font-mono text-[#0F172A] break-all select-all font-semibold">
+        <div className="p-3 bg-[#F6F7F9] border border-[#EAECEF] rounded-lg text-xs font-mono text-[#111827] break-all select-all font-semibold">
           {acceptedSuccess.user.loginIdentifier}
         </div>
         <button
           onClick={onSwitchToSignIn}
-          className="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold text-xs transition-colors cursor-pointer"
+          className="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#111827] hover:bg-[#4338CA] text-white font-bold text-xs transition-colors cursor-pointer"
         >
           <span>Proceed to Sign In</span>
           <ArrowRight className="w-4 h-4" />
@@ -229,32 +229,32 @@ export const AcceptInvitationView: React.FC<AcceptInvitationViewProps> = ({
 
   // 4. Valid Invitation Form
   return (
-    <div className="bg-white border border-[#E2E8F0] rounded-lg p-6 sm:p-8 max-w-lg mx-auto shadow-xl w-full space-y-6 text-[#0F172A]">
+    <div className="bg-white border border-[#EAECEF] rounded-lg p-6 sm:p-8 max-w-lg mx-auto shadow-xl w-full space-y-6 text-[#111827]">
       <div>
-        <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-md bg-[#F8FAFC] border border-[#1D4ED8] text-[#475569] text-[11px] font-semibold mb-2">
+        <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-md bg-[#F6F7F9] border border-[#4F46E5] text-[#6B7280] text-[11px] font-semibold mb-2">
           <span>Organization Onboarding</span>
         </div>
-        <h2 className="text-xl font-extrabold text-[#0F172A] tracking-tight">Accept Team Invitation</h2>
-        <p className="text-xs text-[#475569] mt-1">
+        <h2 className="text-xl font-extrabold text-[#111827] tracking-tight">Accept Team Invitation</h2>
+        <p className="text-xs text-[#6B7280] mt-1">
           Complete your profile and choose your password to join your organization on SITEPOINT.
         </p>
       </div>
 
       {/* Invitation Details Summary Card */}
-      <div className="p-4 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] space-y-2.5 text-xs text-[#0F172A]">
-        <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0]">
+      <div className="p-4 rounded-lg bg-[#F6F7F9] border border-[#EAECEF] space-y-2.5 text-xs text-[#111827]">
+        <div className="flex items-center justify-between pb-2 border-b border-[#EAECEF]">
           <div className="flex items-center space-x-2">
-            <Building2 className="w-4 h-4 text-[#475569]" />
-            <span className="font-bold text-[#0F172A]">{invitation.companyName}</span>
+            <Building2 className="w-4 h-4 text-[#6B7280]" />
+            <span className="font-bold text-[#111827]">{invitation.companyName}</span>
           </div>
-          <span className="px-2 py-0.5 rounded-md bg-white text-[#475569] font-semibold text-[10px] uppercase border border-[#E2E8F0]">
+          <span className="px-2 py-0.5 rounded-md bg-white text-[#6B7280] font-semibold text-[10px] uppercase border border-[#EAECEF]">
             {roleDisplay}
           </span>
         </div>
 
         <div>
-          <span className="text-[11px] text-[#475569] block">Assigned Login Identifier:</span>
-          <span className="font-mono text-[#0F172A] font-semibold select-all break-all">
+          <span className="text-[11px] text-[#6B7280] block">Assigned Login Identifier:</span>
+          <span className="font-mono text-[#111827] font-semibold select-all break-all">
             {invitation.loginIdentifier}
           </span>
         </div>
@@ -269,11 +269,11 @@ export const AcceptInvitationView: React.FC<AcceptInvitationViewProps> = ({
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+          <label className="block text-xs font-semibold text-[#111827] mb-1">
             Your Full Name
           </label>
           <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#475569]">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#6B7280]">
               <User className="w-4 h-4" />
             </div>
             <input
@@ -281,14 +281,14 @@ export const AcceptInvitationView: React.FC<AcceptInvitationViewProps> = ({
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="e.g. Marcus Taylor"
-              className="w-full pl-9 pr-3.5 py-2.5 text-xs rounded-lg border border-[#E2E8F0] focus:outline-none focus:ring-1 focus:ring-[#475569] focus:border-[#475569] bg-[#F8FAFC] text-[#0F172A]"
+              className="w-full pl-9 pr-3.5 py-2.5 text-xs rounded-lg border border-[#EAECEF] focus:outline-none focus:ring-1 focus:ring-[#6B7280] focus:border-[#6B7280] bg-[#F6F7F9] text-[#111827]"
               required
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+          <label className="block text-xs font-semibold text-[#111827] mb-1">
             Phone Number (Optional)
           </label>
           <input
@@ -296,17 +296,17 @@ export const AcceptInvitationView: React.FC<AcceptInvitationViewProps> = ({
             value={phoneNumber}
             onChange={(e) => setPhoneNumber(e.target.value)}
             placeholder="e.g. +1 (555) 019-2834"
-            className="w-full px-3.5 py-2.5 text-xs rounded-lg border border-[#E2E8F0] focus:outline-none focus:ring-1 focus:ring-[#475569] focus:border-[#475569] bg-[#F8FAFC] text-[#0F172A]"
+            className="w-full px-3.5 py-2.5 text-xs rounded-lg border border-[#EAECEF] focus:outline-none focus:ring-1 focus:ring-[#6B7280] focus:border-[#6B7280] bg-[#F6F7F9] text-[#111827]"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+            <label className="block text-xs font-semibold text-[#111827] mb-1">
               Choose Password
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#475569]">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#6B7280]">
                 <Lock className="w-4 h-4" />
               </div>
               <input
@@ -314,18 +314,18 @@ export const AcceptInvitationView: React.FC<AcceptInvitationViewProps> = ({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Min. 8 chars"
-                className="w-full pl-9 pr-3.5 py-2.5 text-xs rounded-lg border border-[#E2E8F0] focus:outline-none focus:ring-1 focus:ring-[#475569] focus:border-[#475569] bg-[#F8FAFC] text-[#0F172A]"
+                className="w-full pl-9 pr-3.5 py-2.5 text-xs rounded-lg border border-[#EAECEF] focus:outline-none focus:ring-1 focus:ring-[#6B7280] focus:border-[#6B7280] bg-[#F6F7F9] text-[#111827]"
                 minLength={8}
                 required
               />
             </div>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+            <label className="block text-xs font-semibold text-[#111827] mb-1">
               Confirm Password
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#475569]">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#6B7280]">
                 <Lock className="w-4 h-4" />
               </div>
               <input
@@ -333,7 +333,7 @@ export const AcceptInvitationView: React.FC<AcceptInvitationViewProps> = ({
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Repeat password"
-                className="w-full pl-9 pr-3.5 py-2.5 text-xs rounded-lg border border-[#E2E8F0] focus:outline-none focus:ring-1 focus:ring-[#475569] focus:border-[#475569] bg-[#F8FAFC] text-[#0F172A]"
+                className="w-full pl-9 pr-3.5 py-2.5 text-xs rounded-lg border border-[#EAECEF] focus:outline-none focus:ring-1 focus:ring-[#6B7280] focus:border-[#6B7280] bg-[#F6F7F9] text-[#111827]"
                 minLength={8}
                 required
               />
@@ -344,7 +344,7 @@ export const AcceptInvitationView: React.FC<AcceptInvitationViewProps> = ({
         <button
           type="submit"
           disabled={submitting}
-          className="w-full mt-2 inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] active:bg-[#1E293B] text-white font-bold text-xs shadow-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          className="w-full mt-2 inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#111827] hover:bg-[#4338CA] active:bg-[#4338CA] text-white font-bold text-xs shadow-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
           {submitting ? (
             <>

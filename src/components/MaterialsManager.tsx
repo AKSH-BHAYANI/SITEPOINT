@@ -647,20 +647,20 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
       )}
 
       {/* Sub-Tab Navigation Bar in Pastel Palette */}
-      <div className="flex flex-wrap items-center gap-1.5 bg-white p-2 rounded-lg border border-[#E2E8F0] shadow-2xs">
+      <div className="flex flex-wrap items-center gap-1.5 bg-white p-2 rounded-lg border border-[#EAECEF] shadow-2xs">
         <button
           onClick={() => handleTabChange('inventory')}
           className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             currentTab === 'inventory'
-              ? 'bg-[#475569] text-white shadow-2xs font-bold'
-              : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
+              ? 'bg-[#6B7280] text-white shadow-2xs font-bold'
+              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
           }`}
         >
           <Boxes className="w-3.5 h-3.5" />
           <span>Site Inventory</span>
           {stock.length > 0 && (
             <span className={`ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-              currentTab === 'inventory' ? 'bg-[#4A5757] text-white' : 'bg-[#EFF6FF] text-[#475569]'
+              currentTab === 'inventory' ? 'bg-[#4A5757] text-white' : 'bg-[#EEF2FF] text-[#6B7280]'
             }`}>
               {stock.length}
             </span>
@@ -671,15 +671,15 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
           onClick={() => handleTabChange('catalog')}
           className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             currentTab === 'catalog'
-              ? 'bg-[#475569] text-white shadow-2xs font-bold'
-              : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
+              ? 'bg-[#6B7280] text-white shadow-2xs font-bold'
+              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
           }`}
         >
           <Package className="w-3.5 h-3.5" />
           <span>Material Catalog</span>
           {materials.length > 0 && (
             <span className={`ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-              currentTab === 'catalog' ? 'bg-[#4A5757] text-white' : 'bg-[#EFF6FF] text-[#475569]'
+              currentTab === 'catalog' ? 'bg-[#4A5757] text-white' : 'bg-[#EEF2FF] text-[#6B7280]'
             }`}>
               {materials.length}
             </span>
@@ -693,8 +693,8 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
           }}
           className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             currentTab === 'ledger'
-              ? 'bg-[#475569] text-white shadow-2xs font-bold'
-              : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
+              ? 'bg-[#6B7280] text-white shadow-2xs font-bold'
+              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
           }`}
         >
           <History className="w-3.5 h-3.5" />
@@ -705,8 +705,8 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
           onClick={() => handleTabChange('requests')}
           className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             currentTab === 'requests'
-              ? 'bg-[#475569] text-white shadow-2xs font-bold'
-              : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
+              ? 'bg-[#6B7280] text-white shadow-2xs font-bold'
+              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
           }`}
         >
           <FileText className="w-3.5 h-3.5" />
@@ -717,8 +717,8 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
           onClick={() => handleTabChange('transfers')}
           className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             currentTab === 'transfers'
-              ? 'bg-[#475569] text-white shadow-2xs font-bold'
-              : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
+              ? 'bg-[#6B7280] text-white shadow-2xs font-bold'
+              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
           }`}
         >
           <Truck className="w-3.5 h-3.5" />

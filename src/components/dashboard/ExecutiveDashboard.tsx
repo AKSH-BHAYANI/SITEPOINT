@@ -3,20 +3,16 @@ import {
   Building2, 
   CheckCircle2, 
   AlertTriangle, 
-  Boxes, 
-  Truck, 
   Calendar, 
-  Clock, 
-  ChevronRight, 
   BarChart3, 
   ClipboardList, 
   TrendingUp, 
   Users, 
-  ArrowRight,
-  FileText,
-  PieChart,
+  ArrowUpRight,
   Check,
-  ChevronDown
+  ChevronDown,
+  MoreVertical,
+  SlidersHorizontal
 } from 'lucide-react';
 import { UserRole } from '../../types/auth.ts';
 import { useSite } from '../../contexts/SiteContext.tsx';
@@ -185,54 +181,121 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     bg: 'bg-[#FEF2F2]',
   }));
 
+  const openTasksCount = Math.max(0, totalTasks - doneTasks);
+  const doneRadius = 40;
+  const inProgressRadius = 31;
+  const openRadius = 22;
+  const ringCircumference = (r: number) => 2 * Math.PI * r;
+
+  // Area trend points derived from real site dailyCompletionTrend or siteComparisons
+  const areaPoints: Array<{ label: string; value: number }> =
+    siteData?.progressAnalytics?.dailyCompletionTrend && siteData.progressAnalytics.dailyCompletionTrend.length > 0
+      ? siteData.progressAnalytics.dailyCompletionTrend.slice(-6).map((d) => ({
+          label: d.label || d.date.slice(5),
+          value: Number(d.cumulativeDone ?? d.completed ?? 0),
+        }))
+      : siteComparisons.length > 0
+      ? siteComparisons.slice(0, 5).map((s) => ({
+          label: s.name.length > 8 ? `${s.name.slice(0, 8)}…` : s.name,
+          value: s.progress,
+        }))
+      : [
+          { label: 'W1', value: 0 },
+          { label: 'W2', value: Math.round(overallCompletionPct * 0.4) },
+          { label: 'W3', value: Math.round(overallCompletionPct * 0.7) },
+          { label: 'Now', value: Math.round(overallCompletionPct) },
+        ];
+
+  const maxAreaVal = Math.max(100, ...areaPoints.map((p) => p.value));
+  const svgW = 280;
+  const svgH = 120;
+  const padX = 12;
+  const padY = 14;
+  const coords = areaPoints.map((pt, idx) => {
+    const x =
+      areaPoints.length <= 1
+        ? svgW / 2
+        : padX + (idx / (areaPoints.length - 1)) * (svgW - padX * 2);
+    const y = svgH - padY - (Math.max(0, pt.value) / maxAreaVal) * (svgH - padY * 2);
+    return { x, y, ...pt };
+  });
+  const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+  const areaPath = coords.length > 0
+    ? `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${(svgH - padY).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(svgH - padY).toFixed(1)} Z`
+    : '';
+  const highlightPoint = coords[Math.max(0, coords.length - 1)];
+
+  // Combined alerts + breakdown activity for bottom-right table
+  const combinedAlerts = [
+    ...criticalIssues.map((issue) => ({
+      id: issue.id,
+      title: issue.title,
+      category: issue.type === 'low_stock' ? 'Inventory' : issue.type === 'equipment_down' ? 'Equipment' : 'Task',
+      subtitle: issue.subtitle,
+      status: issue.type === 'low_stock' ? 'Low Stock' : 'Attention',
+      statusColor: 'text-[#DC2626]',
+      linkTab: issue.linkTab,
+    })),
+    ...activityItems.map((act) => ({
+      id: act.id,
+      title: act.title,
+      category: 'Equipment',
+      subtitle: act.subtitle,
+      status: 'Maintenance',
+      statusColor: 'text-[#D97706]',
+      linkTab: 'resources' as const,
+    })),
+  ].slice(0, 5);
+
   return (
-    <div className="space-y-5 text-[#0F172A]">
-      {/* 1. HEADER */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-[#0F172A]">
-            {isBoss ? 'Company Dashboard' : userRole === 'project_manager' ? 'Project Operations' : 'Field Operations'}
+    <div className="space-y-4 text-[#111827]">
+      {/* 1. COMPACT CONTROLS BAR (Date Range, Period, Filter, Analytics) */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="xl:hidden">
+          <h1 className="text-lg font-semibold text-[#111827] tracking-tight">
+            Welcome {userName.split(' ')[0]}!
           </h1>
-          <p className="text-xs text-[#64748B] mt-0.5">
-            {isBoss
-              ? 'Multi-site construction operations at a glance.'
-              : 'Assigned site progress, tasks, and field status.'}
+          <p className="text-xs text-[#6B7280]">
+            {isBoss ? 'Company Operations Overview' : userRole === 'project_manager' ? 'Project Operations' : 'Field Operations'}
           </p>
         </div>
 
-        {/* Date Selector & Primary Action */}
-        <div className="flex items-center space-x-2 self-start sm:self-auto shrink-0">
+        <div className="flex flex-wrap items-center gap-2 ml-auto">
+          <div className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-[#EAECEF] bg-white text-xs font-medium text-[#374151]">
+            <Calendar className="w-3.5 h-3.5 text-[#6B7280]" />
+            <span>{period === '7d' ? '7 Days' : period === '30d' ? '30 Days' : '90 Days'}</span>
+          </div>
+
           <div className="relative">
             <button
               onClick={() => setPeriodMenuOpen(!periodMenuOpen)}
-              className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-[#0F172A] text-xs font-medium hover:bg-[#F8FAFC] cursor-pointer"
+              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-[#EAECEF] bg-white text-[#111827] text-xs font-medium hover:bg-[#F9FAFB] cursor-pointer"
             >
-              <Calendar className="w-3.5 h-3.5 text-[#64748B]" />
-              <span>{period === '30d' ? 'Last 30 Days' : period === '7d' ? 'Last 7 Days' : 'Last 90 Days'}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-[#64748B]" />
+              <span>{period === '30d' ? 'Monthly' : period === '7d' ? 'Weekly' : 'Quarterly'}</span>
+              <ChevronDown className="w-3.5 h-3.5 text-[#6B7280]" />
             </button>
 
             {periodMenuOpen && (
               <>
                 <div className="fixed inset-0 z-30" onClick={() => setPeriodMenuOpen(false)} />
-                <div className="absolute right-0 mt-1 w-36 bg-white border border-[#E2E8F0] rounded-lg shadow-lg py-1 z-40 text-xs">
+                <div className="absolute right-0 mt-1 w-36 bg-white border border-[#EAECEF] rounded-lg shadow-lg py-1 z-40 text-xs">
                   <button
                     onClick={() => { setPeriod('7d'); setPeriodMenuOpen(false); }}
-                    className={`w-full text-left px-3 py-1.5 hover:bg-[#F8FAFC] text-[#0F172A] cursor-pointer ${period === '7d' ? 'font-semibold bg-[#F8FAFC]' : ''}`}
+                    className={`w-full text-left px-3 py-1.5 hover:bg-[#F9FAFB] text-[#111827] cursor-pointer ${period === '7d' ? 'font-semibold bg-[#F3F4F6]' : ''}`}
                   >
-                    Last 7 Days
+                    Weekly (7d)
                   </button>
                   <button
                     onClick={() => { setPeriod('30d'); setPeriodMenuOpen(false); }}
-                    className={`w-full text-left px-3 py-1.5 hover:bg-[#F8FAFC] text-[#0F172A] cursor-pointer ${period === '30d' ? 'font-semibold bg-[#F8FAFC]' : ''}`}
+                    className={`w-full text-left px-3 py-1.5 hover:bg-[#F9FAFB] text-[#111827] cursor-pointer ${period === '30d' ? 'font-semibold bg-[#F3F4F6]' : ''}`}
                   >
-                    Last 30 Days
+                    Monthly (30d)
                   </button>
                   <button
                     onClick={() => { setPeriod('90d'); setPeriodMenuOpen(false); }}
-                    className={`w-full text-left px-3 py-1.5 hover:bg-[#F8FAFC] text-[#0F172A] cursor-pointer ${period === '90d' ? 'font-semibold bg-[#F8FAFC]' : ''}`}
+                    className={`w-full text-left px-3 py-1.5 hover:bg-[#F9FAFB] text-[#111827] cursor-pointer ${period === '90d' ? 'font-semibold bg-[#F3F4F6]' : ''}`}
                   >
-                    Last 90 Days
+                    Quarterly (90d)
                   </button>
                 </div>
               </>
@@ -240,411 +303,436 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           </div>
 
           <button
-            onClick={() => onNavigateTab('analytics')}
-            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-medium transition-colors cursor-pointer"
+            onClick={() => onNavigateTab('sites')}
+            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-[#EAECEF] bg-white text-[#111827] text-xs font-medium hover:bg-[#F9FAFB] cursor-pointer"
           >
-            <TrendingUp className="w-3.5 h-3.5" />
+            <SlidersHorizontal className="w-3.5 h-3.5 text-[#6B7280]" />
+            <span>Sites</span>
+          </button>
+
+          <button
+            onClick={() => onNavigateTab('analytics')}
+            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-[#EAECEF] bg-white text-[#111827] text-xs font-medium hover:bg-[#F9FAFB] cursor-pointer"
+          >
+            <TrendingUp className="w-3.5 h-3.5 text-[#4F46E5]" />
             <span>Analytics</span>
           </button>
         </div>
       </div>
 
-      {/* 2. TOP METRIC SUMMARY BAR */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {/* Card 1: Active Sites */}
-        <div className="bg-white border border-[#E2E8F0] rounded-lg p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#64748B]">Active Sites</span>
-            <Building2 className="w-4 h-4 text-[#94A3B8]" />
-          </div>
-          <div className="text-2xl font-semibold tabular-nums text-[#0F172A] mt-1.5">
-            {activeSitesCount}
-          </div>
-          <p className="text-[11px] text-[#64748B] mt-1">
-            {activeSitesCount === 0 ? 'No sites added' : `${activeSitesCount} active jobsites`}
-          </p>
-        </div>
-
-        {/* Card 2: Overall Completion */}
-        <div className="bg-white border border-[#E2E8F0] rounded-lg p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#64748B]">Overall Completion</span>
-            <PieChart className="w-4 h-4 text-[#94A3B8]" />
-          </div>
-          <div className="text-2xl font-semibold tabular-nums text-[#0F172A] mt-1.5">
-            {overallCompletionPct.toFixed(1)}%
-          </div>
-          <div className="w-full bg-[#F1F5F9] h-1.5 rounded-full overflow-hidden mt-2.5">
-            <div 
-              className="bg-[#1D4ED8] h-full rounded-full transition-all duration-500" 
-              style={{ width: `${Math.min(100, Math.max(0, overallCompletionPct))}%` }}
-            />
-          </div>
-        </div>
-
-        {/* Card 3: Active Workforce */}
-        <div className="bg-white border border-[#E2E8F0] rounded-lg p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#64748B]">Active Workforce</span>
-            <Users className="w-4 h-4 text-[#94A3B8]" />
-          </div>
-          <div className="text-2xl font-semibold tabular-nums text-[#0F172A] mt-1.5">
-            {activeWorkforceCount}
-          </div>
-          <p className="text-[11px] text-[#64748B] mt-1">
-            {avgAttendanceRate > 0 ? `${avgAttendanceRate.toFixed(1)}% avg attendance` : 'No attendance logged today'}
-          </p>
-        </div>
-
-        {/* Card 4: Critical Items */}
-        <div className="bg-white border border-[#E2E8F0] rounded-lg p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#64748B]">Critical Items</span>
-            <AlertTriangle className={`w-4 h-4 ${criticalItemsCount > 0 ? 'text-[#DC2626]' : 'text-[#94A3B8]'}`} />
-          </div>
-          <div className={`text-2xl font-semibold tabular-nums mt-1.5 ${criticalItemsCount > 0 ? 'text-[#B91C1C]' : 'text-[#0F172A]'}`}>
-            {criticalItemsCount}
-          </div>
-          <p className="text-[11px] text-[#64748B] mt-1">
-            {criticalItemsCount === 0 ? 'All clear' : 'Blocked / Low Stock'}
-          </p>
-        </div>
-      </div>
-
-      {/* 3. MIDDLE ROW: Site Progress Comparison + Task Distribution + Attention Required */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Panel 1: Site Progress Comparison */}
-        <div className="lg:col-span-5 bg-white border border-[#E2E8F0] rounded-lg p-5 shadow-2xs flex flex-col justify-between">
-          <div>
-            <h3 className="text-sm font-bold text-[#0F172A]">Site Progress Comparison</h3>
-            <p className="text-[11px] text-[#475569] mt-0.5 mb-5">Overall completion across active sites</p>
-
-            {siteComparisons.length === 0 ? (
-              <div className="p-8 rounded-lg bg-[#F8FAFC]/60 border border-[#E2E8F0] text-center space-y-1.5 my-auto">
-                <Building2 className="w-6 h-6 text-[#475569] mx-auto opacity-50" />
-                <p className="text-xs font-bold text-[#0F172A]">No active sites yet</p>
-                <p className="text-[11px] text-[#475569]">Add your first construction jobsite to track site progress.</p>
-                {isBoss && (
-                  <button
-                    onClick={() => onNavigateTab('sites')}
-                    className="mt-2 inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-medium transition-colors cursor-pointer"
-                  >
-                    <span>Create Jobsite</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-            ) : (
-              <div className="space-y-3.5">
-                {siteComparisons.map((item) => (
-                  <div key={item.name} className="flex items-center space-x-3 text-xs">
-                    <span className="w-40 sm:w-44 font-medium text-[#0F172A] truncate">
-                      {item.name}
-                    </span>
-                    <div className="flex-1 bg-[#F1F5F9] h-2 rounded-full overflow-hidden">
-                      <div 
-                        className="bg-[#1D4ED8] h-full rounded-full transition-all duration-500" 
-                        style={{ width: `${Math.min(100, Math.max(0, item.progress))}%` }}
-                      />
-                    </div>
-                    <span className="w-10 text-right font-semibold tabular-nums text-[#0F172A]">
-                      {item.progress.toFixed(0)}%
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Panel 2: Task Distribution */}
-        <div className="lg:col-span-4 bg-white border border-[#E2E8F0] rounded-lg p-5 shadow-2xs flex flex-col justify-between">
-          <div>
-            <h3 className="text-sm font-bold text-[#0F172A]">Task Distribution</h3>
-            <p className="text-[11px] text-[#475569] mt-0.5 mb-4">Across active operational scope</p>
-
-            {totalTasks === 0 ? (
-              <div className="p-8 rounded-lg bg-[#F8FAFC]/60 border border-[#E2E8F0] text-center space-y-1.5 my-auto">
-                <ClipboardList className="w-6 h-6 text-[#475569] mx-auto opacity-50" />
-                <p className="text-xs font-bold text-[#0F172A]">No tasks created yet</p>
-                <p className="text-[11px] text-[#475569]">Add tasks to active sites to monitor completion and distribution.</p>
-                <button
-                  onClick={() => onNavigateTab('tasks')}
-                  className="mt-2 inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A] text-xs font-bold transition-all shadow-2xs cursor-pointer"
-                >
-                  <span>Go to Tasks</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center justify-between gap-2">
-                {/* SVG Donut Chart with Dynamic Circumference */}
-                <div className="relative w-32 h-32 flex items-center justify-center shrink-0">
-                  <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
-                    <circle cx="50" cy="50" r="38" fill="none" stroke="#E2E8F0" strokeWidth="12" />
-                    {donePct > 0 && (
-                      <circle
-                        cx="50"
-                        cy="50"
-                        r="38"
-                        fill="none"
-                        stroke="#16A34A"
-                        strokeWidth="12"
-                        strokeDasharray={`${(donePct / 100) * 238.76} 238.76`}
-                        strokeDashoffset="0"
-                      />
-                    )}
-                    {inProgressPct > 0 && (
-                      <circle
-                        cx="50"
-                        cy="50"
-                        r="38"
-                        fill="none"
-                        stroke="#1D4ED8"
-                        strokeWidth="12"
-                        strokeDasharray={`${(inProgressPct / 100) * 238.76} 238.76`}
-                        strokeDashoffset={`${-((donePct / 100) * 238.76)}`}
-                      />
-                    )}
-                    {todoPct > 0 && (
-                      <circle
-                        cx="50"
-                        cy="50"
-                        r="38"
-                        fill="none"
-                        stroke="#94A3B8"
-                        strokeWidth="12"
-                        strokeDasharray={`${(todoPct / 100) * 238.76} 238.76`}
-                        strokeDashoffset={`${-(((donePct + inProgressPct) / 100) * 238.76)}`}
-                      />
-                    )}
-                    {blockedPct > 0 && (
-                      <circle
-                        cx="50"
-                        cy="50"
-                        r="38"
-                        fill="none"
-                        stroke="#DC2626"
-                        strokeWidth="12"
-                        strokeDasharray={`${(blockedPct / 100) * 238.76} 238.76`}
-                        strokeDashoffset={`${-(((donePct + inProgressPct + todoPct) / 100) * 238.76)}`}
-                      />
-                    )}
-                  </svg>
-
-                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                    <span className="text-xl font-semibold tabular-nums text-[#0F172A] leading-none">{totalTasks}</span>
-                    <span className="text-[9px] text-[#64748B] font-medium mt-0.5">Total Tasks</span>
-                  </div>
-                </div>
-
-                {/* Legend */}
-                <div className="space-y-2 text-xs flex-1 min-w-0 pl-1">
-                  <div className="flex items-center justify-between">
-                    <span className="flex items-center space-x-1.5 text-[#0F172A] truncate">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#16A34A] shrink-0" />
-                      <span>Done</span>
-                    </span>
-                    <span className="font-semibold tabular-nums text-[#0F172A] pl-1">{donePct.toFixed(1)}% <span className="text-[#64748B] font-normal text-[11px]">({doneTasks})</span></span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="flex items-center space-x-1.5 text-[#0F172A] truncate">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#1D4ED8] shrink-0" />
-                      <span>In Progress</span>
-                    </span>
-                    <span className="font-semibold tabular-nums text-[#0F172A] pl-1">{inProgressPct.toFixed(1)}% <span className="text-[#64748B] font-normal text-[11px]">({inProgressTasks})</span></span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="flex items-center space-x-1.5 text-[#0F172A] truncate">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#94A3B8] shrink-0" />
-                      <span>To Do</span>
-                    </span>
-                    <span className="font-semibold tabular-nums text-[#0F172A] pl-1">{todoPct.toFixed(1)}% <span className="text-[#64748B] font-normal text-[11px]">({todoTasks})</span></span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="flex items-center space-x-1.5 text-[#0F172A] truncate">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#DC2626] shrink-0" />
-                      <span>Blocked</span>
-                    </span>
-                    <span className="font-semibold tabular-nums text-[#0F172A] pl-1">{blockedPct.toFixed(1)}% <span className="text-[#64748B] font-normal text-[11px]">({blockedTasks})</span></span>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Panel 3: Attention Required */}
-        <div className="lg:col-span-3 bg-white border border-[#E2E8F0] rounded-lg p-5 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-3.5">
-              <h3 className="text-sm font-semibold text-[#0F172A]">Attention Required</h3>
-              {criticalIssues.length > 0 && (
-                <span className="px-1.5 py-0.5 rounded bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA] text-[10px] font-semibold tabular-nums">
-                  {criticalIssues.length}
-                </span>
-              )}
+      {/* 2. TOP 4 KPI SUMMARY CARDS (Orlando ERP Style) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Card 1: Workforce */}
+        <div
+          onClick={() => onNavigateTab('resources')}
+          className="bg-white border border-[#EAECEF] rounded-xl p-4 hover:border-[#D1D5DB] transition-colors cursor-pointer"
+        >
+          <div className="flex items-center space-x-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[#FFF7ED] border border-[#FFEDD5] flex items-center justify-center shrink-0">
+              <Users className="w-4 h-4 text-[#EA580C]" />
             </div>
-
-            {criticalIssues.length === 0 ? (
-              <div className="p-4 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-center space-y-1 my-auto">
-                <CheckCircle2 className="w-5 h-5 text-[#16A34A] mx-auto" />
-                <p className="text-xs font-semibold text-[#0F172A]">All Operations Clear</p>
-                <p className="text-[11px] text-[#64748B]">No blocked tasks, stock alerts, or equipment breakdowns.</p>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {criticalIssues.slice(0, 3).map((issue) => (
-                  <div 
-                    key={issue.id}
-                    onClick={() => onNavigateTab(issue.linkTab)}
-                    className="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] flex items-center justify-between transition-colors cursor-pointer"
-                  >
-                    <div className="flex items-center space-x-2.5 min-w-0">
-                      <div className="w-7 h-7 rounded-lg bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-center text-[#B91C1C] shrink-0">
-                        {issue.type === 'low_stock' ? (
-                          <Boxes className="w-3.5 h-3.5" />
-                        ) : issue.type === 'equipment_down' ? (
-                          <Truck className="w-3.5 h-3.5" />
-                        ) : (
-                          <AlertTriangle className="w-3.5 h-3.5" />
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold text-[#0F172A] truncate">{issue.title}</p>
-                        <p className="text-[10px] text-[#475569] truncate">{issue.subtitle}</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-3.5 h-3.5 text-[#475569] shrink-0" />
-                  </div>
-                ))}
-              </div>
-            )}
+            <span className="text-2xl font-semibold tabular-nums text-[#111827] leading-none">
+              {activeWorkforceCount}
+            </span>
           </div>
+          <p className="text-xs font-medium text-[#4B5563] mt-2.5">Active Workforce</p>
+          <p className="text-[11px] text-[#059669] mt-2 flex items-center gap-1 font-medium">
+            <ArrowUpRight className="w-3 h-3" />
+            <span>{avgAttendanceRate > 0 ? `${avgAttendanceRate.toFixed(1)}% attendance rate` : 'Ready for attendance'}</span>
+          </p>
+        </div>
+
+        {/* Card 2: Total Tasks */}
+        <div
+          onClick={() => onNavigateTab('tasks')}
+          className="bg-white border border-[#EAECEF] rounded-xl p-4 hover:border-[#D1D5DB] transition-colors cursor-pointer"
+        >
+          <div className="flex items-center space-x-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[#FEF2F2] border border-[#FEE2E2] flex items-center justify-center shrink-0">
+              <ClipboardList className="w-4 h-4 text-[#DC2626]" />
+            </div>
+            <span className="text-2xl font-semibold tabular-nums text-[#111827] leading-none">
+              {totalTasks}
+            </span>
+          </div>
+          <p className="text-xs font-medium text-[#4B5563] mt-2.5">Total Tasks</p>
+          <p className="text-[11px] text-[#059669] mt-2 flex items-center gap-1 font-medium">
+            <Check className="w-3 h-3" />
+            <span>{doneTasks} completed ({donePct.toFixed(0)}%)</span>
+          </p>
+        </div>
+
+        {/* Card 3: Active Sites */}
+        <div
+          onClick={() => onNavigateTab('sites')}
+          className="bg-white border border-[#EAECEF] rounded-xl p-4 hover:border-[#D1D5DB] transition-colors cursor-pointer"
+        >
+          <div className="flex items-center space-x-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[#EEF2FF] border border-[#E0E7FF] flex items-center justify-center shrink-0">
+              <Building2 className="w-4 h-4 text-[#4F46E5]" />
+            </div>
+            <span className="text-2xl font-semibold tabular-nums text-[#111827] leading-none">
+              {activeSitesCount}
+            </span>
+          </div>
+          <p className="text-xs font-medium text-[#4B5563] mt-2.5">Active Jobsites</p>
+          <p className="text-[11px] text-[#6B7280] mt-2 flex items-center gap-1 font-medium">
+            <Check className="w-3 h-3 text-[#059669]" />
+            <span>{activeSitesCount === 0 ? 'No sites added yet' : `${activeSitesCount} operational sites`}</span>
+          </p>
+        </div>
+
+        {/* Card 4: Critical Alerts */}
+        <div
+          onClick={() => onNavigateTab('materials')}
+          className="bg-white border border-[#EAECEF] rounded-xl p-4 hover:border-[#D1D5DB] transition-colors cursor-pointer"
+        >
+          <div className="flex items-center space-x-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[#EEF2FF] border border-[#DBEAFE] flex items-center justify-center shrink-0">
+              <AlertTriangle className={`w-4 h-4 ${criticalItemsCount > 0 ? 'text-[#DC2626]' : 'text-[#2563EB]'}`} />
+            </div>
+            <span className={`text-2xl font-semibold tabular-nums leading-none ${criticalItemsCount > 0 ? 'text-[#DC2626]' : 'text-[#111827]'}`}>
+              {criticalItemsCount}
+            </span>
+          </div>
+          <p className="text-xs font-medium text-[#4B5563] mt-2.5">Critical Alerts</p>
+          <p className={`text-[11px] mt-2 flex items-center gap-1 font-medium ${criticalItemsCount > 0 ? 'text-[#DC2626]' : 'text-[#059669]'}`}>
+            <Check className="w-3 h-3" />
+            <span>{criticalItemsCount === 0 ? 'Without issues' : 'Blocked / Low stock'}</span>
+          </p>
         </div>
       </div>
 
-      {/* 4. BOTTOM ROW: Recent Tasks + Site Activity */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Left: Recent Tasks Table */}
-        <div className="lg:col-span-8 bg-white border border-[#E2E8F0] rounded-lg p-5 shadow-2xs flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
+      {/* 3. MIDDLE ROW: 3 EQUAL ANALYTICAL CARDS */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {/* Card 1: Concentric Multi-Ring Task Status */}
+        <div className="bg-white border border-[#EAECEF] rounded-xl p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-[15px] font-semibold text-[#111827]">Task Status Overview</h3>
+            <button
+              onClick={() => onNavigateTab('tasks')}
+              title="Open Tasks"
+              className="p-1 rounded-md text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] cursor-pointer"
+            >
+              <MoreVertical className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="flex items-center justify-center my-2">
+            <div className="relative w-40 h-40 flex items-center justify-center">
+              <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                {/* Outer Ring: In Progress */}
+                <circle cx="50" cy="50" r={doneRadius} fill="none" stroke="#F3F4F6" strokeWidth="5.5" />
+                <circle
+                  cx="50"
+                  cy="50"
+                  r={doneRadius}
+                  fill="none"
+                  stroke="#4F46E5"
+                  strokeWidth="5.5"
+                  strokeLinecap="round"
+                  strokeDasharray={`${(inProgressPct / 100) * ringCircumference(doneRadius)} ${ringCircumference(doneRadius)}`}
+                />
+                {/* Middle Ring: Done */}
+                <circle cx="50" cy="50" r={inProgressRadius} fill="none" stroke="#F3F4F6" strokeWidth="5.5" />
+                <circle
+                  cx="50"
+                  cy="50"
+                  r={inProgressRadius}
+                  fill="none"
+                  stroke="#10B981"
+                  strokeWidth="5.5"
+                  strokeLinecap="round"
+                  strokeDasharray={`${(donePct / 100) * ringCircumference(inProgressRadius)} ${ringCircumference(inProgressRadius)}`}
+                />
+                {/* Inner Ring: Open / Blocked */}
+                <circle cx="50" cy="50" r={openRadius} fill="none" stroke="#F3F4F6" strokeWidth="5.5" />
+                <circle
+                  cx="50"
+                  cy="50"
+                  r={openRadius}
+                  fill="none"
+                  stroke="#F59E0B"
+                  strokeWidth="5.5"
+                  strokeLinecap="round"
+                  strokeDasharray={`${(((todoPct + blockedPct) / 100)) * ringCircumference(openRadius)} ${ringCircumference(openRadius)}`}
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span className="text-lg font-semibold tabular-nums text-[#111827] leading-none">{totalTasks}</span>
+                <span className="text-[10px] text-[#6B7280] mt-1">Total tasks</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[#F1F3F5]">
+            <div className="flex items-center space-x-2">
+              <span className="w-1 h-7 rounded-full bg-[#4F46E5] shrink-0" />
               <div>
-                <h3 className="text-sm font-bold text-[#0F172A]">Recent Tasks</h3>
-                <p className="text-[11px] text-[#475569] mt-0.5">High priority and upcoming tasks</p>
+                <p className="text-sm font-semibold tabular-nums text-[#111827] leading-none">{inProgressTasks}</p>
+                <p className="text-[11px] text-[#6B7280] mt-1">Active</p>
               </div>
-              <button
-                onClick={() => onNavigateTab('tasks')}
-                className="inline-flex items-center space-x-1 text-xs font-semibold text-[#475569] hover:text-[#0F172A] cursor-pointer"
-              >
-                <span>View All Tasks</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
             </div>
+            <div className="flex items-center space-x-2">
+              <span className="w-1 h-7 rounded-full bg-[#10B981] shrink-0" />
+              <div>
+                <p className="text-sm font-semibold tabular-nums text-[#111827] leading-none">{doneTasks}</p>
+                <p className="text-[11px] text-[#6B7280] mt-1">Done</p>
+              </div>
+            </div>
+            <div className="flex items-center space-x-2">
+              <span className="w-1 h-7 rounded-full bg-[#F59E0B] shrink-0" />
+              <div>
+                <p className="text-sm font-semibold tabular-nums text-[#111827] leading-none">{openTasksCount}</p>
+                <p className="text-[11px] text-[#6B7280] mt-1">Open</p>
+              </div>
+            </div>
+          </div>
+        </div>
 
-            <div className="overflow-x-auto mt-2">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-[#E2E8F0] text-[#475569] font-semibold">
-                    <th className="py-2.5 font-bold">Task</th>
-                    <th className="py-2.5 font-bold">Site</th>
-                    <th className="py-2.5 font-bold">Priority</th>
-                    <th className="py-2.5 font-bold">Due Date</th>
-                    <th className="py-2.5 font-bold">Status</th>
+        {/* Card 2: Vertical Bar Chart — Site Progress Summary */}
+        <div className="bg-white border border-[#EAECEF] rounded-xl p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-[15px] font-semibold text-[#111827]">Site Progress Summary</h3>
+            <button
+              onClick={() => onNavigateTab('sites')}
+              title="Manage Sites"
+              className="p-1 rounded-md text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] cursor-pointer"
+            >
+              <MoreVertical className="w-4 h-4" />
+            </button>
+          </div>
+
+          {siteComparisons.length === 0 ? (
+            <div className="flex-1 flex flex-col items-center justify-center py-8 text-center">
+              <BarChart3 className="w-6 h-6 text-[#9CA3AF] mb-2" />
+              <p className="text-xs font-medium text-[#111827]">No active sites yet</p>
+              <p className="text-[11px] text-[#6B7280] mt-0.5">Site progress bars will appear once jobsites are active.</p>
+            </div>
+          ) : (
+            <>
+              <div className="relative h-44 flex items-end justify-around gap-3 pt-4 pb-2 px-2 border-b border-[#F1F3F5]">
+                {/* Horizontal dashed gridlines */}
+                <div className="absolute inset-x-0 top-4 bottom-2 flex flex-col justify-between pointer-events-none">
+                  {[100, 75, 50, 25, 0].map((tick) => (
+                    <div key={tick} className="flex items-center w-full">
+                      <span className="text-[10px] text-[#9CA3AF] tabular-nums w-7 text-right pr-1.5">{tick}%</span>
+                      <div className="flex-1 border-b border-dashed border-[#EAECEF]" />
+                    </div>
+                  ))}
+                </div>
+
+                {siteComparisons.slice(0, 5).map((site) => {
+                  const pct = Math.min(100, Math.max(4, site.progress));
+                  return (
+                    <div key={site.name} className="relative z-10 flex flex-col items-center flex-1 h-full justify-end pl-5">
+                      <div className="w-3.5 sm:w-4 bg-[#F3F4F6] rounded-full h-32 flex items-end overflow-hidden">
+                        <div
+                          className="w-full rounded-full bg-[#4F46E5] transition-all duration-500"
+                          style={{ height: `${pct}%` }}
+                          title={`${site.name}: ${site.progress.toFixed(0)}%`}
+                        />
+                      </div>
+                      <span className="text-[10px] text-[#6B7280] truncate max-w-[54px] mt-1.5" title={site.name}>
+                        {site.name}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center justify-center gap-4 pt-3 text-[11px] text-[#6B7280]">
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-xs bg-[#4F46E5]" />
+                  <span>Completed %</span>
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-xs bg-[#E5E7EB]" />
+                  <span>Remaining</span>
+                </span>
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Card 3: Overall Completion + Smooth Area Trend */}
+        <div className="bg-white border border-[#EAECEF] rounded-xl p-5 flex flex-col justify-between">
+          <div className="flex items-start justify-between">
+            <div>
+              <h3 className="text-[15px] font-semibold text-[#111827]">Overall Completion</h3>
+              <div className="text-2xl font-semibold tabular-nums text-[#111827] mt-1.5">
+                {overallCompletionPct.toFixed(1)}%
+              </div>
+              <p className="text-[11px] text-[#059669] mt-0.5 flex items-center gap-1 font-medium">
+                <ArrowUpRight className="w-3 h-3" />
+                <span>{doneTasks} of {totalTasks} tasks completed</span>
+              </p>
+            </div>
+            <button
+              onClick={() => onNavigateTab('analytics')}
+              title="Open Analytics"
+              className="p-1 rounded-md text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] cursor-pointer"
+            >
+              <MoreVertical className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="mt-3">
+            <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-32 overflow-visible">
+              <defs>
+                <linearGradient id="sitepointAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#4F46E5" stopOpacity="0.28" />
+                  <stop offset="100%" stopColor="#4F46E5" stopOpacity="0.02" />
+                </linearGradient>
+              </defs>
+              {areaPath && <path d={areaPath} fill="url(#sitepointAreaGrad)" />}
+              {linePath && <path d={linePath} fill="none" stroke="#4F46E5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />}
+              {highlightPoint && (
+                <g>
+                  <line
+                    x1={highlightPoint.x}
+                    y1={highlightPoint.y}
+                    x2={highlightPoint.x}
+                    y2={svgH - padY}
+                    stroke="#DC2626"
+                    strokeWidth="1"
+                    strokeDasharray="3 3"
+                  />
+                  <circle cx={highlightPoint.x} cy={highlightPoint.y} r="4" fill="#DC2626" stroke="#FFFFFF" strokeWidth="1.5" />
+                </g>
+              )}
+            </svg>
+            <div className="flex items-center justify-between text-[10px] text-[#9CA3AF] px-1 pt-1">
+              {coords.map((c, idx) => (
+                <span key={`${c.label}-${idx}`} className="truncate max-w-[48px]">{c.label}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 4. BOTTOM ROW: 2 CLEAN DATA TABLE CARDS */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {/* Left: Recent Tasks */}
+        <div className="bg-white border border-[#EAECEF] rounded-xl p-5">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-[15px] font-semibold text-[#111827]">Recent Tasks</h3>
+            <button
+              onClick={() => onNavigateTab('tasks')}
+              className="text-xs font-medium text-[#4F46E5] hover:text-[#4338CA] cursor-pointer"
+            >
+              View all
+            </button>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#F1F3F5] text-[#6B7280] font-medium">
+                  <th className="py-2.5 pr-3 font-medium">S/N</th>
+                  <th className="py-2.5 pr-3 font-medium">Task</th>
+                  <th className="py-2.5 pr-3 font-medium">Site</th>
+                  <th className="py-2.5 pr-3 font-medium">Due Date</th>
+                  <th className="py-2.5 font-medium text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F1F3F5]">
+                {recentTasks.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="py-8 text-center text-[#6B7280]">
+                      No tasks recorded yet for the selected site scope.
+                    </td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E2E8F0]">
-                  {recentTasks.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} className="py-8 text-center text-[#475569]">
-                        <ClipboardList className="w-6 h-6 mx-auto mb-1.5 opacity-40" />
-                        <span className="font-semibold block text-xs">No tasks recorded yet</span>
-                        <span className="text-[11px] text-[#475569]/80 block mt-0.5">Tasks created for active jobsites will appear here.</span>
+                ) : (
+                  recentTasks.map((t, idx) => (
+                    <tr key={t.id} className="hover:bg-[#F9FAFB] transition-colors">
+                      <td className="py-3 pr-3 text-[#6B7280] tabular-nums">
+                        {String(idx + 1).padStart(2, '0')}
+                      </td>
+                      <td className="py-3 pr-3 font-medium text-[#111827] max-w-[180px] truncate">
+                        {t.title}
+                      </td>
+                      <td className="py-3 pr-3 text-[#4B5563] max-w-[120px] truncate">
+                        {t.site}
+                      </td>
+                      <td className={`py-3 pr-3 tabular-nums ${t.isOverdue ? 'text-[#DC2626] font-medium' : 'text-[#6B7280]'}`}>
+                        {t.dueDate}
+                      </td>
+                      <td className="py-3 text-right font-medium">
+                        {t.status === 'done' ? (
+                          <span className="text-[#059669]">Done</span>
+                        ) : t.status === 'IN_PROGRESS' || t.status === 'in_progress' ? (
+                          <span className="text-[#4F46E5]">In Progress</span>
+                        ) : t.status === 'blocked' ? (
+                          <span className="text-[#DC2626]">Blocked</span>
+                        ) : (
+                          <span className="text-[#D97706]">Pending</span>
+                        )}
                       </td>
                     </tr>
-                  ) : (
-                    recentTasks.map((t) => (
-                      <tr key={t.id} className="hover:bg-[#F8FAFC]/50 transition-colors">
-                        <td className="py-3 font-semibold text-[#0F172A] pr-2">
-                          {t.title}
-                        </td>
-                        <td className="py-3 text-[#475569] pr-2">
-                          {t.site}
-                        </td>
-                        <td className="py-2.5 pr-2">
-                          {t.priority === 'HIGH' ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
-                              High
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0]">
-                              Medium
-                            </span>
-                          )}
-                        </td>
-                        <td className={`py-2.5 pr-2 text-xs tabular-nums ${t.isOverdue ? 'text-[#B91C1C] font-semibold' : 'text-[#64748B]'}`}>
-                          {t.dueDate}
-                        </td>
-                        <td className="py-2.5">
-                          {t.status === 'IN_PROGRESS' || t.status === 'in_progress' ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]">
-                              In Progress
-                            </span>
-                          ) : t.status === 'done' ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0]">
-                              Done
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-[#F8FAFC] text-[#475569] border border-[#E2E8F0]">
-                              To Do
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+                  ))
+                )}
+              </tbody>
+            </table>
           </div>
         </div>
 
-        {/* Right: Site Activity */}
-        <div className="lg:col-span-4 bg-white border border-[#E2E8F0] rounded-lg p-5 shadow-2xs flex flex-col justify-between">
-          <div>
-            <h3 className="text-sm font-bold text-[#0F172A]">Site Activity</h3>
-            <p className="text-[11px] text-[#475569] mt-0.5 mb-4">Latest updates across all sites</p>
+        {/* Right: Site Alerts & Activity */}
+        <div className="bg-white border border-[#EAECEF] rounded-xl p-5">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-[15px] font-semibold text-[#111827]">Operational Alerts &amp; Activity</h3>
+            <button
+              onClick={() => onNavigateTab('analytics')}
+              className="text-xs font-medium text-[#4F46E5] hover:text-[#4338CA] cursor-pointer"
+            >
+              Details
+            </button>
+          </div>
 
-            {activityItems.length === 0 ? (
-              <div className="py-8 text-center text-[#475569] my-auto">
-                <Clock className="w-6 h-6 mx-auto mb-1.5 opacity-40" />
-                <span className="font-semibold block text-xs">No recent field activity</span>
-                <span className="text-[11px] text-[#475569]/80 block mt-0.5">Daily reports, material transfers, and equipment logs will appear here.</span>
-              </div>
-            ) : (
-              <div className="relative pl-6 space-y-5 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-[#E2E8F0]">
-                {activityItems.map((item) => (
-                  <div key={item.id} className="relative flex items-start space-x-3 text-xs">
-                    <div className={`absolute -left-6 top-0.5 w-6 h-6 rounded-full ${item.bg} border border-[#E2E8F0] flex items-center justify-center shrink-0`}>
-                      {item.icon}
-                    </div>
-                    <div className="min-w-0 pl-1">
-                      <p className="font-bold text-[#0F172A] leading-tight">{item.title}</p>
-                      <p className="text-[10px] text-[#475569] mt-0.5">{item.subtitle}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#F1F3F5] text-[#6B7280] font-medium">
+                  <th className="py-2.5 pr-3 font-medium">S/N</th>
+                  <th className="py-2.5 pr-3 font-medium">Item</th>
+                  <th className="py-2.5 pr-3 font-medium">Category</th>
+                  <th className="py-2.5 font-medium text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F1F3F5]">
+                {combinedAlerts.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="py-8 text-center text-[#6B7280]">
+                      <CheckCircle2 className="w-5 h-5 text-[#10B981] mx-auto mb-1.5" />
+                      All operations clear — no blocked tasks, stock alerts, or equipment breakdowns.
+                    </td>
+                  </tr>
+                ) : (
+                  combinedAlerts.map((item, idx) => (
+                    <tr
+                      key={item.id}
+                      onClick={() => onNavigateTab(item.linkTab)}
+                      className="hover:bg-[#F9FAFB] transition-colors cursor-pointer"
+                    >
+                      <td className="py-3 pr-3 text-[#6B7280] tabular-nums">
+                        {String(idx + 1).padStart(2, '0')}
+                      </td>
+                      <td className="py-3 pr-3 font-medium text-[#111827] max-w-[210px] truncate">
+                        {item.title}
+                      </td>
+                      <td className="py-3 pr-3 text-[#4B5563]">
+                        {item.category}
+                      </td>
+                      <td className={`py-3 text-right font-medium ${item.statusColor}`}>
+                        {item.status}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
           </div>
         </div>
-      </div>
-
-      {/* Subtle Platform Footer */}
-      <div className="pt-2 border-t border-[#E2E8F0] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] text-[#64748B]">
-        <span>SITEPOINT · Enterprise Construction Operations</span>
-        <span>Multi-site telemetry &amp; field governance</span>
       </div>
     </div>
   );

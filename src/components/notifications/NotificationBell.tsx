@@ -117,7 +117,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTa
     <>
       <button
         onClick={handleOpenDrawer}
-        className="relative p-2 rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+        className="relative p-2 rounded-lg text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9] transition-colors cursor-pointer"
         title="View Notifications"
         aria-label="View notifications"
       >

@@ -19,11 +19,11 @@ export const IssueAlertsList: React.FC<IssueAlertsListProps> = ({
       case 'overdue_task':
         return <CheckSquare className="w-4 h-4 text-[#B91C1C]" />;
       case 'low_stock':
-        return <Boxes className="w-4 h-4 text-[#475569]" />;
+        return <Boxes className="w-4 h-4 text-[#6B7280]" />;
       case 'equipment_down':
         return <HardHat className="w-4 h-4 text-[#B91C1C]" />;
       case 'pending_request':
-        return <AlertCircle className="w-4 h-4 text-[#475569]" />;
+        return <AlertCircle className="w-4 h-4 text-[#6B7280]" />;
       default:
         return <AlertTriangle className="w-4 h-4 text-[#B91C1C]" />;
     }
@@ -36,13 +36,13 @@ export const IssueAlertsList: React.FC<IssueAlertsListProps> = ({
         {categoryBreakdown.map((cat) => (
           <div
             key={cat.category}
-            className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col justify-between shadow-2xs"
+            className="p-3 rounded-lg bg-[#F6F7F9] border border-[#EAECEF] flex flex-col justify-between shadow-2xs"
           >
-            <span className="text-[10px] text-[#475569] font-bold uppercase tracking-wider leading-tight">
+            <span className="text-[10px] text-[#6B7280] font-bold uppercase tracking-wider leading-tight">
               {cat.category}
             </span>
             <div className="flex items-center justify-between mt-1.5">
-              <span className="text-base font-extrabold font-mono text-[#0F172A]">
+              <span className="text-base font-extrabold font-mono text-[#111827]">
                 {cat.count}
               </span>
               <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: cat.color }} />
@@ -53,8 +53,8 @@ export const IssueAlertsList: React.FC<IssueAlertsListProps> = ({
 
       {/* Critical Issues Feed */}
       {issues.length === 0 ? (
-        <div className="p-6 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-center text-xs text-[#475569] flex items-center justify-center gap-2 font-medium">
-          <ShieldAlert className="w-4 h-4 text-[#475569]" />
+        <div className="p-6 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] text-center text-xs text-[#6B7280] flex items-center justify-center gap-2 font-medium">
+          <ShieldAlert className="w-4 h-4 text-[#6B7280]" />
           <span>Zero critical operational anomalies detected. All site workstreams and assets are on schedule.</span>
         </div>
       ) : (
@@ -66,8 +66,8 @@ export const IssueAlertsList: React.FC<IssueAlertsListProps> = ({
             const borderClass = isCritical
               ? 'border-[#FECACA] bg-[#FEF2F2]'
               : isWarning
-              ? 'border-[#1D4ED8] bg-[#F8FAFC]'
-              : 'border-[#E2E8F0] bg-white';
+              ? 'border-[#4F46E5] bg-[#F6F7F9]'
+              : 'border-[#EAECEF] bg-white';
 
             return (
               <div
@@ -79,15 +79,15 @@ export const IssueAlertsList: React.FC<IssueAlertsListProps> = ({
                     {getIcon(issue.type)}
                   </div>
                   <div>
-                    <div className="text-xs font-bold text-[#0F172A] flex items-center gap-2">
+                    <div className="text-xs font-bold text-[#111827] flex items-center gap-2">
                       <span>{issue.title}</span>
                       <span className={`text-[10px] font-mono uppercase tracking-wider ${
-                        isCritical ? 'text-[#B91C1C] font-bold' : isWarning ? 'text-[#475569] font-semibold' : 'text-[#475569]'
+                        isCritical ? 'text-[#B91C1C] font-bold' : isWarning ? 'text-[#6B7280] font-semibold' : 'text-[#6B7280]'
                       }`}>
                         · {issue.severity}
                       </span>
                     </div>
-                    <div className="text-[11px] text-[#475569] mt-0.5">
+                    <div className="text-[11px] text-[#6B7280] mt-0.5">
                       {issue.subtitle}
                     </div>
                   </div>
@@ -97,7 +97,7 @@ export const IssueAlertsList: React.FC<IssueAlertsListProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigateTab(issue.linkTab)}
-                    className="self-start sm:self-center flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-[#0F172A] hover:bg-[#1E293B] shadow-2xs transition-all cursor-pointer whitespace-nowrap"
+                    className="self-start sm:self-center flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-[#111827] hover:bg-[#4338CA] shadow-2xs transition-all cursor-pointer whitespace-nowrap"
                   >
                     <span>{issue.actionText}</span>
                     <ArrowRight className="w-3 h-3 text-white" />

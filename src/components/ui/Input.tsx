@@ -31,7 +31,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-xs font-medium text-[#334155] select-none"
+            className="block text-xs font-medium text-[#374151] select-none"
           >
             {label}
             {required && <span className="text-[#DC2626] ml-0.5">*</span>}
@@ -40,7 +40,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
 
         <div className="relative rounded-lg shadow-2xs">
           {leftIcon && (
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#64748B]">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#6B7280]">
               {leftIcon}
             </div>
           )}
@@ -50,18 +50,18 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             id={inputId}
             disabled={disabled}
             required={required}
-            className={`block w-full rounded-lg border text-xs transition-colors bg-white text-[#0F172A] placeholder:text-[#94A3B8] disabled:bg-[#F1F5F9] disabled:text-[#64748B] disabled:cursor-not-allowed ${
+            className={`block w-full rounded-lg border text-xs transition-colors bg-white text-[#111827] placeholder:text-[#94A3B8] disabled:bg-[#F3F4F6] disabled:text-[#6B7280] disabled:cursor-not-allowed ${
               leftIcon ? 'pl-9' : 'pl-3'
             } ${rightIcon ? 'pr-9' : 'pr-3'} py-2 ${
               error
                 ? 'border-[#FCA5A5] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]'
-                : 'border-[#CBD5E1] hover:border-[#94A3B8] focus:border-[#1D4ED8] focus:ring-1 focus:ring-[#1D4ED8]'
+                : 'border-[#E5E7EB] hover:border-[#94A3B8] focus:border-[#4F46E5] focus:ring-1 focus:ring-[#4F46E5]'
             } focus:outline-hidden ${className}`}
             {...props}
           />
 
           {rightIcon && (
-            <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#64748B]">
+            <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#6B7280]">
               {rightIcon}
             </div>
           )}
@@ -74,7 +74,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         )}
 
         {!error && helperText && (
-          <p className="text-[11px] text-[#64748B] leading-normal">{helperText}</p>
+          <p className="text-[11px] text-[#6B7280] leading-normal">{helperText}</p>
         )}
       </div>
     );

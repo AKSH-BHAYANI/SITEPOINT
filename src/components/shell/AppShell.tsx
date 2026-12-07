@@ -56,7 +56,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex font-sans antialiased overflow-x-hidden selection:bg-[#DBEAFE] selection:text-[#0F172A]">
+    <div className="min-h-screen bg-[#F6F7F9] text-[#111827] flex font-sans antialiased overflow-x-hidden selection:bg-[#E0E7FF] selection:text-[#111827]">
       {/* Desktop Light Sidebar */}
       <Sidebar
         activeTab={activeTab}
@@ -84,7 +84,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 min-h-screen overflow-y-auto bg-[#F8FAFC]">
+      <div className="flex-1 flex flex-col min-w-0 min-h-screen overflow-y-auto bg-[#F6F7F9]">
         {/* Compact Top Header */}
         <TopBar
           companyName={companyName}
@@ -99,7 +99,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           onSelectTab={onSelectTab}
         />
 
-        {/* Fluid Workspace Body on #F8FAFC */}
+        {/* Fluid Workspace Body on #F6F7F9 */}
         <main className="flex-1 w-full max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
           {children}
         </main>

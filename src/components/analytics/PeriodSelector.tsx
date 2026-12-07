@@ -48,7 +48,7 @@ export const PeriodSelector: React.FC<PeriodSelectorProps> = ({
 
   return (
     <div className="relative font-sans">
-      <div className="flex items-center gap-1 bg-[#F8FAFC] p-1 rounded-lg border border-[#E2E8F0] text-xs shadow-2xs">
+      <div className="flex items-center gap-1 bg-[#F6F7F9] p-1 rounded-lg border border-[#EAECEF] text-xs shadow-2xs">
         {periods.map((p) => {
           const isActive = currentPeriod === p.key;
           return (
@@ -59,8 +59,8 @@ export const PeriodSelector: React.FC<PeriodSelectorProps> = ({
               onClick={() => handlePeriodClick(p.key)}
               className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer whitespace-nowrap text-xs ${
                 isActive
-                  ? 'bg-[#475569] text-white font-bold shadow-2xs'
-                  : 'text-[#475569] hover:text-[#0F172A] hover:bg-white'
+                  ? 'bg-[#6B7280] text-white font-bold shadow-2xs'
+                  : 'text-[#6B7280] hover:text-[#111827] hover:bg-white'
               } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
               {p.label}
@@ -71,18 +71,18 @@ export const PeriodSelector: React.FC<PeriodSelectorProps> = ({
 
       {/* Custom Date Range Modal */}
       {showCustomModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 backdrop-blur-xs p-4">
-          <div className="bg-white border border-[#E2E8F0] rounded-3xl p-5 w-full max-w-sm shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/40 backdrop-blur-xs p-4">
+          <div className="bg-white border border-[#EAECEF] rounded-3xl p-5 w-full max-w-sm shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-[#EAECEF] pb-3">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center text-[#475569]">
+                <div className="w-7 h-7 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] flex items-center justify-center text-[#6B7280]">
                   <Calendar className="w-3.5 h-3.5" />
                 </div>
-                <h3 className="text-sm font-extrabold text-[#0F172A]">Custom Date Range</h3>
+                <h3 className="text-sm font-extrabold text-[#111827]">Custom Date Range</h3>
               </div>
               <button
                 onClick={() => setShowCustomModal(false)}
-                className="text-[#475569] hover:text-[#0F172A] p-1 rounded-lg hover:bg-[#F8FAFC] cursor-pointer"
+                className="text-[#6B7280] hover:text-[#111827] p-1 rounded-lg hover:bg-[#F6F7F9] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -90,7 +90,7 @@ export const PeriodSelector: React.FC<PeriodSelectorProps> = ({
 
             <form onSubmit={applyCustomRange} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-bold text-[#0F172A] mb-1">
+                <label className="block text-xs font-bold text-[#111827] mb-1">
                   Start Date
                 </label>
                 <input
@@ -98,12 +98,12 @@ export const PeriodSelector: React.FC<PeriodSelectorProps> = ({
                   value={tempStart}
                   onChange={(e) => setTempStart(e.target.value)}
                   required
-                  className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-xs text-[#0F172A] font-mono focus:outline-none focus:border-[#475569]"
+                  className="w-full bg-[#F6F7F9] border border-[#EAECEF] rounded-lg px-3 py-2 text-xs text-[#111827] font-mono focus:outline-none focus:border-[#6B7280]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#0F172A] mb-1">
+                <label className="block text-xs font-bold text-[#111827] mb-1">
                   End Date
                 </label>
                 <input
@@ -111,21 +111,21 @@ export const PeriodSelector: React.FC<PeriodSelectorProps> = ({
                   value={tempEnd}
                   onChange={(e) => setTempEnd(e.target.value)}
                   required
-                  className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-xs text-[#0F172A] font-mono focus:outline-none focus:border-[#475569]"
+                  className="w-full bg-[#F6F7F9] border border-[#EAECEF] rounded-lg px-3 py-2 text-xs text-[#111827] font-mono focus:outline-none focus:border-[#6B7280]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E2E8F0]">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#EAECEF]">
                 <button
                   type="button"
                   onClick={() => setShowCustomModal(false)}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold bg-[#0F172A] hover:bg-[#1E293B] text-white shadow-2xs cursor-pointer"
+                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold bg-[#111827] hover:bg-[#4338CA] text-white shadow-2xs cursor-pointer"
                 >
                   <Check className="w-3.5 h-3.5" />
                   <span>Apply Filter</span>

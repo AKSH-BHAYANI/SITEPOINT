@@ -28,7 +28,7 @@ export const SvgLineChart: React.FC<SvgLineChartProps> = ({
   if (!data || data.length === 0) {
     return (
       <div 
-        className="w-full flex items-center justify-center text-xs text-[#475569] bg-[#F8FAFC] rounded-lg border border-[#E2E8F0]"
+        className="w-full flex items-center justify-center text-xs text-[#6B7280] bg-[#F6F7F9] rounded-lg border border-[#EAECEF]"
         style={{ height }}
       >
         {emptyMessage}
@@ -70,14 +70,14 @@ export const SvgLineChart: React.FC<SvgLineChartProps> = ({
   return (
     <div className="w-full relative font-sans">
       <div className="flex items-center justify-between mb-2">
-        <div className="text-[11px] text-[#475569] font-mono">
+        <div className="text-[11px] text-[#6B7280] font-mono">
           {yAxisLabel && <span>{yAxisLabel}</span>}
         </div>
         <div className="flex items-center gap-4 text-xs">
           {series.map((s) => (
             <div key={s.key} className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: s.color }} />
-              <span className="text-[#475569] text-[11px] font-semibold">{s.label}</span>
+              <span className="text-[#6B7280] text-[11px] font-semibold">{s.label}</span>
             </div>
           ))}
         </div>
@@ -109,7 +109,7 @@ export const SvgLineChart: React.FC<SvgLineChartProps> = ({
                   y1={y}
                   x2={width - padding.right}
                   y2={y}
-                  stroke="#E2E8F0"
+                  stroke="#EAECEF"
                   strokeOpacity="0.8"
                   strokeDasharray="2 2"
                 />
@@ -117,7 +117,7 @@ export const SvgLineChart: React.FC<SvgLineChartProps> = ({
                   x={padding.left - 8}
                   y={y + 3.5}
                   textAnchor="end"
-                  className="fill-[#475569] text-[10px] font-mono"
+                  className="fill-[#6B7280] text-[10px] font-mono"
                 >
                   {tickVal}
                 </text>
@@ -168,7 +168,7 @@ export const SvgLineChart: React.FC<SvgLineChartProps> = ({
                 y1={padding.top}
                 x2={getX(hoveredIndex)}
                 y2={padding.top + chartHeight}
-                stroke="#475569"
+                stroke="#6B7280"
                 strokeOpacity="0.5"
                 strokeDasharray="3 3"
               />
@@ -218,7 +218,7 @@ export const SvgLineChart: React.FC<SvgLineChartProps> = ({
                 x={x}
                 y={height - 10}
                 textAnchor="middle"
-                className="fill-[#475569] text-[10px] font-mono"
+                className="fill-[#6B7280] text-[10px] font-mono"
               >
                 {d.label}
               </text>
@@ -230,23 +230,23 @@ export const SvgLineChart: React.FC<SvgLineChartProps> = ({
       {/* Floating Tooltip */}
       {hoveredIndex !== null && data[hoveredIndex] && (
         <div 
-          className="absolute z-10 pointer-events-none bg-white border border-[#E2E8F0] rounded-lg p-2.5 shadow-lg text-xs"
+          className="absolute z-10 pointer-events-none bg-white border border-[#EAECEF] rounded-lg p-2.5 shadow-lg text-xs"
           style={{
             top: 10,
             left: `${Math.min(85, Math.max(15, ((hoveredIndex + 0.5) / data.length) * 100))}%`,
             transform: 'translateX(-50%)',
           }}
         >
-          <div className="text-[10px] text-[#475569] font-mono border-b border-[#E2E8F0] pb-1 mb-1 font-bold">
+          <div className="text-[10px] text-[#6B7280] font-mono border-b border-[#EAECEF] pb-1 mb-1 font-bold">
             {data[hoveredIndex].date || data[hoveredIndex].label}
           </div>
           {series.map((s) => (
             <div key={`tip-${s.key}`} className="flex items-center justify-between gap-3 text-[11px]">
-              <span className="text-[#475569] flex items-center gap-1 font-medium">
+              <span className="text-[#6B7280] flex items-center gap-1 font-medium">
                 <span className="w-2 h-2 rounded-full" style={{ backgroundColor: s.color }} />
                 {s.label}:
               </span>
-              <span className="font-bold text-[#0F172A] font-mono">
+              <span className="font-bold text-[#111827] font-mono">
                 {data[hoveredIndex][s.key] ?? 0}
               </span>
             </div>

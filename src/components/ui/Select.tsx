@@ -39,7 +39,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
         {label && (
           <label
             htmlFor={selectId}
-            className="block text-xs font-medium text-[#334155] select-none"
+            className="block text-xs font-medium text-[#374151] select-none"
           >
             {label}
             {required && <span className="text-[#DC2626] ml-0.5">*</span>}
@@ -48,7 +48,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
 
         <div className="relative rounded-lg shadow-2xs">
           {leftIcon && (
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#64748B]">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#6B7280]">
               {leftIcon}
             </div>
           )}
@@ -63,25 +63,25 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
               WebkitAppearance: 'none',
               MozAppearance: 'none',
             }}
-            className={`block w-full appearance-none rounded-lg border text-xs transition-colors bg-white text-[#0F172A] disabled:bg-[#F1F5F9] disabled:text-[#64748B] disabled:cursor-not-allowed ${
+            className={`block w-full appearance-none rounded-lg border text-xs transition-colors bg-white text-[#111827] disabled:bg-[#F3F4F6] disabled:text-[#6B7280] disabled:cursor-not-allowed ${
               leftIcon ? 'pl-9' : 'pl-3'
             } pr-9 py-2 ${
               error
                 ? 'border-[#FCA5A5] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]'
-                : 'border-[#CBD5E1] hover:border-[#94A3B8] focus:border-[#1D4ED8] focus:ring-1 focus:ring-[#1D4ED8]'
+                : 'border-[#E5E7EB] hover:border-[#94A3B8] focus:border-[#4F46E5] focus:ring-1 focus:ring-[#4F46E5]'
             } focus:outline-hidden ${className}`}
             {...props}
           >
             {options
               ? options.map((opt) => (
-                  <option key={opt.value} value={opt.value} disabled={opt.disabled} className="bg-white text-[#0F172A]">
+                  <option key={opt.value} value={opt.value} disabled={opt.disabled} className="bg-white text-[#111827]">
                     {opt.label}
                   </option>
                 ))
               : children}
           </select>
 
-          <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#64748B]">
+          <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#6B7280]">
             <ChevronDown className="w-4 h-4" />
           </div>
         </div>
@@ -89,7 +89,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
         {error ? (
           <p className="text-[11px] text-[#DC2626] font-medium">{error}</p>
         ) : helperText ? (
-          <p className="text-[11px] text-[#475569] leading-normal">{helperText}</p>
+          <p className="text-[11px] text-[#6B7280] leading-normal">{helperText}</p>
         ) : null}
       </div>
     );

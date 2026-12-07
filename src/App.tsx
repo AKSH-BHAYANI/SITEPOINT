@@ -308,24 +308,24 @@ export function App() {
       title: 'Company Governance',
       role: 'Company Boss',
       roleKey: 'boss' as const,
-      icon: <Building2 className="w-4 h-4 text-[#475569]" />,
-      iconBg: 'bg-[#EFF6FF] border-[#1D4ED8]',
+      icon: <Building2 className="w-4 h-4 text-[#6B7280]" />,
+      iconBg: 'bg-[#EEF2FF] border-[#4F46E5]',
       description: 'Multi-tenant organization oversight, all-sites visibility, inventory audits, team invitations, and centralized governance.',
     },
     {
       title: 'Project Coordination',
       role: 'Project Managers',
       roleKey: 'project_manager' as const,
-      icon: <ClipboardList className="w-4 h-4 text-[#475569]" />,
-      iconBg: 'bg-[#EFF6FF] border-[#1D4ED8]',
+      icon: <ClipboardList className="w-4 h-4 text-[#6B7280]" />,
+      iconBg: 'bg-[#EEF2FF] border-[#4F46E5]',
       description: 'Cross-site coordination, task assignments, material dispatch authorization, and equipment mobilization across active projects.',
     },
     {
       title: 'Field Execution',
       role: 'Site Engineers',
       roleKey: 'site_engineer' as const,
-      icon: <HardHat className="w-4 h-4 text-[#475569]" />,
-      iconBg: 'bg-[#EFF6FF] border-[#1D4ED8]',
+      icon: <HardHat className="w-4 h-4 text-[#6B7280]" />,
+      iconBg: 'bg-[#EEF2FF] border-[#4F46E5]',
       description: 'Standardized daily roll-call attendance, material truck receiving, and verified photographic task completion evidence.',
     },
   ];
@@ -333,15 +333,15 @@ export function App() {
   // Session Initialization Loading Screen
   if (isInitializingAuth) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center p-4">
+      <div className="min-h-screen bg-[#F6F7F9] flex flex-col items-center justify-center p-4">
         <div className="flex flex-col items-center space-y-4">
           <img
             src="/assets/logos/sitepoint-circular.png"
             alt="SITEPOINT"
             className="w-16 h-16 object-contain rounded-full animate-pulse shadow-sm"
           />
-          <div className="flex items-center space-x-2 text-[#475569] text-xs font-semibold">
-            <Loader2 className="w-4 h-4 animate-spin text-[#475569]" />
+          <div className="flex items-center space-x-2 text-[#6B7280] text-xs font-semibold">
+            <Loader2 className="w-4 h-4 animate-spin text-[#6B7280]" />
             <span>Verifying session...</span>
           </div>
         </div>
@@ -378,16 +378,16 @@ export function App() {
   // Authenticated User without an Active Company Membership
   if (authSession?.authenticated && !authSession.membership) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center p-4 text-[#0F172A]">
-        <div className="bg-white border border-[#E2E8F0] rounded-lg p-6 sm:p-8 max-w-md w-full text-center space-y-4">
-          <h2 className="text-base font-extrabold text-[#0F172A]">No Active Organization Membership</h2>
-          <p className="text-xs text-[#475569] leading-relaxed">
+      <div className="min-h-screen bg-[#F6F7F9] flex flex-col items-center justify-center p-4 text-[#111827]">
+        <div className="bg-white border border-[#EAECEF] rounded-lg p-6 sm:p-8 max-w-md w-full text-center space-y-4">
+          <h2 className="text-base font-extrabold text-[#111827]">No Active Organization Membership</h2>
+          <p className="text-xs text-[#6B7280] leading-relaxed">
             Your account ({authSession.user?.email || authSession.user?.loginIdentifier}) does not currently have an active company role assigned.
           </p>
           <button
             type="button"
             onClick={handleSignOut}
-            className="px-4 py-2 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-bold cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-[#111827] hover:bg-[#4338CA] text-white text-xs font-bold cursor-pointer"
           >
             Sign Out
           </button>
@@ -423,23 +423,23 @@ export function App() {
       : 'Your organization status could not be verified as active. Workspace access is restricted until the organization record is verified by a SITEPOINT platform administrator.';
 
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center p-4 text-[#0F172A]">
-        <div className="bg-white border border-[#E2E8F0] rounded-lg p-6 sm:p-8 max-w-md w-full space-y-5">
+      <div className="min-h-screen bg-[#F6F7F9] flex flex-col items-center justify-center p-4 text-[#111827]">
+        <div className="bg-white border border-[#EAECEF] rounded-lg p-6 sm:p-8 max-w-md w-full space-y-5">
           <div className="flex items-start space-x-3">
             <div
               className={`w-10 h-10 rounded-lg border flex items-center justify-center shrink-0 ${
                 isArchived
-                  ? 'bg-[#F8FAFC] border-[#E2E8F0] text-[#475569]'
+                  ? 'bg-[#F6F7F9] border-[#EAECEF] text-[#6B7280]'
                   : 'bg-[#FDF6EC] border-[#F3D9B1] text-[#8E5B15]'
               }`}
             >
               {isArchived ? <Archive className="w-5 h-5" /> : <ShieldAlert className="w-5 h-5" />}
             </div>
             <div>
-              <h2 className="text-base font-extrabold text-[#0F172A]">
+              <h2 className="text-base font-extrabold text-[#111827]">
                 {statusHeading}
               </h2>
-              <p className="text-xs text-[#475569] mt-0.5">
+              <p className="text-xs text-[#6B7280] mt-0.5">
                 {memberCompany?.name || 'Your organization'}{' '}
                 {memberCompany?.slug ? (
                   <span className="font-mono text-[11px]">({memberCompany.slug})</span>
@@ -448,20 +448,20 @@ export function App() {
             </div>
           </div>
 
-          <p className="text-xs text-[#475569] leading-relaxed">
+          <p className="text-xs text-[#6B7280] leading-relaxed">
             {statusDescription}
           </p>
 
           {displayedReason && (
-            <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs space-y-1">
-              <span className="text-[11px] font-bold text-[#475569] uppercase tracking-wider block">
+            <div className="p-3 rounded-lg bg-[#F6F7F9] border border-[#EAECEF] text-xs space-y-1">
+              <span className="text-[11px] font-bold text-[#6B7280] uppercase tracking-wider block">
                 Administrative Note
               </span>
-              <p className="text-[#0F172A] leading-relaxed">{displayedReason}</p>
+              <p className="text-[#111827] leading-relaxed">{displayedReason}</p>
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E2E8F0]">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#EAECEF]">
             <button
               type="button"
               onClick={async () => {
@@ -471,7 +471,7 @@ export function App() {
                   if (verified) setAuthSession(verified);
                 }
               }}
-              className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-lg bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#0F172A] text-xs font-semibold cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-lg bg-[#F6F7F9] hover:bg-[#EEF2FF] border border-[#EAECEF] text-[#111827] text-xs font-semibold cursor-pointer whitespace-nowrap"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Check Status</span>
@@ -479,7 +479,7 @@ export function App() {
             <button
               type="button"
               onClick={handleSignOut}
-              className="px-4 py-2 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-bold cursor-pointer whitespace-nowrap"
+              className="px-4 py-2 rounded-lg bg-[#111827] hover:bg-[#4338CA] text-white text-xs font-bold cursor-pointer whitespace-nowrap"
             >
               Sign Out
             </button>
@@ -516,7 +516,7 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col font-sans antialiased selection:bg-[#1D4ED8] selection:text-[#0F172A]">
+    <div className="min-h-screen bg-[#F6F7F9] text-[#111827] flex flex-col font-sans antialiased selection:bg-[#4F46E5] selection:text-[#111827]">
       {/* Product Navigation */}
       <Header
         authSession={authSession}
@@ -583,7 +583,7 @@ export function App() {
             {authMode === 'overview' && (
               <>
                 {/* Product Overview */}
-                <section className="bg-white text-[#0F172A] rounded-xl p-6 sm:p-8 border border-[#E2E8F0]">
+                <section className="bg-white text-[#111827] rounded-xl p-6 sm:p-8 border border-[#EAECEF]">
                   <div className="max-w-2xl">
                     <div className="mb-4 flex items-center space-x-3">
                       <img
@@ -591,22 +591,22 @@ export function App() {
                         alt="SITEPOINT"
                         className="h-9 sm:h-10 w-auto max-w-[200px] object-contain"
                       />
-                      <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#F1F5F9] border border-[#E2E8F0] text-[#475569] text-[11px] font-medium">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#F3F4F6] border border-[#EAECEF] text-[#6B7280] text-[11px] font-medium">
                         Construction Operations
                       </span>
                     </div>
 
-                    <h1 className="text-xl sm:text-2xl font-semibold text-[#0F172A] tracking-tight mb-2">
+                    <h1 className="text-xl sm:text-2xl font-semibold text-[#111827] tracking-tight mb-2">
                       Multi-site construction operations, inventory, and field reporting.
                     </h1>
-                    <p className="text-[#475569] text-sm leading-relaxed mb-6">
+                    <p className="text-[#6B7280] text-sm leading-relaxed mb-6">
                       Built for construction company leadership, project managers, and site engineers to coordinate daily site progress, material logistics, workforce attendance, and equipment status.
                     </p>
 
                     <div className="flex flex-wrap items-center gap-3">
                       <button
                         onClick={() => setAuthMode('request-access')}
-                        className="inline-flex items-center space-x-2 px-4 py-2 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white font-medium text-xs transition-colors cursor-pointer"
+                        className="inline-flex items-center space-x-2 px-4 py-2 rounded-lg bg-[#111827] hover:bg-[#4338CA] text-white font-medium text-xs transition-colors cursor-pointer"
                       >
                         <KeyRound className="w-3.5 h-3.5" />
                         <span>Request Company Access</span>
@@ -614,7 +614,7 @@ export function App() {
                       </button>
                       <button
                         onClick={() => setAuthMode('signin')}
-                        className="inline-flex items-center space-x-2 px-4 py-2 rounded-lg bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] font-medium text-xs transition-colors cursor-pointer"
+                        className="inline-flex items-center space-x-2 px-4 py-2 rounded-lg bg-white hover:bg-[#F6F7F9] border border-[#E5E7EB] text-[#111827] font-medium text-xs transition-colors cursor-pointer"
                       >
                         <span>Sign In</span>
                       </button>
@@ -624,7 +624,7 @@ export function App() {
 
                 {/* Operational Pillars Overview */}
                 <section aria-labelledby="pillars-heading" className="space-y-3">
-                  <h2 id="pillars-heading" className="text-sm font-bold text-[#0F172A] tracking-tight">
+                  <h2 id="pillars-heading" className="text-sm font-bold text-[#111827] tracking-tight">
                     Role-Based Workflows
                   </h2>
 
@@ -632,7 +632,7 @@ export function App() {
                     {pillars.map((pillar) => (
                       <div
                         key={pillar.title}
-                        className="bg-white border border-[#E2E8F0] rounded-lg p-5 shadow-2xs flex flex-col justify-between"
+                        className="bg-white border border-[#EAECEF] rounded-lg p-5 shadow-2xs flex flex-col justify-between"
                       >
                         <div>
                           <div className="flex items-center space-x-2.5 mb-3">
@@ -640,11 +640,11 @@ export function App() {
                               {pillar.icon}
                             </div>
                             <div>
-                              <h3 className="text-xs font-bold text-[#0F172A]">{pillar.title}</h3>
-                              <p className="text-[11px] text-[#475569] font-semibold">{pillar.role}</p>
+                              <h3 className="text-xs font-bold text-[#111827]">{pillar.title}</h3>
+                              <p className="text-[11px] text-[#6B7280] font-semibold">{pillar.role}</p>
                             </div>
                           </div>
-                          <p className="text-xs text-[#475569] leading-relaxed">
+                          <p className="text-xs text-[#6B7280] leading-relaxed">
                             {pillar.description}
                           </p>
                         </div>
@@ -654,14 +654,14 @@ export function App() {
                 </section>
 
                 {/* Platform Architecture Notice */}
-                <section className="bg-white border border-[#E2E8F0] rounded-lg p-5 shadow-2xs">
+                <section className="bg-white border border-[#EAECEF] rounded-lg p-5 shadow-2xs">
                   <div className="flex items-start space-x-3">
-                    <div className="w-7 h-7 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center text-[#475569] shrink-0 mt-0.5">
-                      <CheckCircle2 className="w-4 h-4 text-[#475569]" />
+                    <div className="w-7 h-7 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] flex items-center justify-center text-[#6B7280] shrink-0 mt-0.5">
+                      <CheckCircle2 className="w-4 h-4 text-[#6B7280]" />
                     </div>
                     <div>
-                      <h3 className="text-xs font-bold text-[#0F172A]">Hardened Multi-Tenant Architecture</h3>
-                      <p className="text-xs text-[#475569] leading-relaxed mt-1">
+                      <h3 className="text-xs font-bold text-[#111827]">Hardened Multi-Tenant Architecture</h3>
+                      <p className="text-xs text-[#6B7280] leading-relaxed mt-1">
                         PostgreSQL database migrations with strict Row-Level Security, single-active-Boss constraints, creator immutability triggers, and persistent in-app notifications with deduplication are active.
                       </p>
                     </div>
@@ -701,7 +701,7 @@ export function App() {
       )}
 
       {/* Clean Enterprise Footer */}
-      <footer className="border-t border-[#E2E8F0] bg-white py-4 text-xs text-[#64748B]">
+      <footer className="border-t border-[#EAECEF] bg-white py-4 text-xs text-[#6B7280]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
           <div className="flex items-center space-x-2.5">
             <img
@@ -714,19 +714,19 @@ export function App() {
               alt="SITEPOINT"
               className="h-4 w-auto max-w-[90px] object-contain"
             />
-            <span className="text-[#E2E8F0]">·</span>
-            <span className="text-[#475569]">Enterprise Construction SaaS</span>
+            <span className="text-[#EAECEF]">·</span>
+            <span className="text-[#6B7280]">Enterprise Construction SaaS</span>
           </div>
-          <div className="flex items-center space-x-3 text-[#475569] text-[11px]">
+          <div className="flex items-center space-x-3 text-[#6B7280] text-[11px]">
             <span>Official Brand Identity</span>
-            <span className="text-[#E2E8F0]">·</span>
+            <span className="text-[#EAECEF]">·</span>
             <button
               type="button"
               onClick={() => {
                 setSuperAdminNotice(null);
                 navigateToPath('/super-admin');
               }}
-              className="inline-flex items-center space-x-1 text-[#475569] hover:text-[#0F172A] font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center space-x-1 text-[#6B7280] hover:text-[#111827] font-semibold transition-colors cursor-pointer"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Platform Admin</span>

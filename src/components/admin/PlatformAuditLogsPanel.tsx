@@ -42,13 +42,13 @@ const ACTION_STYLE: Record<string, string> = {
   COMPANY_SUSPENDED: 'bg-[#FDF6EC] border-[#F3D9B1] text-[#8E5B15]',
   COMPANY_ARCHIVED: 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]',
   COMPANY_REACTIVATED: 'bg-[#ECF7F0] border-[#B9DFC5] text-[#26633D]',
-  COMPANY_RESTORED: 'bg-[#EFF6FF] border-[#1D4ED8] text-[#0F172A]',
+  COMPANY_RESTORED: 'bg-[#EEF2FF] border-[#4F46E5] text-[#111827]',
   ONBOARDING_REQUEST_REJECTED: 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]',
-  ONBOARDING_REQUEST_APPROVED: 'bg-[#EFF6FF] border-[#1D4ED8] text-[#0F172A]',
+  ONBOARDING_REQUEST_APPROVED: 'bg-[#EEF2FF] border-[#4F46E5] text-[#111827]',
   COMPANY_ONBOARDING_COMPLETED: 'bg-[#ECF7F0] border-[#B9DFC5] text-[#26633D]',
   SUPER_ADMIN_LOGIN_SUCCESS: 'bg-[#ECF7F0] border-[#B9DFC5] text-[#26633D]',
   SUPER_ADMIN_LOGIN_FAILED: 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]',
-  SUPER_ADMIN_LOGOUT: 'bg-[#F8FAFC] border-[#E2E8F0] text-[#475569]',
+  SUPER_ADMIN_LOGOUT: 'bg-[#F6F7F9] border-[#EAECEF] text-[#6B7280]',
 };
 
 function summarizeMetadata(metadata: Record<string, unknown>): string {
@@ -134,26 +134,26 @@ export const PlatformAuditLogsPanel: React.FC<PlatformAuditLogsPanelProps> = ({ 
   return (
     <div className="space-y-5">
       {/* Filter Header */}
-      <div className="bg-white border border-[#E2E8F0] rounded-lg p-5 space-y-4">
+      <div className="bg-white border border-[#EAECEF] rounded-lg p-5 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
-            <h1 className="text-base font-extrabold text-[#0F172A] tracking-tight">
+            <h1 className="text-base font-extrabold text-[#111827] tracking-tight">
               Platform Audit Ledger
             </h1>
-            <p className="text-xs text-[#475569] mt-0.5">
+            <p className="text-xs text-[#6B7280] mt-0.5">
               Immutable record of Super Admin onboarding decisions and company lifecycle transitions.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center space-x-1.5 text-xs text-[#475569]">
+            <div className="inline-flex items-center space-x-1.5 text-xs text-[#6B7280]">
               <Filter className="w-3.5 h-3.5" />
             </div>
             <select
               value={targetTypeFilter}
               onChange={(e) => handleTargetChange(e.target.value)}
               aria-label="Filter by target type"
-              className="px-2.5 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-semibold text-[#0F172A] focus:outline-none focus:border-[#475569]"
+              className="px-2.5 py-1.5 rounded-lg bg-[#F6F7F9] border border-[#EAECEF] text-xs font-semibold text-[#111827] focus:outline-none focus:border-[#6B7280]"
             >
               {TARGET_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -165,7 +165,7 @@ export const PlatformAuditLogsPanel: React.FC<PlatformAuditLogsPanelProps> = ({ 
               value={actionFilter}
               onChange={(e) => handleActionChange(e.target.value)}
               aria-label="Filter by action"
-              className="px-2.5 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-semibold text-[#0F172A] focus:outline-none focus:border-[#475569]"
+              className="px-2.5 py-1.5 rounded-lg bg-[#F6F7F9] border border-[#EAECEF] text-xs font-semibold text-[#111827] focus:outline-none focus:border-[#6B7280]"
             >
               {ACTION_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -176,7 +176,7 @@ export const PlatformAuditLogsPanel: React.FC<PlatformAuditLogsPanelProps> = ({ 
             <button
               type="button"
               onClick={fetchLogs}
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#0F172A] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#F6F7F9] hover:bg-[#EEF2FF] border border-[#EAECEF] text-[#111827] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
@@ -193,22 +193,22 @@ export const PlatformAuditLogsPanel: React.FC<PlatformAuditLogsPanelProps> = ({ 
       )}
 
       {/* Audit Table */}
-      <div className="bg-white border border-[#E2E8F0] rounded-lg overflow-hidden">
+      <div className="bg-white border border-[#EAECEF] rounded-lg overflow-hidden">
         {loading && logs.length === 0 ? (
-          <div className="divide-y divide-[#E2E8F0]">
+          <div className="divide-y divide-[#EAECEF]">
             {[0, 1, 2, 3].map((i) => (
               <div key={i} className="p-4 animate-pulse flex items-center justify-between gap-4">
-                <div className="h-4 w-44 bg-[#EFF6FF] rounded" />
-                <div className="h-3 w-72 bg-[#F8FAFC] rounded" />
-                <div className="h-3 w-32 bg-[#F8FAFC] rounded" />
+                <div className="h-4 w-44 bg-[#EEF2FF] rounded" />
+                <div className="h-3 w-72 bg-[#F6F7F9] rounded" />
+                <div className="h-3 w-32 bg-[#F6F7F9] rounded" />
               </div>
             ))}
           </div>
         ) : logs.length === 0 ? (
           <div className="p-10 text-center space-y-2">
-            <History className="w-6 h-6 text-[#475569] mx-auto opacity-60" />
-            <p className="text-xs font-semibold text-[#0F172A]">No platform audit entries found.</p>
-            <p className="text-[11px] text-[#475569]">
+            <History className="w-6 h-6 text-[#6B7280] mx-auto opacity-60" />
+            <p className="text-xs font-semibold text-[#111827]">No platform audit entries found.</p>
+            <p className="text-[11px] text-[#6B7280]">
               Administrative actions appear here immediately after execution.
             </p>
           </div>
@@ -216,7 +216,7 @@ export const PlatformAuditLogsPanel: React.FC<PlatformAuditLogsPanelProps> = ({ 
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-bold text-[#475569] uppercase tracking-wider">
+                <tr className="border-b border-[#EAECEF] bg-[#F6F7F9] text-[11px] font-bold text-[#6B7280] uppercase tracking-wider">
                   <th className="py-2.5 px-4">Timestamp</th>
                   <th className="py-2.5 px-4">Action</th>
                   <th className="py-2.5 px-4">Actor</th>
@@ -224,17 +224,17 @@ export const PlatformAuditLogsPanel: React.FC<PlatformAuditLogsPanelProps> = ({ 
                   <th className="py-2.5 px-4">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0] text-xs">
+              <tbody className="divide-y divide-[#EAECEF] text-xs">
                 {logs.map((log) => (
-                  <tr key={log.id} className="hover:bg-[#F8FAFC]/60 align-top">
-                    <td className="py-3 px-4 font-mono tabular-nums text-[11px] text-[#475569] whitespace-nowrap">
+                  <tr key={log.id} className="hover:bg-[#F6F7F9]/60 align-top">
+                    <td className="py-3 px-4 font-mono tabular-nums text-[11px] text-[#6B7280] whitespace-nowrap">
                       {new Date(log.createdAt).toLocaleString()}
                     </td>
                     <td className="py-3 px-4 whitespace-nowrap">
                       <span
                         className={`inline-block px-2 py-0.5 rounded-md border font-mono text-[10px] font-semibold ${
                           ACTION_STYLE[log.action] ||
-                          'bg-[#F8FAFC] border-[#E2E8F0] text-[#0F172A]'
+                          'bg-[#F6F7F9] border-[#EAECEF] text-[#111827]'
                         }`}
                       >
                         {log.action}
@@ -243,28 +243,28 @@ export const PlatformAuditLogsPanel: React.FC<PlatformAuditLogsPanelProps> = ({ 
                     <td className="py-3 px-4 whitespace-nowrap">
                       {log.actorAdmin ? (
                         <div>
-                          <span className="font-semibold text-[#0F172A] block">
+                          <span className="font-semibold text-[#111827] block">
                             {log.actorAdmin.fullName}
                           </span>
-                          <span className="font-mono text-[10px] text-[#475569]">
+                          <span className="font-mono text-[10px] text-[#6B7280]">
                             {log.actorAdmin.email}
                           </span>
                         </div>
                       ) : (
-                        <span className="font-mono text-[11px] text-[#475569]">
+                        <span className="font-mono text-[11px] text-[#6B7280]">
                           {log.actorUserId ? log.actorUserId.slice(0, 8) + '…' : 'System'}
                         </span>
                       )}
                     </td>
                     <td className="py-3 px-4 whitespace-nowrap">
-                      <span className="font-semibold text-[#0F172A] block">{log.targetType}</span>
+                      <span className="font-semibold text-[#111827] block">{log.targetType}</span>
                       {log.targetId && (
-                        <span className="font-mono text-[10px] text-[#475569]">
+                        <span className="font-mono text-[10px] text-[#6B7280]">
                           {log.targetId.slice(0, 8)}…
                         </span>
                       )}
                     </td>
-                    <td className="py-3 px-4 text-[#0F172A] max-w-md">
+                    <td className="py-3 px-4 text-[#111827] max-w-md">
                       <p className="leading-snug break-words">{summarizeMetadata(log.metadata || {})}</p>
                     </td>
                   </tr>
@@ -275,7 +275,7 @@ export const PlatformAuditLogsPanel: React.FC<PlatformAuditLogsPanelProps> = ({ 
         )}
 
         {/* Pagination Footer */}
-        <div className="px-4 py-3 border-t border-[#E2E8F0] bg-[#F8FAFC]/60 flex items-center justify-between text-xs text-[#475569]">
+        <div className="px-4 py-3 border-t border-[#EAECEF] bg-[#F6F7F9]/60 flex items-center justify-between text-xs text-[#6B7280]">
           <span className="font-mono tabular-nums">
             Showing {total === 0 ? 0 : offset + 1}–{Math.min(offset + logs.length, total)} of {total}
           </span>
@@ -284,7 +284,7 @@ export const PlatformAuditLogsPanel: React.FC<PlatformAuditLogsPanelProps> = ({ 
               type="button"
               disabled={!hasPrev || loading}
               onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
-              className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-white border border-[#E2E8F0] text-[#0F172A] font-semibold disabled:opacity-40 cursor-pointer"
+              className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-white border border-[#EAECEF] text-[#111827] font-semibold disabled:opacity-40 cursor-pointer"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
               <span>Previous</span>
@@ -293,7 +293,7 @@ export const PlatformAuditLogsPanel: React.FC<PlatformAuditLogsPanelProps> = ({ 
               type="button"
               disabled={!hasNext || loading}
               onClick={() => setOffset(offset + PAGE_SIZE)}
-              className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-white border border-[#E2E8F0] text-[#0F172A] font-semibold disabled:opacity-40 cursor-pointer"
+              className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-white border border-[#EAECEF] text-[#111827] font-semibold disabled:opacity-40 cursor-pointer"
             >
               <span>Next</span>
               <ChevronRight className="w-3.5 h-3.5" />

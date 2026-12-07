@@ -123,8 +123,8 @@ export const SuperAdminLoginPage: React.FC<SuperAdminLoginPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col font-sans text-[#0F172A]">
-      <header className="bg-white border-b border-[#E2E8F0] h-16 px-4 sm:px-6 flex items-center justify-between">
+    <div className="min-h-screen bg-[#F6F7F9] flex flex-col font-sans text-[#111827]">
+      <header className="bg-white border-b border-[#EAECEF] h-16 px-4 sm:px-6 flex items-center justify-between">
         <div className="flex items-center space-x-2.5">
           <img
             src="/assets/logos/sitepoint-circular.png"
@@ -136,9 +136,9 @@ export const SuperAdminLoginPage: React.FC<SuperAdminLoginPageProps> = ({
             alt="SITEPOINT"
             className="h-6 w-auto max-w-[130px] object-contain shrink-0"
           />
-          <span className="text-[#E2E8F0]">|</span>
-          <span className="inline-flex items-center space-x-1.5 text-xs font-bold text-[#0F172A]">
-            <ShieldCheck className="w-4 h-4 text-[#475569]" />
+          <span className="text-[#EAECEF]">|</span>
+          <span className="inline-flex items-center space-x-1.5 text-xs font-bold text-[#111827]">
+            <ShieldCheck className="w-4 h-4 text-[#6B7280]" />
             <span>Platform Administration</span>
           </span>
         </div>
@@ -146,7 +146,7 @@ export const SuperAdminLoginPage: React.FC<SuperAdminLoginPageProps> = ({
         <button
           type="button"
           onClick={onBackToSitepoint}
-          className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#0F172A] text-xs font-semibold transition-colors cursor-pointer"
+          className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#F6F7F9] hover:bg-[#EEF2FF] border border-[#EAECEF] text-[#111827] text-xs font-semibold transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to SITEPOINT</span>
@@ -154,21 +154,21 @@ export const SuperAdminLoginPage: React.FC<SuperAdminLoginPageProps> = ({
       </header>
 
       <main className="flex-1 flex items-center justify-center px-4 py-10">
-        <div className="w-full max-w-md bg-white border border-[#E2E8F0] rounded-lg p-6 sm:p-8 shadow-xs space-y-6">
+        <div className="w-full max-w-md bg-white border border-[#EAECEF] rounded-xl p-6 sm:p-8 shadow-[0_1px_3px_rgba(16,24,40,0.04)] space-y-6">
           <div className="text-center space-y-2">
-            <div className="w-12 h-12 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center mx-auto text-[#0F172A]">
-              <ShieldCheck className="w-6 h-6 text-[#475569]" />
+            <div className="w-11 h-11 rounded-lg bg-[#EEF2FF] border border-[#E0E7FF] flex items-center justify-center mx-auto">
+              <ShieldCheck className="w-5 h-5 text-[#4F46E5]" />
             </div>
-            <h1 className="text-lg font-extrabold text-[#0F172A] tracking-tight">
+            <h1 className="text-lg font-semibold text-[#111827] tracking-tight">
               Super Admin Sign In
             </h1>
-            <p className="text-xs text-[#475569] leading-relaxed">
+            <p className="text-xs text-[#6B7280] leading-relaxed">
               Restricted platform governance console. Authenticate with your dedicated Super Admin Login ID and password.
             </p>
           </div>
 
           {notice && !error && (
-            <div className="p-3 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-[#0F172A] text-xs leading-relaxed">
+            <div className="p-3 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] text-[#111827] text-xs leading-relaxed">
               {notice}
             </div>
           )}
@@ -187,12 +187,12 @@ export const SuperAdminLoginPage: React.FC<SuperAdminLoginPageProps> = ({
             <div>
               <label
                 htmlFor="super-admin-login-id"
-                className="block text-xs font-semibold text-[#0F172A] mb-1.5"
+                className="block text-xs font-semibold text-[#111827] mb-1.5"
               >
                 Super Admin Login ID
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#475569]">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#6B7280]">
                   <User className="w-4 h-4" />
                 </div>
                 <input
@@ -208,7 +208,7 @@ export const SuperAdminLoginPage: React.FC<SuperAdminLoginPageProps> = ({
                   disabled={loading}
                   required
                   placeholder="Enter your Super Admin Login ID"
-                  className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#0F172A] placeholder-[#475569]/70 focus:outline-none focus:bg-white focus:border-[#475569] transition-colors"
+                  className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[#F6F7F9] border border-[#EAECEF] text-xs text-[#111827] placeholder-[#6B7280]/70 focus:outline-none focus:bg-white focus:border-[#6B7280] transition-colors"
                 />
               </div>
             </div>
@@ -216,12 +216,12 @@ export const SuperAdminLoginPage: React.FC<SuperAdminLoginPageProps> = ({
             <div>
               <label
                 htmlFor="super-admin-password"
-                className="block text-xs font-semibold text-[#0F172A] mb-1.5"
+                className="block text-xs font-semibold text-[#111827] mb-1.5"
               >
                 Password
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#475569]">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#6B7280]">
                   <Lock className="w-4 h-4" />
                 </div>
                 <input
@@ -234,13 +234,13 @@ export const SuperAdminLoginPage: React.FC<SuperAdminLoginPageProps> = ({
                   disabled={loading}
                   required
                   placeholder="Enter your password"
-                  className="w-full pl-9 pr-10 py-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#0F172A] placeholder-[#475569]/70 focus:outline-none focus:bg-white focus:border-[#475569] transition-colors"
+                  className="w-full pl-9 pr-10 py-2.5 rounded-lg bg-[#F6F7F9] border border-[#EAECEF] text-xs text-[#111827] placeholder-[#6B7280]/70 focus:outline-none focus:bg-white focus:border-[#6B7280] transition-colors"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#475569] hover:text-[#0F172A] cursor-pointer"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#6B7280] hover:text-[#111827] cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -250,7 +250,7 @@ export const SuperAdminLoginPage: React.FC<SuperAdminLoginPageProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
+              className="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-medium transition-colors cursor-pointer disabled:opacity-60"
             >
               {loading ? (
                 <>
@@ -266,8 +266,8 @@ export const SuperAdminLoginPage: React.FC<SuperAdminLoginPageProps> = ({
             </button>
           </form>
 
-          <div className="pt-4 border-t border-[#E2E8F0] text-[11px] text-[#475569] space-y-1">
-            <p className="font-semibold text-[#0F172A]">Security Isolation</p>
+          <div className="pt-4 border-t border-[#EAECEF] text-[11px] text-[#6B7280] space-y-1">
+            <p className="font-semibold text-[#111827]">Security Isolation</p>
             <p className="leading-relaxed">
               This portal is strictly isolated from company Boss, Project Manager, and Site Engineer accounts. Sessions use signed HttpOnly cookies and expire automatically.
             </p>

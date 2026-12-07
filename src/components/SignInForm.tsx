@@ -120,137 +120,158 @@ export const SignInForm: React.FC<SignInFormProps> = ({
   };
 
   return (
-    <div className="bg-white border border-[#E2E8F0] rounded-lg p-6 sm:p-8 shadow-xs max-w-md mx-auto w-full text-[#0F172A]">
-      <div className="flex flex-col items-center text-center mb-6">
-        <div className="relative mb-3 group">
-          <img
-            src="/assets/logos/sitepoint-circular.png"
-            alt="SITEPOINT Logo"
-            className="w-20 h-20 sm:w-22 sm:h-22 object-contain rounded-full shadow-md border-2 border-white transition-transform duration-200 group-hover:scale-105"
-          />
-        </div>
-        <div className="mb-2">
-          <img
-            src="/assets/logos/sitepoint-horizontal.png"
-            alt="SITEPOINT"
-            className="h-8 w-auto max-w-[180px] object-contain mx-auto"
-          />
-        </div>
-        <h2 className="text-sm font-bold text-[#0F172A] tracking-tight">Company Workspace Sign In</h2>
-        <p className="text-xs text-[#475569] mt-1 max-w-xs">
-          For Company Bosses, Project Managers, and Site Engineers.
-        </p>
-      </div>
-
-      {notice && !error && (
-        <div className="mb-5 p-3 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-[#475569] text-xs flex items-start space-x-2">
-          <CheckCircle2 className="w-4 h-4 text-[#475569] shrink-0 mt-0.5" />
-          <span>{notice}</span>
-        </div>
-      )}
-
-      {error && (
-        <div className="mb-5 p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-xs flex items-start space-x-2">
-          <AlertCircle className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
-            Login Identifier
-          </label>
-          <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#475569]">
-              <Mail className="w-4 h-4" />
-            </div>
-            <input
-              type="text"
-              value={identifier}
-              onChange={(e) => setIdentifier(e.target.value)}
-              placeholder="e.g. aksh-boss or alex-pm"
-              autoComplete="username"
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] placeholder:text-[#475569]/60 focus:outline-none focus:ring-1 focus:ring-[#1D4ED8] focus:border-[#1D4ED8] transition-colors font-mono"
-              required
+    <div className="bg-white border border-[#EAECEF] rounded-xl shadow-[0_1px_3px_rgba(16,24,40,0.04)] max-w-4xl mx-auto w-full overflow-hidden grid grid-cols-1 md:grid-cols-12 text-[#111827]">
+      {/* Left: Clean Sign In Form */}
+      <div className="md:col-span-7 p-6 sm:p-8 lg:p-10">
+        <div className="mb-6">
+          <div className="flex items-center space-x-2.5 mb-4">
+            <img
+              src="/assets/logos/sitepoint-horizontal.png"
+              alt="SITEPOINT"
+              className="h-7 w-auto max-w-[160px] object-contain"
             />
           </div>
-          <span className="block text-[11px] text-[#475569] mt-1">
-            Business email, short identifier (e.g. aksh-boss), or legacy handle.
-          </span>
+          <h2 className="text-lg font-semibold text-[#111827] tracking-tight">Sign in to your workspace</h2>
+          <p className="text-xs text-[#6B7280] mt-1">
+            For Company Bosses, Project Managers, and Site Engineers.
+          </p>
         </div>
 
-        <div>
-          <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
-            Password
-          </label>
-          <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#475569]">
-              <Lock className="w-4 h-4" />
-            </div>
-            <input
-              type={showPassword ? 'text' : 'password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••••••"
-              autoComplete="current-password"
-              className="w-full pl-9 pr-10 py-2 text-xs rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] placeholder:text-[#475569]/60 focus:outline-none focus:ring-1 focus:ring-[#1D4ED8] focus:border-[#1D4ED8] transition-colors"
-              required
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((prev) => !prev)}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#475569] hover:text-[#0F172A] cursor-pointer"
-            >
-              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-            </button>
+        {notice && !error && (
+          <div className="mb-5 p-3 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] text-[#3730A3] text-xs flex items-start space-x-2">
+            <CheckCircle2 className="w-4 h-4 text-[#4F46E5] shrink-0 mt-0.5" />
+            <span>{notice}</span>
           </div>
-        </div>
+        )}
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full mt-2 inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] active:bg-[#1E293B] text-white font-bold text-xs shadow-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-        >
-          {loading ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin text-[#1D4ED8]" />
-              <span>Verifying Session...</span>
-            </>
-          ) : (
-            <>
-              <span>Sign In</span>
-              <ArrowRight className="w-4 h-4" />
-            </>
-          )}
-        </button>
-      </form>
+        {error && (
+          <div className="mb-5 p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] text-xs flex items-start space-x-2">
+            <AlertCircle className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
+            <span>{error}</span>
+          </div>
+        )}
 
-      <div className="mt-6 pt-5 border-t border-[#E2E8F0] text-center space-y-3">
-        <p className="text-xs text-[#475569]">
-          Need to onboard a new construction company?{' '}
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-[#374151] mb-1.5">
+              Login Identifier
+            </label>
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#9CA3AF]">
+                <Mail className="w-4 h-4" />
+              </div>
+              <input
+                type="text"
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                placeholder="e.g. aksh-boss or alex-pm"
+                autoComplete="username"
+                className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-white text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#4F46E5] focus:border-[#4F46E5] transition-colors font-mono"
+                required
+              />
+            </div>
+            <span className="block text-[11px] text-[#6B7280] mt-1">
+              Business email, short identifier (e.g. aksh-boss), or legacy handle.
+            </span>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-[#374151] mb-1.5">
+              Password
+            </label>
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#9CA3AF]">
+                <Lock className="w-4 h-4" />
+              </div>
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••••••"
+                autoComplete="current-password"
+                className="w-full pl-9 pr-10 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-white text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#4F46E5] focus:border-[#4F46E5] transition-colors"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#6B7280] hover:text-[#111827] cursor-pointer"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full mt-2 inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#4F46E5] hover:bg-[#4338CA] text-white font-medium text-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          >
+            {loading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin text-white" />
+                <span>Verifying Session...</span>
+              </>
+            ) : (
+              <>
+                <span>Sign In</span>
+                <ArrowRight className="w-4 h-4" />
+              </>
+            )}
+          </button>
+        </form>
+
+        <div className="mt-6 pt-5 border-t border-[#F1F3F5] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
           <button
             type="button"
             onClick={onSwitchToRegister}
-            className="font-semibold text-[#0F172A] hover:text-[#475569] hover:underline inline-block cursor-pointer"
+            className="font-medium text-[#4F46E5] hover:text-[#4338CA] hover:underline cursor-pointer text-left"
           >
             Request Company Access
           </button>
-        </p>
 
-        {onOpenSuperAdminLogin && (
-          <div className="pt-2 border-t border-[#F8FAFC]">
+          {onOpenSuperAdminLogin && (
             <button
               type="button"
               onClick={onOpenSuperAdminLogin}
-              className="inline-flex items-center space-x-1.5 text-xs font-semibold text-[#475569] hover:text-[#0F172A] transition-colors cursor-pointer"
+              className="inline-flex items-center space-x-1.5 text-xs font-medium text-[#6B7280] hover:text-[#111827] transition-colors cursor-pointer"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Platform Super Admin? Sign in at /super-admin</span>
+              <span>Platform Admin (/super-admin)</span>
             </button>
+          )}
+        </div>
+      </div>
+
+      {/* Right: Subtle Enterprise Operations Summary */}
+      <div className="hidden md:flex md:col-span-5 bg-[#F9FAFB] border-l border-[#EAECEF] p-8 flex-col justify-between">
+        <div>
+          <div className="w-10 h-10 rounded-lg bg-[#EEF2FF] border border-[#E0E7FF] flex items-center justify-center mb-5">
+            <img
+              src="/assets/logos/sitepoint-circular.png"
+              alt="SITEPOINT"
+              className="w-6 h-6 object-contain"
+            />
           </div>
-        )}
+          <h3 className="text-sm font-semibold text-[#111827] mb-2">
+            Construction ERP &amp; Field Control
+          </h3>
+          <p className="text-xs text-[#6B7280] leading-relaxed">
+            Unified workspace for multi-site task tracking, verified material logistics, daily field reports, and workforce attendance.
+          </p>
+        </div>
+
+        <div className="space-y-3 pt-6 border-t border-[#EAECEF]">
+          <div className="flex items-start space-x-2.5 text-xs">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#4F46E5] mt-1.5 shrink-0" />
+            <span className="text-[#4B5563]">Role-scoped access for Boss, Project Managers, and Site Engineers.</span>
+          </div>
+          <div className="flex items-start space-x-2.5 text-xs">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] mt-1.5 shrink-0" />
+            <span className="text-[#4B5563]">Private R2 photo evidence and immutable audit trails.</span>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -46,13 +46,33 @@ export const TopBar: React.FC<TopBarProps> = ({
     .toUpperCase()
     .slice(0, 2) || 'KB';
 
+  const formattedToday = new Intl.DateTimeFormat('en-US', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date());
+
+  const tabTitles: Record<WorkspaceTab, string> = {
+    dashboard: `Welcome ${userName.split(' ')[0]}!`,
+    sites: 'Sites & Projects',
+    tasks: 'Tasks & Field Progress',
+    materials: 'Materials & Inventory',
+    resources: 'Workforce & Equipment',
+    reports: 'Daily Reports',
+    analytics: 'Operations Analytics',
+    overview: 'Company Overview',
+    invitations: 'Team & Roles',
+    notifications: 'Notifications',
+  };
+
   return (
-    <header className="h-14 bg-white border-b border-[#E2E8F0] sticky top-0 z-20 flex items-center justify-between px-4 sm:px-6 select-none text-[#0F172A]">
-      {/* Left: Mobile hamburger & Site Selector */}
-      <div className="flex items-center space-x-3 min-w-0">
+    <header className="h-16 bg-white border-b border-[#EAECEF] sticky top-0 z-20 flex items-center justify-between px-4 sm:px-6 select-none text-[#111827]">
+      {/* Left: Mobile hamburger, Greeting/Page Title & Site Selector */}
+      <div className="flex items-center space-x-3 sm:space-x-5 min-w-0">
         <button
           onClick={onOpenMobileNav}
-          className="lg:hidden p-1.5 rounded-md text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] transition-colors cursor-pointer"
+          className="lg:hidden p-1.5 rounded-md text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer"
           aria-label="Open navigation menu"
         >
           <Menu className="w-5 h-5" />
@@ -63,8 +83,18 @@ export const TopBar: React.FC<TopBarProps> = ({
           <img
             src="/assets/logos/sitepoint-circular.png"
             alt="SITEPOINT"
-            className="w-7 h-7 object-contain rounded-full shadow-2xs"
+            className="w-7 h-7 object-contain rounded-full"
           />
+        </div>
+
+        {/* Welcome Greeting / Page Title */}
+        <div className="hidden xl:flex flex-col min-w-0">
+          <span className="text-[15px] font-semibold text-[#111827] leading-tight truncate">
+            {tabTitles[activeTab]}
+          </span>
+          <span className="text-[11px] text-[#6B7280] leading-tight mt-0.5">
+            {activeTab === 'dashboard' ? `Today is ${formattedToday}` : companyName}
+          </span>
         </div>
 
         {/* Global Site Selector */}
@@ -84,32 +114,32 @@ export const TopBar: React.FC<TopBarProps> = ({
         <button
           onClick={onRefreshSession}
           disabled={refreshing}
-          className="p-2 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] transition-colors cursor-pointer disabled:opacity-50"
+          className="p-2 rounded-lg text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer disabled:opacity-50"
           title="Sync workspace state"
         >
-          <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-[#1D4ED8]' : ''}`} />
+          <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-[#4F46E5]' : ''}`} />
         </button>
 
         {/* User profile dropdown container */}
-        <div className="relative pl-2 sm:pl-3 border-l border-[#E2E8F0]">
+        <div className="relative pl-2 sm:pl-3 border-l border-[#EAECEF]">
           <button
             onClick={() => setProfileDropdownOpen((prev) => !prev)}
-            className="flex items-center space-x-2.5 p-1 rounded-lg hover:bg-[#F1F5F9] transition-colors cursor-pointer"
+            className="flex items-center space-x-2.5 p-1 rounded-lg hover:bg-[#F9FAFB] transition-colors cursor-pointer"
           >
-            <div className="w-7 h-7 rounded-md bg-[#0F172A] text-white flex items-center justify-center text-xs font-semibold shrink-0">
+            <div className="w-8 h-8 rounded-full bg-[#EEF2FF] border border-[#C7D2FE] text-[#4F46E5] flex items-center justify-center text-xs font-semibold shrink-0">
               {userInitials}
             </div>
 
             <div className="hidden md:flex flex-col text-left">
-              <span className="text-xs font-semibold text-[#0F172A] truncate leading-tight">
+              <span className="text-xs font-semibold text-[#111827] truncate leading-tight">
                 {userName}
               </span>
-              <span className="text-[10px] text-[#64748B] leading-tight">
+              <span className="text-[11px] text-[#6B7280] leading-tight">
                 {roleLabel}
               </span>
             </div>
 
-            <ChevronDown className="w-3.5 h-3.5 text-[#64748B] hidden sm:block" />
+            <ChevronDown className="w-3.5 h-3.5 text-[#6B7280] hidden sm:block" />
           </button>
 
           {profileDropdownOpen && (
@@ -118,11 +148,11 @@ export const TopBar: React.FC<TopBarProps> = ({
                 className="fixed inset-0 z-30" 
                 onClick={() => setProfileDropdownOpen(false)} 
               />
-              <div className="absolute right-0 mt-1.5 w-56 rounded-lg bg-white border border-[#E2E8F0] shadow-lg p-1.5 z-40 text-[#0F172A]">
-                <div className="px-3 py-2 border-b border-[#E2E8F0]">
-                  <p className="text-xs font-semibold text-[#0F172A] truncate">{userName}</p>
-                  <p className="text-[11px] text-[#64748B] truncate">{companyName}</p>
-                  <span className="inline-block mt-1 text-[10px] font-medium px-2 py-0.5 rounded-md bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0]">
+              <div className="absolute right-0 mt-1.5 w-56 rounded-lg bg-white border border-[#EAECEF] shadow-lg p-1.5 z-40 text-[#111827]">
+                <div className="px-3 py-2 border-b border-[#EAECEF]">
+                  <p className="text-xs font-semibold text-[#111827] truncate">{userName}</p>
+                  <p className="text-[11px] text-[#6B7280] truncate">{companyName}</p>
+                  <span className="inline-block mt-1 text-[10px] font-medium px-2 py-0.5 rounded-md bg-[#F3F4F6] text-[#6B7280] border border-[#EAECEF]">
                     {roleLabel}
                   </span>
                 </div>
@@ -134,7 +164,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                         setProfileDropdownOpen(false);
                         onSelectTab('overview');
                       }}
-                      className="w-full flex items-center space-x-2 px-3 py-1.5 rounded-md text-xs text-[#475569] hover:text-[#0F172A] hover:bg-[#F1F5F9] transition-colors cursor-pointer"
+                      className="w-full flex items-center space-x-2 px-3 py-1.5 rounded-md text-xs text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer"
                     >
                       <span>Organization Overview</span>
                     </button>
