@@ -30,6 +30,7 @@ import {
 import { adminApiFetch } from '../../lib/adminFetch.ts';
 import { CompanyManagementPanel } from './CompanyManagementPanel.tsx';
 import { PlatformAuditLogsPanel } from './PlatformAuditLogsPanel.tsx';
+import { ThemeToggle } from '../../contexts/ThemeContext.tsx';
 
 interface SuperAdminDashboardProps {
   authSession: AuthSessionState;
@@ -276,7 +277,8 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
             </span>
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-2 sm:space-x-3">
+            <ThemeToggle />
             <div className="text-right hidden md:block">
               <p className="text-xs font-bold text-[#111827]">{authSession.user?.fullName || 'Super Admin'}</p>
               <p className="text-[11px] font-mono text-[#6B7280]">{authSession.user?.email}</p>

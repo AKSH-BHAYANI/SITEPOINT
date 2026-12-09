@@ -11,6 +11,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { AuthSessionState } from '../../types/auth.ts';
+import { ThemeToggle } from '../../contexts/ThemeContext.tsx';
 
 interface SuperAdminLoginPageProps {
   onLoginSuccess: (session: AuthSessionState) => void;
@@ -143,14 +144,17 @@ export const SuperAdminLoginPage: React.FC<SuperAdminLoginPageProps> = ({
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={onBackToSitepoint}
-          className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#F6F7F9] hover:bg-[#EEF2FF] border border-[#EAECEF] text-[#111827] text-xs font-semibold transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to SITEPOINT</span>
-        </button>
+        <div className="flex items-center space-x-2">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={onBackToSitepoint}
+            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#F6F7F9] hover:bg-[#EEF2FF] border border-[#EAECEF] text-[#111827] text-xs font-semibold transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to SITEPOINT</span>
+          </button>
+        </div>
       </header>
 
       <main className="flex-1 flex items-center justify-center px-4 py-10">

@@ -4,6 +4,7 @@ import { UserRole } from '../../types/auth.ts';
 import { WorkspaceTab } from './Sidebar.tsx';
 import { SiteSelector } from './SiteSelector.tsx';
 import { NotificationBell } from '../notifications/NotificationBell.tsx';
+import { ThemeToggle } from '../../contexts/ThemeContext.tsx';
 
 export interface TopBarProps {
   companyName?: string;
@@ -103,9 +104,12 @@ export const TopBar: React.FC<TopBarProps> = ({
         </div>
       </div>
 
-      {/* Right side: Notifications, Refresh, User Avatar */}
-      <div className="flex items-center space-x-2 sm:space-x-4 shrink-0">
-        {/* Notifications with pink dot */}
+      {/* Right side: Theme Toggle, Notifications, Refresh, User Avatar */}
+      <div className="flex items-center space-x-2 sm:space-x-3 shrink-0">
+        {/* Light / Dark Mode Toggle */}
+        <ThemeToggle />
+
+        {/* Notifications */}
         {onSelectTab && (
           <NotificationBell onNavigateTab={onSelectTab} />
         )}

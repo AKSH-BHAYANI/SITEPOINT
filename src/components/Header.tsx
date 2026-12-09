@@ -1,6 +1,7 @@
 import React from 'react';
 import { Building, LogOut, Building2, ShieldCheck, KeyRound } from 'lucide-react';
 import { AuthSessionState } from '../types/auth.ts';
+import { ThemeToggle } from '../contexts/ThemeContext.tsx';
 
 interface HeaderProps {
   authSession: AuthSessionState | null;
@@ -41,7 +42,8 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Right side navigation / session state */}
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center space-x-2 sm:space-x-3">
+          <ThemeToggle />
           {authSession?.authenticated && authSession.user ? (
             <div className="flex items-center space-x-3">
               {/* Company & Role indicator */}
@@ -82,9 +84,9 @@ export const Header: React.FC<HeaderProps> = ({
             <div className="flex items-center space-x-2">
               <button
                 onClick={() => onSelectMode('overview')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   authMode === 'overview'
-                    ? 'bg-[#6B7280] text-white shadow-2xs font-bold'
+                    ? 'bg-[#F3F4F6] text-[#111827] font-semibold'
                     : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
                 }`}
               >
@@ -92,9 +94,9 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
               <button
                 onClick={() => onSelectMode('signin')}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   authMode === 'signin'
-                    ? 'bg-[#6B7280] text-white shadow-2xs font-bold'
+                    ? 'bg-[#F3F4F6] text-[#111827] font-semibold'
                     : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
                 }`}
               >
@@ -102,10 +104,10 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
               <button
                 onClick={() => onSelectMode('request-access')}
-                className={`inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all shadow-2xs cursor-pointer ${
+                className={`inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   authMode === 'request-access'
-                    ? 'bg-[#4A5757] text-white'
-                    : 'bg-[#111827] hover:bg-[#4338CA] text-white'
+                    ? 'bg-[#4338CA] text-white'
+                    : 'bg-[#4F46E5] hover:bg-[#4338CA] text-white'
                 }`}
               >
                 <KeyRound className="w-3.5 h-3.5 text-white" />
