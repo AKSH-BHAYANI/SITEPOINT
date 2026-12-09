@@ -225,6 +225,129 @@ html.dark .hover\:text-\[\#111827\]:hover {
   color: #FFFFFF;
 }
 
+/* Standard Tailwind Slate & Semantic Classes in Dark Mode */
+html.dark .bg-slate-50,
+html.dark [class*="bg-slate-50/"] {
+  background-color: #161E2E;
+}
+html.dark .bg-slate-100,
+html.dark [class*="bg-slate-100/"] {
+  background-color: #1F2937;
+}
+html.dark .bg-slate-200 {
+  background-color: #374151;
+}
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-100:hover {
+  background-color: #243044;
+}
+
+html.dark .text-slate-950,
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: #F9FAFB;
+}
+html.dark .text-slate-700 {
+  color: #E5E7EB;
+}
+html.dark .text-slate-600 {
+  color: #D1D5DB;
+}
+html.dark .text-slate-500 {
+  color: #9CA3AF;
+}
+html.dark .text-slate-400 {
+  color: #9CA3AF;
+}
+
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark [class*="border-slate-200/"],
+html.dark .border-slate-300 {
+  border-color: #1F2937;
+}
+html.dark .divide-slate-100 > :not(:last-child),
+html.dark .divide-slate-200 > :not(:last-child) {
+  border-color: #1F2937;
+}
+
+/* Semantic Tailwind Surfaces in Dark Mode */
+html.dark .bg-emerald-50,
+html.dark [class*="bg-emerald-50/"],
+html.dark .bg-emerald-100 {
+  background-color: rgba(16, 185, 129, 0.14);
+}
+html.dark .border-emerald-200,
+html.dark .border-emerald-300 {
+  border-color: rgba(16, 185, 129, 0.35);
+}
+html.dark .text-emerald-700,
+html.dark .text-emerald-800,
+html.dark .text-emerald-900 {
+  color: #34D399;
+}
+
+html.dark .bg-amber-50,
+html.dark [class*="bg-amber-50/"],
+html.dark .bg-amber-100,
+html.dark [class*="bg-amber-100/"] {
+  background-color: rgba(245, 158, 11, 0.14);
+}
+html.dark .border-amber-200,
+html.dark .border-amber-300 {
+  border-color: rgba(245, 158, 11, 0.35);
+}
+html.dark .text-amber-700,
+html.dark .text-amber-800,
+html.dark .text-amber-900 {
+  color: #FBBF24;
+}
+
+html.dark .bg-rose-50,
+html.dark [class*="bg-rose-50/"],
+html.dark .bg-rose-100,
+html.dark .bg-red-50 {
+  background-color: rgba(239, 68, 68, 0.14);
+}
+html.dark .border-rose-200,
+html.dark [class*="border-rose-200/"],
+html.dark .border-rose-300,
+html.dark .border-red-200 {
+  border-color: rgba(239, 68, 68, 0.35);
+}
+html.dark .text-rose-700,
+html.dark .text-rose-800,
+html.dark .text-rose-900,
+html.dark .text-rose-950,
+html.dark .text-red-700 {
+  color: #F87171;
+}
+
+html.dark .bg-indigo-50,
+html.dark [class*="bg-indigo-50/"] {
+  background-color: rgba(79, 70, 229, 0.16);
+}
+html.dark .border-indigo-200 {
+  border-color: rgba(99, 102, 241, 0.35);
+}
+html.dark .text-indigo-700,
+html.dark .text-indigo-900 {
+  color: #A5B4FC;
+}
+
+html.dark .bg-sky-50,
+html.dark [class*="bg-sky-50/"] {
+  background-color: rgba(14, 165, 233, 0.14);
+}
+html.dark .border-sky-200 {
+  border-color: rgba(56, 189, 248, 0.35);
+}
+html.dark .text-sky-700,
+html.dark .text-sky-800,
+html.dark .text-sky-900 {
+  color: #38BDF8;
+}
+
 /* SVG chart ring tracks in dark mode */
 html.dark svg circle[stroke="#F3F4F6"] {
   stroke: #1F2937;

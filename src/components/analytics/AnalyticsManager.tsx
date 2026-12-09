@@ -213,7 +213,7 @@ export const AnalyticsManager: React.FC<AnalyticsManagerProps> = ({
                 onClick={() => setViewMode('company')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   viewMode === 'company'
-                    ? 'bg-[#6B7280] text-white font-bold shadow-2xs'
+                    ? 'bg-[#4F46E5] text-white font-semibold shadow-2xs'
                     : 'text-[#6B7280] hover:text-[#111827]'
                 }`}
               >
@@ -226,7 +226,7 @@ export const AnalyticsManager: React.FC<AnalyticsManagerProps> = ({
                 onClick={() => setViewMode('site')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   viewMode === 'site'
-                    ? 'bg-[#6B7280] text-white font-bold shadow-2xs'
+                    ? 'bg-[#4F46E5] text-white font-semibold shadow-2xs'
                     : 'text-[#6B7280] hover:text-[#111827]'
                 }`}
               >

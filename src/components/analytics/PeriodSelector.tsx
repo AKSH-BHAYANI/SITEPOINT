@@ -59,7 +59,7 @@ export const PeriodSelector: React.FC<PeriodSelectorProps> = ({
               onClick={() => handlePeriodClick(p.key)}
               className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer whitespace-nowrap text-xs ${
                 isActive
-                  ? 'bg-[#6B7280] text-white font-bold shadow-2xs'
+                  ? 'bg-[#4F46E5] text-white font-semibold shadow-2xs'
                   : 'text-[#6B7280] hover:text-[#111827] hover:bg-white'
               } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
             >

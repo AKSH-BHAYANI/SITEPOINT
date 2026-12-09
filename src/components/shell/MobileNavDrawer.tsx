@@ -220,7 +220,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                 onClick={() => handleItemClick(item.id!)}
                 className={`w-full flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-[#6B7280] text-white shadow-2xs font-bold'
+                    ? 'bg-[#4F46E5] text-white font-semibold shadow-2xs'
                     : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
                 }`}
               >
@@ -242,7 +242,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
         <div className="p-4 border-t border-[#EAECEF] bg-[#F6F7F9] shrink-0 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2.5 overflow-hidden">
-              <div className="w-8 h-8 rounded-full bg-[#6B7280] text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-2xs">
+              <div className="w-8 h-8 rounded-full bg-[#4F46E5] text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-2xs">
                 {userInitials}
               </div>
               <div className="overflow-hidden">

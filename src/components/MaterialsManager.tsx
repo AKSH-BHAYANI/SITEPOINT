@@ -588,11 +588,6 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
       <PageHeader
         title="Materials & Site Inventory"
         description="Master catalog management, real-time site stock balances, and append-only stock movement ledger."
-        badge={
-          <Badge variant="amber" size="sm">
-            Phase 5A Active
-          </Badge>
-        }
         actions={
           <div className="flex items-center space-x-2">
             <Button
@@ -646,22 +641,20 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
         </div>
       )}
 
-      {/* Sub-Tab Navigation Bar in Pastel Palette */}
-      <div className="flex flex-wrap items-center gap-1.5 bg-white p-2 rounded-lg border border-[#EAECEF] shadow-2xs">
+      {/* Sub-Tab Navigation Bar */}
+      <div className="flex flex-wrap items-center gap-1.5 bg-white p-1.5 rounded-xl border border-[#EAECEF]">
         <button
           onClick={() => handleTabChange('inventory')}
-          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+          className={`flex items-center space-x-2 py-1.5 px-3 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
             currentTab === 'inventory'
-              ? 'bg-[#6B7280] text-white shadow-2xs font-bold'
-              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
+              ? 'bg-[#F3F4F6] text-[#111827] font-semibold'
+              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F9FAFB]'
           }`}
         >
-          <Boxes className="w-3.5 h-3.5" />
+          <Boxes className={`w-3.5 h-3.5 ${currentTab === 'inventory' ? 'text-[#4F46E5]' : ''}`} />
           <span>Site Inventory</span>
           {stock.length > 0 && (
-            <span className={`ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-              currentTab === 'inventory' ? 'bg-[#4A5757] text-white' : 'bg-[#EEF2FF] text-[#6B7280]'
-            }`}>
+            <span className="ml-1 px-1.5 py-0.2 rounded-md text-[10px] font-semibold tabular-nums bg-[#EEF2FF] text-[#4F46E5]">
               {stock.length}
             </span>
           )}
@@ -669,18 +662,16 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
 
         <button
           onClick={() => handleTabChange('catalog')}
-          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+          className={`flex items-center space-x-2 py-1.5 px-3 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
             currentTab === 'catalog'
-              ? 'bg-[#6B7280] text-white shadow-2xs font-bold'
-              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
+              ? 'bg-[#F3F4F6] text-[#111827] font-semibold'
+              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F9FAFB]'
           }`}
         >
-          <Package className="w-3.5 h-3.5" />
+          <Package className={`w-3.5 h-3.5 ${currentTab === 'catalog' ? 'text-[#4F46E5]' : ''}`} />
           <span>Material Catalog</span>
           {materials.length > 0 && (
-            <span className={`ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-              currentTab === 'catalog' ? 'bg-[#4A5757] text-white' : 'bg-[#EEF2FF] text-[#6B7280]'
-            }`}>
+            <span className="ml-1 px-1.5 py-0.2 rounded-md text-[10px] font-semibold tabular-nums bg-[#EEF2FF] text-[#4F46E5]">
               {materials.length}
             </span>
           )}
@@ -691,38 +682,38 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
             handleTabChange('ledger');
             fetchTransactions(selectedSiteId);
           }}
-          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+          className={`flex items-center space-x-2 py-1.5 px-3 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
             currentTab === 'ledger'
-              ? 'bg-[#6B7280] text-white shadow-2xs font-bold'
-              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
+              ? 'bg-[#F3F4F6] text-[#111827] font-semibold'
+              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F9FAFB]'
           }`}
         >
-          <History className="w-3.5 h-3.5" />
+          <History className={`w-3.5 h-3.5 ${currentTab === 'ledger' ? 'text-[#4F46E5]' : ''}`} />
           <span>Stock Movement Ledger</span>
         </button>
 
         <button
           onClick={() => handleTabChange('requests')}
-          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+          className={`flex items-center space-x-2 py-1.5 px-3 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
             currentTab === 'requests'
-              ? 'bg-[#6B7280] text-white shadow-2xs font-bold'
-              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
+              ? 'bg-[#F3F4F6] text-[#111827] font-semibold'
+              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F9FAFB]'
           }`}
         >
-          <FileText className="w-3.5 h-3.5" />
+          <FileText className={`w-3.5 h-3.5 ${currentTab === 'requests' ? 'text-[#4F46E5]' : ''}`} />
           <span>Material Requests</span>
         </button>
 
         <button
           onClick={() => handleTabChange('transfers')}
-          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+          className={`flex items-center space-x-2 py-1.5 px-3 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
             currentTab === 'transfers'
-              ? 'bg-[#6B7280] text-white shadow-2xs font-bold'
-              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
+              ? 'bg-[#F3F4F6] text-[#111827] font-semibold'
+              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F9FAFB]'
           }`}
         >
-          <Truck className="w-3.5 h-3.5" />
-          <span>Transfers & Logistics</span>
+          <Truck className={`w-3.5 h-3.5 ${currentTab === 'transfers' ? 'text-[#4F46E5]' : ''}`} />
+          <span>Transfers &amp; Logistics</span>
         </button>
       </div>
 

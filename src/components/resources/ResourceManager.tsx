@@ -131,11 +131,6 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
       <PageHeader
         title="Workforce & Equipment Management"
         description="Daily jobsite labor attendance roll-call, craft worker rosters, heavy equipment register, location transfers, and maintenance logs."
-        badge={
-          <Badge variant={roleVariant} size="sm">
-            {roleTitle}
-          </Badge>
-        }
       />
 
       {error && (
@@ -151,7 +146,7 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
           onClick={() => handleTabChange('workforce')}
           className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             activeTab === 'workforce'
-              ? 'bg-[#6B7280] text-white shadow-2xs font-bold'
+              ? 'bg-[#4F46E5] text-white font-semibold shadow-2xs'
               : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
           }`}
         >
@@ -163,7 +158,7 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
           onClick={() => handleTabChange('attendance')}
           className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             activeTab === 'attendance'
-              ? 'bg-[#6B7280] text-white shadow-2xs font-bold'
+              ? 'bg-[#4F46E5] text-white font-semibold shadow-2xs'
               : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
           }`}
         >
@@ -175,7 +170,7 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
           onClick={() => handleTabChange('equipment')}
           className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             activeTab === 'equipment'
-              ? 'bg-[#6B7280] text-white shadow-2xs font-bold'
+              ? 'bg-[#4F46E5] text-white font-semibold shadow-2xs'
               : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
           }`}
         >
@@ -187,7 +182,7 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
           onClick={() => handleTabChange('movements')}
           className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             activeTab === 'movements'
-              ? 'bg-[#6B7280] text-white shadow-2xs font-bold'
+              ? 'bg-[#4F46E5] text-white font-semibold shadow-2xs'
               : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
           }`}
         >
@@ -199,7 +194,7 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
           onClick={() => handleTabChange('maintenance')}
           className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             activeTab === 'maintenance'
-              ? 'bg-[#6B7280] text-white shadow-2xs font-bold'
+              ? 'bg-[#4F46E5] text-white font-semibold shadow-2xs'
               : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
           }`}
         >
@@ -211,7 +206,7 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
           onClick={() => handleTabChange('overview')}
           className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             activeTab === 'overview'
-              ? 'bg-[#6B7280] text-white shadow-2xs font-bold'
+              ? 'bg-[#4F46E5] text-white font-semibold shadow-2xs'
               : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
           }`}
         >

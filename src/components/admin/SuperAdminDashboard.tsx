@@ -380,7 +380,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                   onClick={() => setFilter(tab.key)}
                   className={`inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#6B7280] text-white'
+                      ? 'bg-[#4F46E5] text-white'
                       : 'bg-[#F6F7F9] hover:bg-[#EEF2FF] text-[#111827] border border-[#EAECEF]'
                   }`}
                 >

@@ -863,7 +863,7 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
             onClick={() => setStatusFilter('ALL')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center space-x-1.5 ${
               statusFilter === 'ALL'
-                ? 'bg-[#6B7280] text-white shadow-2xs'
+                ? 'bg-[#4F46E5] text-white font-semibold shadow-2xs'
                 : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
             }`}
           >
@@ -879,7 +879,7 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
             onClick={() => setStatusFilter('TODO')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center space-x-1.5 ${
               statusFilter === 'TODO'
-                ? 'bg-[#6B7280] text-white shadow-2xs'
+                ? 'bg-[#4F46E5] text-white font-semibold shadow-2xs'
                 : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
             }`}
           >
@@ -895,7 +895,7 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
             onClick={() => setStatusFilter('IN_PROGRESS')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center space-x-1.5 ${
               statusFilter === 'IN_PROGRESS'
-                ? 'bg-[#6B7280] text-white shadow-2xs'
+                ? 'bg-[#4F46E5] text-white font-semibold shadow-2xs'
                 : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
             }`}
           >
@@ -929,7 +929,7 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
             onClick={() => setStatusFilter('DONE')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center space-x-1.5 ${
               statusFilter === 'DONE'
-                ? 'bg-[#6B7280] text-white shadow-2xs'
+                ? 'bg-[#4F46E5] text-white font-semibold shadow-2xs'
                 : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
             }`}
           >

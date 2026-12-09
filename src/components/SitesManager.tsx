@@ -440,9 +440,9 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
           {isBoss && (
             <button
               onClick={() => setIsCreateOpen(true)}
-              className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors shadow-xs cursor-pointer"
+              className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-lg bg-[#4F46E5] hover:bg-[#4338CA] text-white font-medium text-xs transition-colors cursor-pointer"
             >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
+              <Plus className="w-4 h-4" />
               <span>New Site</span>
             </button>
           )}
@@ -465,20 +465,20 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
         </div>
       )}
 
-      {/* Summary KPI Badges (Boss Only) */}
+      {/* Summary KPI Cards (Boss Only) */}
       {isBoss && (
         <div className="grid grid-cols-3 gap-3">
-          <div className="p-3 rounded-lg border border-slate-200/90 bg-white shadow-2xs">
-            <span className="text-[10px] font-bold text-slate-500 block uppercase tracking-wider">Total Sites</span>
-            <span className="text-xl font-extrabold text-slate-900 mt-0.5 block">{stats.total}</span>
+          <div className="p-4 rounded-xl border border-[#EAECEF] bg-white">
+            <span className="text-xs font-medium text-[#6B7280] block">Total Sites</span>
+            <span className="text-2xl font-semibold tabular-nums text-[#111827] mt-1 block">{stats.total}</span>
           </div>
-          <div className="p-3 rounded-lg border border-emerald-200 bg-emerald-50/50 shadow-2xs">
-            <span className="text-[10px] font-bold text-emerald-700 block uppercase tracking-wider">Active Sites</span>
-            <span className="text-xl font-extrabold text-emerald-800 mt-0.5 block">{stats.active}</span>
+          <div className="p-4 rounded-xl border border-[#EAECEF] bg-white">
+            <span className="text-xs font-medium text-[#6B7280] block">Active Sites</span>
+            <span className="text-2xl font-semibold tabular-nums text-[#059669] mt-1 block">{stats.active}</span>
           </div>
-          <div className="p-3 rounded-lg border border-slate-200/90 bg-white shadow-2xs">
-            <span className="text-[10px] font-bold text-slate-500 block uppercase tracking-wider">Archived</span>
-            <span className="text-xl font-extrabold text-slate-700 mt-0.5 block">{stats.archived}</span>
+          <div className="p-4 rounded-xl border border-[#EAECEF] bg-white">
+            <span className="text-xs font-medium text-[#6B7280] block">Archived</span>
+            <span className="text-2xl font-semibold tabular-nums text-[#6B7280] mt-1 block">{stats.archived}</span>
           </div>
         </div>
       )}
@@ -586,7 +586,7 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div className="space-y-1.5 flex-1">
                     <div className="flex items-center space-x-2 flex-wrap gap-y-1">
-                      <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-900 text-amber-300">
+                      <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-md bg-[#EEF2FF] border border-[#C7D2FE] text-[#4F46E5]">
                         {site.code}
                       </span>
                       <h3 className="text-sm font-bold text-slate-900">

@@ -356,7 +356,7 @@ export const DailyReportsManager: React.FC<DailyReportsManagerProps> = ({
         <div className="flex items-center space-x-3">
           <Button
             onClick={() => setIsSubmitModalOpen(true)}
-            className="!bg-[#6B7280] hover:!bg-[#4A5757] !text-white text-xs font-bold rounded-lg shadow-2xs px-3.5 py-2 inline-flex items-center space-x-1.5 cursor-pointer"
+            className="!bg-[#4F46E5] hover:!bg-[#4338CA] !text-white text-xs font-bold rounded-lg shadow-2xs px-3.5 py-2 inline-flex items-center space-x-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Submit Daily Report</span>
@@ -824,7 +824,7 @@ export const DailyReportsManager: React.FC<DailyReportsManagerProps> = ({
                 <Button
                   type="submit"
                   disabled={submittingWithEvidence}
-                  className="!bg-[#6B7280] hover:!bg-[#4A5757] !text-white font-bold cursor-pointer inline-flex items-center space-x-2"
+                  className="!bg-[#4F46E5] hover:!bg-[#4338CA] !text-white font-bold cursor-pointer inline-flex items-center space-x-2"
                 >
                   {submittingWithEvidence && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>{submittingWithEvidence ? 'Uploading Evidence...' : 'Submit Report'}</span>
