@@ -161,10 +161,16 @@ export const InvitationsManager: React.FC<InvitationsManagerProps> = ({ companyS
     setAssignedRole('site_engineer');
   };
 
-  // Live identifier preview
+  // Live identifier preview (short <handle>@<company>.app format)
   const previewIdentifier = useMemo(() => {
     const p = identifierPrefix.trim().toLowerCase().replace(/[^a-z0-9._-]+/g, '') || 'handle';
-    return `${p}@${companySlug}.sitepoint.internal`;
+    const cleanedSlug = (companySlug || 'company')
+      .toLowerCase()
+      .replace(/-(pvt-ltd|private-limited|limited|ltd|llp|inc|corp)$/i, '')
+      .replace(/-(construction|constructions|builders|infra|projects|enterprises)$/i, '')
+      .replace(/-+$/, '');
+    const shortSlug = (cleanedSlug || (companySlug || 'company').toLowerCase()).slice(0, 14).replace(/-+$/, '') || 'co';
+    return `${p}@${shortSlug}.app`;
   }, [identifierPrefix, companySlug]);
 
   const stats = useMemo(() => {

@@ -141,7 +141,13 @@ invitationsRoute.post('/invitations', async (c) => {
       return c.json({ error: 'Failed to resolve company details.' }, 500);
     }
 
-    const normalizedIdentifier = `${cleanPrefix}@${company.slug}.sitepoint.internal`.toLowerCase();
+    const cleanedSlug = String(company.slug || 'company')
+      .toLowerCase()
+      .replace(/-(pvt-ltd|private-limited|limited|ltd|llp|inc|corp)$/i, '')
+      .replace(/-(construction|constructions|builders|infra|projects|enterprises)$/i, '')
+      .replace(/-+$/, '');
+    const shortSlug = (cleanedSlug || String(company.slug || 'company').toLowerCase()).slice(0, 14).replace(/-+$/, '') || 'co';
+    const normalizedIdentifier = `${cleanPrefix}@${shortSlug}.app`.toLowerCase();
 
     const { data: existingProfile } = await serverSupabase
       .from('user_profiles')
