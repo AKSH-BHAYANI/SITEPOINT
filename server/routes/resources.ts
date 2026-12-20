@@ -1026,6 +1026,323 @@ resourcesRouter.get('/resources/attendance/:id/audit', async (req: Request, res:
 // 3. EQUIPMENT ENDPOINTS
 // ==============================================================================
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * GET /api/resources/equipment/movements
+ * Lists equipment movement history scoped by company and site access.
+ */
+resourcesRouter.get('/resources/equipment/movements', async (req: Request, res: Response) => {
+  try {
+    const auth = await verifyActiveSession(req);
+    if (!auth.success) {
+      return res.status(auth.status).json({ error: auth.error });
+    }
+
+    const { companyId, user, role, serverSupabase } = auth;
+    const { siteId, equipmentId } = req.query;
+
+    if (equipmentId && typeof equipmentId === 'string' && !UUID_REGEX.test(equipmentId.trim())) {
+      return res.status(400).json({ error: 'Invalid equipmentId format.' });
+    }
+
+    let query = serverSupabase
+      .from('equipment_movements')
+      .select('*')
+      .eq('company_id', companyId);
+
+    if (equipmentId && typeof equipmentId === 'string' && equipmentId.trim() !== '') {
+      query = query.eq('equipment_id', equipmentId.trim());
+    }
+
+    if (siteId && typeof siteId === 'string' && siteId !== 'all' && siteId.trim() !== '') {
+      const trimmedSiteId = siteId.trim();
+      if (trimmedSiteId === 'unassigned') {
+        if (role !== 'boss') {
+          return res.status(403).json({ error: 'Forbidden: Only company executives can view unassigned equipment movements.' });
+        }
+        query = query.or('from_site_id.is.null,to_site_id.is.null');
+      } else {
+        if (!UUID_REGEX.test(trimmedSiteId)) {
+          return res.status(400).json({ error: 'Invalid siteId format.' });
+        }
+        const access = await verifyCallerSiteAccess(serverSupabase, companyId, user.id, role, trimmedSiteId);
+        if (!access.hasAccess) {
+          return res.status(access.statusCode).json({ error: access.error });
+        }
+        query = query.or(`from_site_id.eq.${trimmedSiteId},to_site_id.eq.${trimmedSiteId}`);
+      }
+    } else if (role !== 'boss') {
+      const { data: assignments } = await serverSupabase
+        .from('site_assignments')
+        .select('site_id')
+        .eq('company_id', companyId)
+        .eq('user_id', user.id)
+        .eq('status', 'active');
+
+      const assignedSiteIds = (assignments || [])
+        .map((a: any) => a.site_id)
+        .filter((sid: any): sid is string => typeof sid === 'string' && UUID_REGEX.test(sid));
+
+      if (assignedSiteIds.length === 0) {
+        return res.status(200).json({ success: true, movements: [] });
+      }
+      const inList = assignedSiteIds.join(',');
+      query = query.or(`from_site_id.in.(${inList}),to_site_id.in.(${inList})`);
+    }
+
+    const { data: rawMovements, error } = await query
+      .order('created_at', { ascending: false })
+      .limit(500);
+
+    if (error) {
+      return res.status(500).json({ error: `Failed to fetch equipment movements: ${error.message}` });
+    }
+
+    const movementRows = rawMovements || [];
+
+    const equipmentIds = Array.from(new Set(
+      movementRows.map((m: any) => m.equipment_id).filter(Boolean)
+    ));
+    const moveSiteIds = Array.from(new Set(
+      movementRows.flatMap((m: any) => [m.from_site_id, m.to_site_id]).filter(Boolean)
+    ));
+    const userIds = Array.from(new Set(
+      movementRows.flatMap((m: any) => [m.dispatched_by, m.received_by]).filter(Boolean)
+    ));
+
+    const [equipmentRes, sitesRes, profilesRes] = await Promise.all([
+      equipmentIds.length > 0
+        ? serverSupabase
+            .from('equipment')
+            .select('id, asset_code, name')
+            .eq('company_id', companyId)
+            .in('id', equipmentIds)
+        : Promise.resolve({ data: [] }),
+      moveSiteIds.length > 0
+        ? serverSupabase
+            .from('sites')
+            .select('id, name, code')
+            .eq('company_id', companyId)
+            .in('id', moveSiteIds)
+        : Promise.resolve({ data: [] }),
+      userIds.length > 0
+        ? serverSupabase
+            .from('user_profiles')
+            .select('id, full_name')
+            .in('id', userIds)
+        : Promise.resolve({ data: [] }),
+    ]);
+
+    const equipmentMap = new Map<string, { asset_code: string; name: string }>();
+    ((equipmentRes as any).data || []).forEach((e: any) => {
+      equipmentMap.set(e.id, { asset_code: e.asset_code, name: e.name });
+    });
+
+    const siteMap = new Map<string, { name: string; code: string }>();
+    ((sitesRes as any).data || []).forEach((s: any) => {
+      siteMap.set(s.id, { name: s.name, code: s.code });
+    });
+
+    const profileMap = new Map<string, string>();
+    ((profilesRes as any).data || []).forEach((p: any) => {
+      profileMap.set(p.id, p.full_name);
+    });
+
+    const movements: EquipmentMovement[] = movementRows.map((m: any) => {
+      const eq = equipmentMap.get(m.equipment_id);
+      const fromSite = m.from_site_id ? siteMap.get(m.from_site_id) : undefined;
+      const toSite = m.to_site_id ? siteMap.get(m.to_site_id) : undefined;
+      return {
+        id: m.id,
+        companyId: m.company_id,
+        equipmentId: m.equipment_id,
+        assetCode: eq?.asset_code,
+        equipmentName: eq?.name,
+        fromSiteId: m.from_site_id,
+        fromSiteName: fromSite ? `${fromSite.code} - ${fromSite.name}` : undefined,
+        toSiteId: m.to_site_id,
+        toSiteName: toSite ? `${toSite.code} - ${toSite.name}` : undefined,
+        dispatchedBy: m.dispatched_by,
+        dispatchedByName: m.dispatched_by ? profileMap.get(m.dispatched_by) : undefined,
+        receivedBy: m.received_by,
+        receivedByName: m.received_by ? profileMap.get(m.received_by) : undefined,
+        movementDate: m.movement_date,
+        notes: m.notes,
+        createdAt: m.created_at,
+      };
+    });
+
+    return res.status(200).json({ success: true, movements });
+  } catch (error: any) {
+    return res.status(500).json({ error: `Internal server error: ${error.message || 'Unknown error'}` });
+  }
+});
+
+/**
+ * GET /api/resources/equipment/maintenance
+ * Lists equipment maintenance and breakdown history scoped by company and site access.
+ */
+resourcesRouter.get('/resources/equipment/maintenance', async (req: Request, res: Response) => {
+  try {
+    const auth = await verifyActiveSession(req);
+    if (!auth.success) {
+      return res.status(auth.status).json({ error: auth.error });
+    }
+
+    const { companyId, user, role, serverSupabase } = auth;
+    const { siteId, equipmentId, logType } = req.query;
+
+    if (equipmentId && typeof equipmentId === 'string' && !UUID_REGEX.test(equipmentId.trim())) {
+      return res.status(400).json({ error: 'Invalid equipmentId format.' });
+    }
+
+    if (logType && typeof logType === 'string' && !['ROUTINE_SERVICE', 'BREAKDOWN_REPAIR', 'INSPECTION'].includes(logType)) {
+      return res.status(400).json({ error: 'Invalid logType filter.' });
+    }
+
+    let eqQuery = serverSupabase
+      .from('equipment')
+      .select('id, asset_code, name, current_site_id')
+      .eq('company_id', companyId);
+
+    if (equipmentId && typeof equipmentId === 'string' && equipmentId.trim() !== '') {
+      eqQuery = eqQuery.eq('id', equipmentId.trim());
+    }
+
+    if (siteId && typeof siteId === 'string' && siteId !== 'all' && siteId.trim() !== '') {
+      const trimmedSiteId = siteId.trim();
+      if (trimmedSiteId === 'unassigned') {
+        if (role !== 'boss') {
+          return res.status(403).json({ error: 'Forbidden: Only company executives can view unassigned equipment maintenance.' });
+        }
+        eqQuery = eqQuery.is('current_site_id', null);
+      } else {
+        if (!UUID_REGEX.test(trimmedSiteId)) {
+          return res.status(400).json({ error: 'Invalid siteId format.' });
+        }
+        const access = await verifyCallerSiteAccess(serverSupabase, companyId, user.id, role, trimmedSiteId);
+        if (!access.hasAccess) {
+          return res.status(access.statusCode).json({ error: access.error });
+        }
+        eqQuery = eqQuery.eq('current_site_id', trimmedSiteId);
+      }
+    } else if (role !== 'boss') {
+      const { data: assignments } = await serverSupabase
+        .from('site_assignments')
+        .select('site_id')
+        .eq('company_id', companyId)
+        .eq('user_id', user.id)
+        .eq('status', 'active');
+
+      const assignedSiteIds = (assignments || [])
+        .map((a: any) => a.site_id)
+        .filter((sid: any): sid is string => typeof sid === 'string' && UUID_REGEX.test(sid));
+
+      if (assignedSiteIds.length === 0) {
+        return res.status(200).json({ success: true, maintenanceLogs: [] });
+      }
+      eqQuery = eqQuery.in('current_site_id', assignedSiteIds);
+    }
+
+    const { data: equipmentRows, error: eqError } = await eqQuery;
+    if (eqError) {
+      return res.status(500).json({ error: `Failed to fetch equipment scope: ${eqError.message}` });
+    }
+
+    const scopedEquipment = equipmentRows || [];
+    if (scopedEquipment.length === 0) {
+      return res.status(200).json({ success: true, maintenanceLogs: [] });
+    }
+
+    const equipmentMap = new Map<string, { asset_code: string; name: string; current_site_id: string | null }>();
+    const siteIdsSet = new Set<string>();
+    scopedEquipment.forEach((eq: any) => {
+      equipmentMap.set(eq.id, {
+        asset_code: eq.asset_code,
+        name: eq.name,
+        current_site_id: eq.current_site_id,
+      });
+      if (eq.current_site_id) siteIdsSet.add(eq.current_site_id);
+    });
+
+    let logsQuery = serverSupabase
+      .from('equipment_maintenance_logs')
+      .select('*')
+      .eq('company_id', companyId)
+      .in('equipment_id', Array.from(equipmentMap.keys()));
+
+    if (logType && typeof logType === 'string') {
+      logsQuery = logsQuery.eq('log_type', logType);
+    }
+
+    const { data: rawLogs, error: logsError } = await logsQuery
+      .order('created_at', { ascending: false })
+      .limit(500);
+
+    if (logsError) {
+      return res.status(500).json({ error: `Failed to fetch maintenance history: ${logsError.message}` });
+    }
+
+    const logRows = rawLogs || [];
+    const reporterIds = Array.from(new Set(logRows.map((l: any) => l.reported_by).filter(Boolean)));
+    const siteIds = Array.from(siteIdsSet);
+
+    const [sitesRes, profilesRes] = await Promise.all([
+      siteIds.length > 0
+        ? serverSupabase
+            .from('sites')
+            .select('id, name, code')
+            .eq('company_id', companyId)
+            .in('id', siteIds)
+        : Promise.resolve({ data: [] }),
+      reporterIds.length > 0
+        ? serverSupabase
+            .from('user_profiles')
+            .select('id, full_name')
+            .in('id', reporterIds)
+        : Promise.resolve({ data: [] }),
+    ]);
+
+    const siteMap = new Map<string, { name: string; code: string }>();
+    ((sitesRes as any).data || []).forEach((s: any) => {
+      siteMap.set(s.id, { name: s.name, code: s.code });
+    });
+
+    const profileMap = new Map<string, string>();
+    ((profilesRes as any).data || []).forEach((p: any) => {
+      profileMap.set(p.id, p.full_name);
+    });
+
+    const maintenanceLogs: EquipmentMaintenanceLog[] = logRows.map((l: any) => {
+      const eq = equipmentMap.get(l.equipment_id);
+      const site = eq?.current_site_id ? siteMap.get(eq.current_site_id) : undefined;
+      return {
+        id: l.id,
+        companyId: l.company_id,
+        equipmentId: l.equipment_id,
+        assetCode: eq?.asset_code,
+        equipmentName: eq?.name,
+        currentSiteId: eq?.current_site_id ?? null,
+        currentSiteName: site ? `${site.code} - ${site.name}` : undefined,
+        logType: l.log_type,
+        reportedBy: l.reported_by,
+        reportedByName: l.reported_by ? profileMap.get(l.reported_by) : undefined,
+        serviceDate: l.service_date,
+        issueDescription: l.issue_description,
+        actionTaken: l.action_taken,
+        servicedBy: l.serviced_by,
+        statusAfter: l.status_after,
+        createdAt: l.created_at,
+      };
+    });
+
+    return res.status(200).json({ success: true, maintenanceLogs });
+  } catch (error: any) {
+    return res.status(500).json({ error: `Internal server error: ${error.message || 'Unknown error'}` });
+  }
+});
+
 /**
  * GET /api/resources/equipment
  * Lists equipment for the company, optionally filtered by site, category, or status.

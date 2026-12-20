@@ -116,6 +116,7 @@ export interface EquipmentMovement {
   dispatchedBy: string;
   dispatchedByName?: string;
   receivedBy: string | null;
+  receivedByName?: string;
   movementDate: string;
   notes: string | null;
   createdAt: string;
@@ -125,6 +126,10 @@ export interface EquipmentMaintenanceLog {
   id: string;
   companyId: string;
   equipmentId: string;
+  equipmentName?: string;
+  assetCode?: string;
+  currentSiteId?: string | null;
+  currentSiteName?: string;
   logType: 'ROUTINE_SERVICE' | 'BREAKDOWN_REPAIR' | 'INSPECTION';
   reportedBy: string;
   reportedByName?: string;

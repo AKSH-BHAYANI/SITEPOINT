@@ -17,7 +17,10 @@ import { PageHeader } from '../shell/PageHeader.tsx';
 import { Badge } from '../ui/Badge.tsx';
 import { Button } from '../ui/Button.tsx';
 import { WorkersAttendanceTab } from './WorkersAttendanceTab.tsx';
+import { WorkforceRosterTab } from './WorkforceRosterTab.tsx';
 import { EquipmentRegisterTab } from './EquipmentRegisterTab.tsx';
+import { EquipmentMovementsTab } from './EquipmentMovementsTab.tsx';
+import { EquipmentMaintenanceTab } from './EquipmentMaintenanceTab.tsx';
 import { ResourceOverviewTab } from './ResourceOverviewTab.tsx';
 import { useSiteContext } from '../../contexts/SiteContext.tsx';
 import { getValidAuthToken } from '../../lib/supabase.ts';
@@ -217,7 +220,16 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
 
       {/* Tab Panels */}
       <div>
-        {(activeTab === 'workforce' || activeTab === 'attendance') && (
+        {activeTab === 'workforce' && (
+          <WorkforceRosterTab
+            userRole={userRole}
+            sites={sites}
+            selectedSiteId={selectedSiteId}
+            onSelectSiteId={setSelectedSiteId}
+          />
+        )}
+
+        {activeTab === 'attendance' && (
           <WorkersAttendanceTab
             userRole={userRole}
             currentUserId={currentUserId}
@@ -227,8 +239,26 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
           />
         )}
 
-        {(activeTab === 'equipment' || activeTab === 'movements' || activeTab === 'maintenance') && (
+        {activeTab === 'equipment' && (
           <EquipmentRegisterTab
+            userRole={userRole}
+            sites={sites}
+            selectedSiteId={selectedSiteId}
+            onSelectSiteId={setSelectedSiteId}
+          />
+        )}
+
+        {activeTab === 'movements' && (
+          <EquipmentMovementsTab
+            userRole={userRole}
+            sites={sites}
+            selectedSiteId={selectedSiteId}
+            onSelectSiteId={setSelectedSiteId}
+          />
+        )}
+
+        {activeTab === 'maintenance' && (
+          <EquipmentMaintenanceTab
             userRole={userRole}
             sites={sites}
             selectedSiteId={selectedSiteId}

@@ -28,9 +28,9 @@ export const KPICard: React.FC<KPICardProps> = ({
     },
     success: {
       cardBg: 'bg-[#EFF7F7]',
-      border: 'border-[#EAECEF] hover:border-[#4F46E5]',
+      border: 'border-[#A7F3D0] hover:border-[#10B981]',
       iconBg: 'bg-white',
-      iconColor: 'text-[#15803D]',
+      iconColor: 'text-[#15803D] dark:text-emerald-400',
       valueColor: 'text-[#111827]',
       dotColor: 'bg-[#16A34A]',
     },
@@ -60,17 +60,17 @@ export const KPICard: React.FC<KPICardProps> = ({
     },
     aqua: {
       cardBg: 'bg-[#F0F8F8]',
-      border: 'border-[#EAECEF] hover:border-[#4F46E5]',
+      border: 'border-[#C7D2FE] hover:border-[#4F46E5]',
       iconBg: 'bg-white',
-      iconColor: 'text-[#4F46E5]',
+      iconColor: 'text-[#4F46E5] dark:text-indigo-400',
       valueColor: 'text-[#111827]',
       dotColor: 'bg-[#4F46E5]',
     },
     mint: {
       cardBg: 'bg-[#EFF7F7]',
-      border: 'border-[#EAECEF] hover:border-[#4F46E5]',
+      border: 'border-[#A7F3D0] hover:border-[#10B981]',
       iconBg: 'bg-white',
-      iconColor: 'text-[#15803D]',
+      iconColor: 'text-[#15803D] dark:text-emerald-400',
       valueColor: 'text-[#111827]',
       dotColor: 'bg-[#16A34A]',
     },
@@ -116,7 +116,7 @@ export const KPICard: React.FC<KPICardProps> = ({
       </div>
 
       {subtext && (
-        <div className="mt-3 pt-2.5 border-t border-[#EAECEF]/60 text-[11px] text-[#6B7280] leading-snug">
+        <div className="mt-3 pt-2.5 border-t border-[#EAECEF]/60 dark:border-[#1F2937] text-[11px] text-[#6B7280] leading-snug">
           {subtext}
         </div>
       )}

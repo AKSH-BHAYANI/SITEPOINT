@@ -148,8 +148,15 @@ html.dark .bg-\[\#FEF2F2\] {
 }
 html.dark .bg-\[\#ECFDF5\],
 html.dark .bg-\[\#F0FDF4\],
-html.dark .bg-\[\#ECF7F0\] {
+html.dark .bg-\[\#ECF7F0\],
+html.dark .bg-\[\#EFF7F7\] {
   background-color: rgba(16, 185, 129, 0.14);
+}
+html.dark .bg-\[\#F0F8F8\] {
+  background-color: rgba(79, 70, 229, 0.14);
+}
+html.dark .bg-\[\#F7F5F5\] {
+  background-color: #161E2E;
 }
 html.dark .bg-\[\#FFFBEB\],
 html.dark .bg-\[\#FDF6EC\] {
