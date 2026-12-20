@@ -126,12 +126,31 @@ export function getSupabaseClient(): SupabaseClient | null {
   return null;
 }
 
+let demoModeActive = false;
+
+/**
+ * Enables or disables isolated client-side demo authentication token mode.
+ * When active, getValidAuthToken() returns a local placeholder token handled
+ * exclusively by the in-memory demo fetch interceptor — never Supabase.
+ */
+export function setDemoModeActive(active: boolean): void {
+  demoModeActive = active;
+}
+
+export function isDemoModeActive(): boolean {
+  return demoModeActive;
+}
+
 /**
  * Safely acquires a valid, non-expired JWT access token.
  * If the current session is close to expiry or expired, it proactively refreshes the session.
  * Never returns an expired token.
  */
 export async function getValidAuthToken(): Promise<string | null> {
+  if (demoModeActive) {
+    return 'sitepoint-demo-token';
+  }
+
   let client = getSupabaseClient();
   if (!client) {
     await ensureSupabaseConfigured();

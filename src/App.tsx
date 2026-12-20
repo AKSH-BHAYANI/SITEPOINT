@@ -23,13 +23,22 @@ import { AcceptInvitationView } from './components/AcceptInvitationView.tsx';
 import { LandingPage } from './components/LandingPage.tsx';
 import { SitepointWordmark3D } from './components/SitepointWordmark3D.tsx';
 import { RisingBuilding3D } from './components/RisingBuilding3D.tsx';
-import { DemoWorkspace } from './components/DemoWorkspace.tsx';
-import { 
-  getSupabaseClient, 
-  isSupabaseConfigured, 
-  getValidAuthToken, 
-  ensureSupabaseConfigured 
+import { RotateCcw, LogIn, Home } from 'lucide-react';
+import {
+  getSupabaseClient,
+  isSupabaseConfigured,
+  getValidAuthToken,
+  ensureSupabaseConfigured,
+  setDemoModeActive,
 } from './lib/supabase.ts';
+import {
+  getDemoAuthSession,
+  installDemoFetchInterceptor,
+  uninstallDemoFetchInterceptor,
+  resetDemoStore,
+  setDemoActiveRole,
+} from './lib/demoInterceptor.ts';
+import type { UserRole } from './types/auth.ts';
 
 function isSuperAdminPathname(pathname: string): boolean {
   const normalized = pathname.replace(/\/+$/, '') || '/';
@@ -53,6 +62,23 @@ export function App() {
     typeof window !== 'undefined' ? isSuperAdminPathname(window.location.pathname) : false
   );
   const [isDemoMode, setIsDemoMode] = useState<boolean>(false);
+  const [demoRole, setDemoRole] = useState<UserRole>('boss');
+  const [demoRefreshKey, setDemoRefreshKey] = useState<number>(0);
+
+  // Cleanly manage demo interceptor across StrictMode remounts and exit
+  useEffect(() => {
+    if (!isDemoMode) {
+      uninstallDemoFetchInterceptor();
+      setDemoModeActive(false);
+      return;
+    }
+    setDemoModeActive(true);
+    installDemoFetchInterceptor();
+    return () => {
+      uninstallDemoFetchInterceptor();
+      setDemoModeActive(false);
+    };
+  }, [isDemoMode]);
 
   const navigateToPath = useCallback((path: string) => {
     if (typeof window !== 'undefined' && window.location.pathname !== path) {
@@ -75,6 +101,21 @@ export function App() {
       window.history.replaceState({}, '', window.location.pathname);
     }
   }, []);
+
+  const exitDemoMode = useCallback(
+    (targetMode: 'signin' | 'overview') => {
+      uninstallDemoFetchInterceptor();
+      setDemoModeActive(false);
+      setIsDemoMode(false);
+      setDemoRole('boss');
+      clearUrlQueryParams();
+      setAuthMode(targetMode);
+      if (targetMode === 'overview' && typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    [clearUrlQueryParams]
+  );
 
   // Capture Boss onboarding token or PM/SE invitation token on initial load and strip from browser history immediately
   useEffect(() => {
@@ -330,23 +371,92 @@ export function App() {
     );
   }
 
-  // One-click isolated sample-data demo mode (launched from the Login screen)
+  // One-click isolated demo mode rendering the EXACT real AuthenticatedWorkspace over in-memory sample data
   if (isDemoMode) {
+    setDemoModeActive(true);
+    installDemoFetchInterceptor();
+    setDemoActiveRole(demoRole);
+    const demoSession = getDemoAuthSession(demoRole);
+
     return (
       <MotionConfig reducedMotion="user">
-        <DemoWorkspace
-          onBackToSignIn={() => {
-            setIsDemoMode(false);
-            setAuthMode('signin');
+        <AuthenticatedWorkspace
+          key={`${demoRole}-${demoRefreshKey}`}
+          authSession={demoSession}
+          onRefresh={async () => {
+            setDemoRefreshKey((k) => k + 1);
           }}
-          onBackToHome={() => {
-            setIsDemoMode(false);
-            setAuthMode('overview');
-            if (typeof window !== 'undefined') {
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-          }}
+          onSignOut={() => exitDemoMode('signin')}
         />
+
+        {/* Compact floating demo control dock (keeps real post-login layout pixel-identical) */}
+        <div
+          role="region"
+          aria-label="Demo mode controls"
+          className="fixed bottom-4 right-4 z-50 flex flex-wrap items-center gap-1.5 px-3 py-2 rounded-2xl bg-[#111827]/95 text-white border border-white/15 shadow-2xl backdrop-blur-md text-[11px]"
+        >
+          <span className="inline-flex items-center gap-1.5 pr-2 mr-1 border-r border-white/15 font-semibold text-[#FDBA74] whitespace-nowrap">
+            <span className="w-2 h-2 rounded-full bg-[#F97316]" />
+            Sample Data
+          </span>
+
+          {(
+            [
+              { role: 'boss', label: 'Boss' },
+              { role: 'project_manager', label: 'PM' },
+              { role: 'site_engineer', label: 'SE' },
+            ] as Array<{ role: UserRole; label: string }>
+          ).map((item) => {
+            const active = demoRole === item.role;
+            return (
+              <button
+                key={item.role}
+                type="button"
+                onClick={() => setDemoRole(item.role)}
+                className={`px-2 py-1 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  active
+                    ? 'bg-[#F97316] text-white'
+                    : 'text-white/75 hover:text-white hover:bg-white/10'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+
+          <span className="w-px h-4 bg-white/15 mx-0.5" aria-hidden="true" />
+
+          <button
+            type="button"
+            onClick={() => {
+              resetDemoStore();
+              setDemoRefreshKey((k) => k + 1);
+            }}
+            title="Reset sample data"
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <RotateCcw className="w-3 h-3" />
+            <span>Reset</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => exitDemoMode('signin')}
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <LogIn className="w-3 h-3" />
+            <span>Sign In</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => exitDemoMode('overview')}
+            title="Back to Home"
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <Home className="w-3 h-3" />
+          </button>
+        </div>
       </MotionConfig>
     );
   }
