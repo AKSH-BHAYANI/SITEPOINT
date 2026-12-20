@@ -613,9 +613,22 @@ export const PitchDeckPage: React.FC<PitchDeckPageProps> = ({ onBackToSite }) =>
                       ))}
                     </div>
 
-                    <p className="text-[10px] sm:text-xs text-[#A1A1AA]">
-                      Quick tour: Open Live URL → Sign In → Switch Sites → Explore Tasks, Materials, Workforce &amp; Equipment
-                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                      <p className="text-[10px] sm:text-xs text-[#A1A1AA]">
+                        Skip login? Open the full interactive sandbox with one click:
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          window.history.pushState({}, '', '/judge');
+                          window.dispatchEvent(new PopStateEvent('popstate'));
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-white text-[11px] font-semibold cursor-pointer whitespace-nowrap"
+                      >
+                        <ExternalLink className="w-3 h-3" />
+                        Open Judge Preview (No Login)
+                      </button>
+                    </div>
                   </div>
                 </div>
 

@@ -24,6 +24,7 @@ import { LandingPage } from './components/LandingPage.tsx';
 import { SitepointWordmark3D } from './components/SitepointWordmark3D.tsx';
 import { RisingBuilding3D } from './components/RisingBuilding3D.tsx';
 import { PitchDeckPage } from './components/PitchDeckPage.tsx';
+import { JudgePreviewPage } from './components/judge/JudgePreviewPage.tsx';
 import { 
   getSupabaseClient, 
   isSupabaseConfigured, 
@@ -45,6 +46,11 @@ function isPitchPathname(pathname: string): boolean {
   return normalized === '/pitch' || normalized === '/pitch-deck';
 }
 
+function isJudgePathname(pathname: string): boolean {
+  const normalized = pathname.replace(/\/+$/, '') || '/';
+  return normalized === '/judge' || normalized === '/preview' || normalized === '/judge-preview';
+}
+
 export function App() {
   const [authSession, setAuthSession] = useState<AuthSessionState | null>(null);
   const [authMode, setAuthMode] = useState<'overview' | 'signin' | 'request-access'>('overview');
@@ -60,6 +66,9 @@ export function App() {
   const [isPitchRoute, setIsPitchRoute] = useState<boolean>(() =>
     typeof window !== 'undefined' ? isPitchPathname(window.location.pathname) : false
   );
+  const [isJudgeRoute, setIsJudgeRoute] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? isJudgePathname(window.location.pathname) : false
+  );
 
   const navigateToPath = useCallback((path: string) => {
     if (typeof window !== 'undefined' && window.location.pathname !== path) {
@@ -67,6 +76,7 @@ export function App() {
     }
     setIsSuperAdminRoute(isSuperAdminPathname(path));
     setIsPitchRoute(isPitchPathname(path));
+    setIsJudgeRoute(isJudgePathname(path));
   }, []);
 
   useEffect(() => {
@@ -74,6 +84,7 @@ export function App() {
     const handlePopState = () => {
       setIsSuperAdminRoute(isSuperAdminPathname(window.location.pathname));
       setIsPitchRoute(isPitchPathname(window.location.pathname));
+      setIsJudgeRoute(isJudgePathname(window.location.pathname));
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -335,6 +346,25 @@ export function App() {
             </div>
           </motion.div>
         </div>
+      </MotionConfig>
+    );
+  }
+
+  // Dedicated Zero-Login Hackathon Judge Preview Route (/judge or /preview)
+  if (isJudgeRoute) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <JudgePreviewPage
+          onBackToSite={() => {
+            setAuthMode('overview');
+            navigateToPath('/');
+          }}
+          onOpenSignIn={() => {
+            setAuthMode('signin');
+            navigateToPath('/');
+          }}
+          onOpenPitch={() => navigateToPath('/pitch')}
+        />
       </MotionConfig>
     );
   }

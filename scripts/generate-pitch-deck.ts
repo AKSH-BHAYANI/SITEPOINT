@@ -1282,15 +1282,16 @@ async function generate() {
 
     // Quick judge walkthrough strip
     s.addText(
-      'Recommended tour:   1. Open Live URL  →  2. Click Sign In  →  3. Switch Sites  →  4. Test Tasks, Materials, Workforce & Equipment',
+      `Instant preview (no login required):  ${LIVE_URL}/judge`,
       {
         x: 0.96,
         y: 5.38,
         w: 7.05,
         h: 0.42,
-        fontFace: FONT,
-        fontSize: 10.2,
-        color: C.muted,
+        fontFace: MONO,
+        fontSize: 9.0,
+        color: C.amberPale,
+        hyperlink: { url: `${LIVE_URL}/judge` },
         valign: 'middle',
       }
     );
