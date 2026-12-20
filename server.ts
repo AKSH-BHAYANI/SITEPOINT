@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
@@ -67,10 +68,26 @@ async function startServer() {
       },
       appType: 'spa',
     });
+
+    // Dedicated standalone /demo webpage
+    app.get(['/demo', '/demo/'], async (req, res, next) => {
+      try {
+        const demoHtmlPath = path.resolve(__dirname, 'demo/index.html');
+        const template = fs.readFileSync(demoHtmlPath, 'utf-8');
+        const html = await vite.transformIndexHtml(req.originalUrl, template);
+        res.status(200).set({ 'Content-Type': 'text/html' }).end(html);
+      } catch (err) {
+        next(err);
+      }
+    });
+
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(__dirname, 'dist');
     app.use(express.static(distPath));
+    app.get(['/demo', '/demo/'], (_req, res) => {
+      res.sendFile(path.resolve(distPath, 'demo', 'index.html'));
+    });
     app.get('*', (_req, res) => {
       res.sendFile(path.resolve(distPath, 'index.html'));
     });
