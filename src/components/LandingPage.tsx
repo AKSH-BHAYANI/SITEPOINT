@@ -2034,20 +2034,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     </a>
                   </li>
                 ))}
-                <li>
-                  <a
-                    href="/judge"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      window.history.pushState({}, '', '/judge');
-                      window.dispatchEvent(new PopStateEvent('popstate'));
-                    }}
-                    className="group/fl inline-flex items-center gap-1.5 text-[#FB923C] hover:text-[#FDBA74] transition-colors font-medium"
-                  >
-                    <span className="w-1 h-1 rounded-full bg-[#F97316]" />
-                    <span>Judge Preview</span>
-                  </a>
-                </li>
               </ul>
             </div>
 

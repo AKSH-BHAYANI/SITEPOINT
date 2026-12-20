@@ -23,7 +23,7 @@ import { AcceptInvitationView } from './components/AcceptInvitationView.tsx';
 import { LandingPage } from './components/LandingPage.tsx';
 import { SitepointWordmark3D } from './components/SitepointWordmark3D.tsx';
 import { RisingBuilding3D } from './components/RisingBuilding3D.tsx';
-import { JudgePreviewPage } from './components/judge/JudgePreviewPage.tsx';
+import { DemoWorkspace } from './components/DemoWorkspace.tsx';
 import { 
   getSupabaseClient, 
   isSupabaseConfigured, 
@@ -40,11 +40,6 @@ function isSuperAdminPathname(pathname: string): boolean {
   );
 }
 
-function isJudgePathname(pathname: string): boolean {
-  const normalized = pathname.replace(/\/+$/, '') || '/';
-  return normalized === '/judge' || normalized === '/preview' || normalized === '/judge-preview';
-}
-
 export function App() {
   const [authSession, setAuthSession] = useState<AuthSessionState | null>(null);
   const [authMode, setAuthMode] = useState<'overview' | 'signin' | 'request-access'>('overview');
@@ -57,23 +52,19 @@ export function App() {
   const [isSuperAdminRoute, setIsSuperAdminRoute] = useState<boolean>(() =>
     typeof window !== 'undefined' ? isSuperAdminPathname(window.location.pathname) : false
   );
-  const [isJudgeRoute, setIsJudgeRoute] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? isJudgePathname(window.location.pathname) : false
-  );
+  const [isDemoMode, setIsDemoMode] = useState<boolean>(false);
 
   const navigateToPath = useCallback((path: string) => {
     if (typeof window !== 'undefined' && window.location.pathname !== path) {
       window.history.pushState({}, '', path);
     }
     setIsSuperAdminRoute(isSuperAdminPathname(path));
-    setIsJudgeRoute(isJudgePathname(path));
   }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const handlePopState = () => {
       setIsSuperAdminRoute(isSuperAdminPathname(window.location.pathname));
-      setIsJudgeRoute(isJudgePathname(window.location.pathname));
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -339,18 +330,21 @@ export function App() {
     );
   }
 
-  // Dedicated Zero-Login Hackathon Judge Preview Route (/judge or /preview)
-  if (isJudgeRoute) {
+  // One-click isolated sample-data demo mode (launched from the Login screen)
+  if (isDemoMode) {
     return (
       <MotionConfig reducedMotion="user">
-        <JudgePreviewPage
-          onBackToSite={() => {
-            setAuthMode('overview');
-            navigateToPath('/');
-          }}
-          onOpenSignIn={() => {
+        <DemoWorkspace
+          onBackToSignIn={() => {
+            setIsDemoMode(false);
             setAuthMode('signin');
-            navigateToPath('/');
+          }}
+          onBackToHome={() => {
+            setIsDemoMode(false);
+            setAuthMode('overview');
+            if (typeof window !== 'undefined') {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
           }}
         />
       </MotionConfig>
@@ -640,6 +634,7 @@ export function App() {
                       setSuperAdminNotice(null);
                       navigateToPath('/super-admin');
                     }}
+                    onOpenDemo={() => setIsDemoMode(true)}
                     onBackToHome={() => {
                       setAuthMode('overview');
                       if (typeof window !== 'undefined') {

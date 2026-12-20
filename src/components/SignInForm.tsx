@@ -28,6 +28,7 @@ interface SignInFormProps {
   onSwitchToRegister: () => void;
   onOpenSuperAdminLogin?: () => void;
   onBackToHome?: () => void;
+  onOpenDemo?: () => void;
   notice?: string | null;
 }
 
@@ -100,6 +101,7 @@ export const SignInForm: React.FC<SignInFormProps> = ({
   onSwitchToRegister,
   onOpenSuperAdminLogin,
   onBackToHome,
+  onOpenDemo,
   notice,
 }) => {
   const [identifier, setIdentifier] = useState('');
@@ -576,6 +578,28 @@ export const SignInForm: React.FC<SignInFormProps> = ({
                   )}
                 </motion.button>
               </form>
+
+              {onOpenDemo && (
+                <div className="pt-1 space-y-2.5">
+                  <div className="flex items-center gap-3 text-[10px] font-mono uppercase tracking-wider text-[#52525B]">
+                    <span className="h-px flex-1 bg-[#20202A]" />
+                    <span>Or try instantly</span>
+                    <span className="h-px flex-1 bg-[#20202A]" />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onOpenDemo}
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#16120F] hover:bg-[#1E1612] border border-[#F97316]/45 hover:border-[#F97316] text-[#FDBA74] hover:text-white text-xs font-semibold transition-colors cursor-pointer"
+                  >
+                    <Building2 className="w-3.5 h-3.5 text-[#F97316]" />
+                    <span>Explore Live Demo (No Login)</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                  <p className="text-center text-[10px] text-[#71717A]">
+                    Opens sample workspace instantly — no password needed
+                  </p>
+                </div>
+              )}
             </div>
 
             {/* Bottom Footer Row */}
