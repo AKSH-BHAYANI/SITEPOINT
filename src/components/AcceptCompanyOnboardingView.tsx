@@ -158,7 +158,7 @@ export const AcceptCompanyOnboardingView: React.FC<AcceptCompanyOnboardingViewPr
               : isRevoked
               ? 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
               : isUsed
-              ? 'bg-[#EEF2FF] border-[#4F46E5] text-[#6B7280]'
+              ? 'bg-[#FFF7ED] border-[#F97316] text-[#6B7280]'
               : 'bg-[#F6F7F9] border-[#EAECEF] text-[#6B7280]'
           }`}
         >
@@ -192,14 +192,14 @@ export const AcceptCompanyOnboardingView: React.FC<AcceptCompanyOnboardingViewPr
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 rounded-lg bg-[#F6F7F9] hover:bg-[#EEF2FF] border border-[#EAECEF] text-[#111827] text-xs font-semibold transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-[#F6F7F9] hover:bg-[#FFF7ED] border border-[#EAECEF] text-[#111827] text-xs font-semibold transition-colors cursor-pointer"
           >
             Back to Overview
           </button>
           <button
             type="button"
             onClick={onSwitchToSignIn}
-            className="px-4 py-2 rounded-lg bg-[#111827] hover:bg-[#4338CA] text-white text-xs font-bold transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-[#111827] hover:bg-[#EA580C] text-white text-xs font-bold transition-colors cursor-pointer"
           >
             Sign In
           </button>
@@ -214,7 +214,7 @@ export const AcceptCompanyOnboardingView: React.FC<AcceptCompanyOnboardingViewPr
   return (
     <div className="bg-white border border-[#EAECEF] rounded-lg p-6 sm:p-8 max-w-lg mx-auto shadow-xs w-full space-y-6 text-[#111827]">
       <div>
-        <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#EEF2FF] border border-[#C7D2FE] text-[#6B7280] text-[11px] font-semibold mb-2">
+        <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#FFF7ED] border border-[#FED7AA] text-[#6B7280] text-[11px] font-semibold mb-2">
           Approved Organization Setup
         </span>
         <h2 className="text-lg font-extrabold text-[#111827] tracking-tight">
@@ -274,7 +274,7 @@ export const AcceptCompanyOnboardingView: React.FC<AcceptCompanyOnboardingViewPr
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="e.g. Jordan Reyes"
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-[#EAECEF] bg-[#F6F7F9] text-[#111827] focus:outline-none focus:ring-1 focus:ring-[#4F46E5] focus:border-[#6B7280]"
+              className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-[#EAECEF] bg-[#F6F7F9] text-[#111827] focus:outline-none focus:ring-1 focus:ring-[#F97316] focus:border-[#6B7280]"
               required
             />
           </div>
@@ -293,7 +293,7 @@ export const AcceptCompanyOnboardingView: React.FC<AcceptCompanyOnboardingViewPr
               value={phoneNumber}
               onChange={(e) => setPhoneNumber(e.target.value)}
               placeholder="+1 (555) 234-5678"
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-[#EAECEF] bg-[#F6F7F9] text-[#111827] focus:outline-none focus:ring-1 focus:ring-[#4F46E5] focus:border-[#6B7280]"
+              className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-[#EAECEF] bg-[#F6F7F9] text-[#111827] focus:outline-none focus:ring-1 focus:ring-[#F97316] focus:border-[#6B7280]"
             />
           </div>
         </div>
@@ -313,7 +313,7 @@ export const AcceptCompanyOnboardingView: React.FC<AcceptCompanyOnboardingViewPr
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Min. 8 characters"
                 minLength={8}
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-[#EAECEF] bg-[#F6F7F9] text-[#111827] focus:outline-none focus:ring-1 focus:ring-[#4F46E5] focus:border-[#6B7280]"
+                className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-[#EAECEF] bg-[#F6F7F9] text-[#111827] focus:outline-none focus:ring-1 focus:ring-[#F97316] focus:border-[#6B7280]"
                 required
               />
             </div>
@@ -333,7 +333,7 @@ export const AcceptCompanyOnboardingView: React.FC<AcceptCompanyOnboardingViewPr
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Repeat password"
                 minLength={8}
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-[#EAECEF] bg-[#F6F7F9] text-[#111827] focus:outline-none focus:ring-1 focus:ring-[#4F46E5] focus:border-[#6B7280]"
+                className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-[#EAECEF] bg-[#F6F7F9] text-[#111827] focus:outline-none focus:ring-1 focus:ring-[#F97316] focus:border-[#6B7280]"
                 required
               />
             </div>
@@ -343,7 +343,7 @@ export const AcceptCompanyOnboardingView: React.FC<AcceptCompanyOnboardingViewPr
         <button
           type="submit"
           disabled={submitting}
-          className="w-full mt-2 inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#111827] hover:bg-[#4338CA] text-white font-bold text-xs shadow-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          className="w-full mt-2 inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#111827] hover:bg-[#EA580C] text-white font-bold text-xs shadow-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
           {submitting ? (
             <>

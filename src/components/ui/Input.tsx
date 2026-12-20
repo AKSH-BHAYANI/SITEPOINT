@@ -55,7 +55,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             } ${rightIcon ? 'pr-9' : 'pr-3'} py-2 ${
               error
                 ? 'border-[#FCA5A5] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]'
-                : 'border-[#E5E7EB] hover:border-[#94A3B8] focus:border-[#4F46E5] focus:ring-1 focus:ring-[#4F46E5]'
+                : 'border-[#E5E7EB] hover:border-[#94A3B8] focus:border-[#F97316] focus:ring-1 focus:ring-[#F97316]'
             } focus:outline-hidden ${className}`}
             {...props}
           />

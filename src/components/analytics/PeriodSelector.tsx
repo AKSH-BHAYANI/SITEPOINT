@@ -57,18 +57,19 @@ export const PeriodSelector: React.FC<PeriodSelectorProps> = ({
               key={p.key}
               type="button"
               disabled={disabled}
+              data-active={isActive ? 'true' : 'false'}
               onClick={() => handlePeriodClick(p.key)}
-              className={`relative px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer whitespace-nowrap text-xs active:scale-[0.97] ${
+              className={`sp-no-hover sp-nav-pill relative px-3 py-1.5 rounded-lg font-medium cursor-pointer whitespace-nowrap text-xs group ${
                 isActive
                   ? 'text-white font-semibold'
-                  : 'text-[#6B7280] hover:text-[#111827] hover:bg-white'
+                  : 'text-[#6B7280]'
               } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
               {isActive && (
                 <motion.span
                   layoutId="period-active-pill"
                   transition={{ type: 'spring', stiffness: 500, damping: 38 }}
-                  className="absolute inset-0 rounded-lg bg-[#4F46E5] shadow-2xs"
+                  className="sp-active-pill absolute inset-0 rounded-lg bg-[#F97316] border border-[#F97316] shadow-2xs transition-[border-color,box-shadow,filter] duration-150"
                   aria-hidden="true"
                 />
               )}
@@ -97,7 +98,7 @@ export const PeriodSelector: React.FC<PeriodSelectorProps> = ({
             >
             <div className="flex items-center justify-between border-b border-[#EAECEF] pb-3">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] flex items-center justify-center text-[#6B7280]">
+                <div className="w-7 h-7 rounded-lg bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center text-[#6B7280]">
                   <Calendar className="w-3.5 h-3.5" />
                 </div>
                 <h3 className="text-sm font-extrabold text-[#111827]">Custom Date Range</h3>
@@ -147,7 +148,7 @@ export const PeriodSelector: React.FC<PeriodSelectorProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold bg-[#111827] hover:bg-[#4338CA] text-white shadow-2xs cursor-pointer"
+                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold bg-[#111827] hover:bg-[#EA580C] text-white shadow-2xs cursor-pointer"
                 >
                   <Check className="w-3.5 h-3.5" />
                   <span>Apply Filter</span>

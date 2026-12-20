@@ -53,7 +53,7 @@ export const IssueAlertsList: React.FC<IssueAlertsListProps> = ({
 
       {/* Critical Issues Feed */}
       {issues.length === 0 ? (
-        <div className="p-6 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] text-center text-xs text-[#6B7280] flex items-center justify-center gap-2 font-medium">
+        <div className="p-6 rounded-lg bg-[#FFF7ED] border border-[#FED7AA] text-center text-xs text-[#6B7280] flex items-center justify-center gap-2 font-medium">
           <ShieldAlert className="w-4 h-4 text-[#6B7280]" />
           <span>Zero critical operational anomalies detected. All site workstreams and assets are on schedule.</span>
         </div>
@@ -66,7 +66,7 @@ export const IssueAlertsList: React.FC<IssueAlertsListProps> = ({
             const borderClass = isCritical
               ? 'border-[#FECACA] bg-[#FEF2F2]'
               : isWarning
-              ? 'border-[#4F46E5] bg-[#F6F7F9]'
+              ? 'border-[#F97316] bg-[#F6F7F9]'
               : 'border-[#EAECEF] bg-white';
 
             return (
@@ -97,7 +97,7 @@ export const IssueAlertsList: React.FC<IssueAlertsListProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigateTab(issue.linkTab)}
-                    className="self-start sm:self-center flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-[#111827] hover:bg-[#4338CA] shadow-2xs transition-all cursor-pointer whitespace-nowrap"
+                    className="self-start sm:self-center flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-[#111827] hover:bg-[#EA580C] shadow-2xs transition-all cursor-pointer whitespace-nowrap"
                   >
                     <span>{issue.actionText}</span>
                     <ArrowRight className="w-3 h-3 text-white" />

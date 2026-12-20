@@ -309,7 +309,7 @@ export const EquipmentRegisterTab: React.FC<EquipmentRegisterTabProps> = ({
                           <button
                             onClick={() => setTransferringEquipment(e)}
                             title="Mobilize to another site"
-                            className="p-1 rounded text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors cursor-pointer"
+                            className="p-1 rounded text-slate-400 hover:text-orange-500 hover:bg-orange-50 transition-colors cursor-pointer"
                           >
                             <ArrowRightLeft className="w-4 h-4" />
                           </button>

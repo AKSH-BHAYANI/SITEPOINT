@@ -63,7 +63,7 @@ const AUDIT_ACTION_STYLE: Record<string, string> = {
   COMPANY_SUSPENDED: 'bg-[#FDF6EC] border-[#F3D9B1] text-[#8E5B15]',
   COMPANY_ARCHIVED: 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]',
   COMPANY_REACTIVATED: 'bg-[#ECF7F0] border-[#B9DFC5] text-[#26633D]',
-  COMPANY_RESTORED: 'bg-[#EEF2FF] border-[#4F46E5] text-[#111827]',
+  COMPANY_RESTORED: 'bg-[#FFF7ED] border-[#F97316] text-[#111827]',
 };
 
 interface PendingTransition {
@@ -344,7 +344,7 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
                 fetchCompanies(statusFilter, appliedSearch);
                 if (selectedId) fetchCompanyDetail(selectedId);
               }}
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#F6F7F9] hover:bg-[#EEF2FF] border border-[#EAECEF] text-[#111827] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#F6F7F9] hover:bg-[#FFF7ED] border border-[#EAECEF] text-[#111827] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
@@ -359,11 +359,12 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
               <button
                 key={tab.key}
                 type="button"
+                data-solid-active={isActive ? 'true' : 'false'}
                 onClick={() => setStatusFilter(tab.key)}
-                className={`inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`sp-no-hover sp-nav-pill inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
                   isActive
-                    ? 'bg-[#4F46E5] text-white'
-                    : 'bg-[#F6F7F9] hover:bg-[#EEF2FF] text-[#111827] border border-[#EAECEF]'
+                    ? 'bg-[#F97316] text-white'
+                    : 'bg-[#F6F7F9] text-[#111827] border border-[#EAECEF]'
                 }`}
               >
                 <span>{tab.label}</span>
@@ -411,7 +412,7 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
             <div className="divide-y divide-[#EAECEF]">
               {[0, 1, 2].map((idx) => (
                 <div key={idx} className="p-4 animate-pulse space-y-2">
-                  <div className="h-4 w-48 bg-[#EEF2FF] rounded" />
+                  <div className="h-4 w-48 bg-[#FFF7ED] rounded" />
                   <div className="h-3 w-64 bg-[#F6F7F9] rounded" />
                 </div>
               ))}
@@ -434,7 +435,7 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
                     type="button"
                     onClick={() => setSelectedId(company.id)}
                     className={`w-full text-left p-4 transition-colors cursor-pointer ${
-                      isSelected ? 'bg-[#EEF2FF]/60' : 'hover:bg-[#F6F7F9]'
+                      isSelected ? 'bg-[#FFF7ED]/60' : 'hover:bg-[#F6F7F9]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -656,7 +657,7 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
                         type="button"
                         disabled={actionBusy}
                         onClick={() => openTransitionDialog('active')}
-                        className="flex-1 inline-flex items-center justify-center space-x-1.5 px-3.5 py-2 rounded-lg bg-[#111827] hover:bg-[#4338CA] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                        className="flex-1 inline-flex items-center justify-center space-x-1.5 px-3.5 py-2 rounded-lg bg-[#111827] hover:bg-[#EA580C] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>Reactivate Company</span>
@@ -679,7 +680,7 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
                         type="button"
                         disabled={actionBusy}
                         onClick={() => openTransitionDialog('active')}
-                        className="w-full inline-flex items-center justify-center space-x-1.5 px-3.5 py-2 rounded-lg bg-[#111827] hover:bg-[#4338CA] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+                        className="w-full inline-flex items-center justify-center space-x-1.5 px-3.5 py-2 rounded-lg bg-[#111827] hover:bg-[#EA580C] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                         <span>Restore to Active</span>
@@ -712,7 +713,7 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
                         ? 'bg-[#FEF2F2] border-[#FECACA]'
                         : pendingTransition.tone === 'warning'
                         ? 'bg-[#FDF6EC] border-[#F3D9B1]'
-                        : 'bg-[#EEF2FF] border-[#4F46E5]'
+                        : 'bg-[#FFF7ED] border-[#F97316]'
                     }`}
                   >
                     <div>
@@ -777,7 +778,7 @@ export const CompanyManagementPanel: React.FC<CompanyManagementPanelProps> = ({ 
                             ? 'bg-[#B91C1C] hover:bg-[#A63A23]'
                             : pendingTransition.tone === 'warning'
                             ? 'bg-[#8E5B15] hover:bg-[#734910]'
-                            : 'bg-[#111827] hover:bg-[#4338CA]'
+                            : 'bg-[#111827] hover:bg-[#EA580C]'
                         }`}
                       >
                         {actionBusy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}

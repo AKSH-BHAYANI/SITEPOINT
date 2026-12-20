@@ -235,14 +235,14 @@ export const WorkforceRosterTab: React.FC<WorkforceRosterTabProps> = ({
           <span className="text-[11px] text-emerald-600">Currently active</span>
         </div>
 
-        <div className="bg-indigo-50/60 border border-indigo-200 rounded-lg p-3 shadow-2xs">
-          <span className="text-[10px] font-bold text-indigo-700 uppercase tracking-wider block">
+        <div className="bg-orange-50/60 border border-orange-200 rounded-lg p-3 shadow-2xs">
+          <span className="text-[10px] font-bold text-orange-600 uppercase tracking-wider block">
             Assigned to Sites
           </span>
-          <span className="text-xl font-extrabold text-indigo-900 tabular-nums block mt-0.5">
+          <span className="text-xl font-extrabold text-orange-900 tabular-nums block mt-0.5">
             {assignedCount}
           </span>
-          <span className="text-[11px] text-indigo-700">Placed on active jobsites</span>
+          <span className="text-[11px] text-orange-600">Placed on active jobsites</span>
         </div>
 
         <div className="bg-amber-50/60 border border-amber-200 rounded-lg p-3 shadow-2xs">

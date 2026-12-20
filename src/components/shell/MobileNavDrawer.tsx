@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from 'motion/react';
 import { SitepointWordmark3D } from '../SitepointWordmark3D.tsx';
 import { 
   X, 
-  Building, 
   Building2, 
   CheckSquare, 
   Boxes, 
@@ -138,7 +137,6 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
       id: 'notifications' as WorkspaceTab,
       label: 'Notifications',
       icon: <Bell className="w-4 h-4 shrink-0" />,
-      badge: '3',
     },
   ];
 
@@ -204,7 +202,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
         {/* Organization Banner */}
         <div className="p-3 mx-3 mt-3 rounded-lg bg-[#F6F7F9] border border-[#EAECEF]">
           <div className="flex items-center space-x-2">
-            <div className="w-7 h-7 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] flex items-center justify-center text-[#6B7280] shrink-0">
+            <div className="w-7 h-7 rounded-lg bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center text-[#6B7280] shrink-0">
               <Building2 className="w-3.5 h-3.5" />
             </div>
             <div className="overflow-hidden flex-1">
@@ -230,22 +228,19 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
             return (
               <button
                 key={`${item.id}-${item.label}`}
+                type="button"
                 onClick={() => handleItemClick(item.id!)}
-                className={`w-full flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                data-solid-active={isActive ? 'true' : 'false'}
+                className={`sp-no-hover sp-nav-pill w-full flex items-center space-x-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold cursor-pointer ${
                   isActive
-                    ? 'bg-[#4F46E5] text-white font-semibold shadow-2xs'
-                    : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
+                    ? 'bg-[#FFF7ED] dark:bg-[#F97316]/18 text-[#111827] dark:text-[#F4F4F5] border border-[#FED7AA] dark:border-[#F97316]/50'
+                    : 'text-[#6B7280]'
                 }`}
               >
-                <span className={isActive ? 'text-white' : 'text-[#6B7280]'}>
+                <span className={isActive ? 'text-[#EA580C] dark:text-[#FB923C]' : 'text-[#6B7280]'}>
                   {item.icon}
                 </span>
                 <span className="flex-1 text-left truncate">{item.label}</span>
-                {item.badge && (
-                  <span className="px-1.5 py-0.2 rounded-full bg-[#FECACA] text-[#111827] font-bold text-[10px]">
-                    {item.badge}
-                  </span>
-                )}
               </button>
             );
           })}
@@ -255,7 +250,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
         <div className="p-4 border-t border-[#EAECEF] bg-[#F6F7F9] shrink-0 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2.5 overflow-hidden">
-              <div className="w-8 h-8 rounded-full bg-[#4F46E5] text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-2xs">
+              <div className="w-8 h-8 rounded-full bg-[#F97316] text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-xs">
                 {userInitials}
               </div>
               <div className="overflow-hidden">
@@ -264,17 +259,18 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
               </div>
             </div>
 
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE]">
+            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#FFF7ED] text-[#F97316] border border-[#FED7AA]">
               {roleLabel}
             </span>
           </div>
 
           <button
+            type="button"
             onClick={() => {
               onClose();
               onSignOut();
             }}
-            className="w-full flex items-center justify-center space-x-2 px-3 py-2 rounded-lg bg-white hover:bg-[#FEF2F2] text-[#B91C1C] border border-[#EAECEF] text-xs font-semibold transition-colors cursor-pointer shadow-2xs"
+            className="sp-btn-danger w-full flex items-center justify-center space-x-2 px-3 py-2 rounded-lg bg-white hover:bg-[#FEF2F2] text-[#B91C1C] border border-[#EAECEF] text-xs font-semibold transition-colors cursor-pointer shadow-2xs"
           >
             <LogOut className="w-4 h-4" />
             <span>Sign Out</span>

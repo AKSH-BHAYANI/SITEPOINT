@@ -24,7 +24,7 @@ export const MasterRecoveryCodeModal: React.FC<MasterRecoveryCodeModalProps> = (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#111827]/50 backdrop-blur-xs">
       <div className="bg-white rounded-lg shadow-2xl border border-[#EAECEF] max-w-lg w-full p-6 sm:p-8 animate-in fade-in zoom-in-95 duration-200 text-[#111827]">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 rounded-lg bg-[#F6F7F9] border border-[#4F46E5] flex items-center justify-center text-[#6B7280] shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-[#F6F7F9] border border-[#F97316] flex items-center justify-center text-[#6B7280] shrink-0">
             <KeyRound className="w-5 h-5" />
           </div>
           <div>
@@ -62,12 +62,12 @@ export const MasterRecoveryCodeModal: React.FC<MasterRecoveryCodeModalProps> = (
             <button
               type="button"
               onClick={handleCopy}
-              className="px-3.5 py-2.5 rounded-lg bg-[#111827] hover:bg-[#4338CA] text-white text-xs font-semibold flex items-center space-x-1.5 transition-colors cursor-pointer"
+              className="px-3.5 py-2.5 rounded-lg bg-[#111827] hover:bg-[#EA580C] text-white text-xs font-semibold flex items-center space-x-1.5 transition-colors cursor-pointer"
             >
               {copied ? (
                 <>
-                  <Check className="w-4 h-4 text-[#4F46E5]" />
-                  <span className="text-[#4F46E5]">Copied</span>
+                  <Check className="w-4 h-4 text-[#F97316]" />
+                  <span className="text-[#F97316]">Copied</span>
                 </>
               ) : (
                 <>
@@ -109,7 +109,7 @@ export const MasterRecoveryCodeModal: React.FC<MasterRecoveryCodeModalProps> = (
           type="button"
           disabled={!confirmedBackup}
           onClick={onAcknowledge}
-          className="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#111827] hover:bg-[#4338CA] text-white font-bold text-xs shadow-md transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          className="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#111827] hover:bg-[#EA580C] text-white font-bold text-xs shadow-md transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
           <span>Continue to Workspace</span>
           <ArrowRight className="w-4 h-4" />

@@ -191,7 +191,7 @@ export const AnalyticsManager: React.FC<AnalyticsManagerProps> = ({
       {/* PERSPECTIVE & SCOPE SELECTOR BAR */}
       <div className="p-4 rounded-lg bg-white border border-[#EAECEF] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
         <div className="flex items-center space-x-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] flex items-center justify-center text-[#6B7280]">
+          <div className="w-8 h-8 rounded-lg bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center text-[#6B7280]">
             <BarChart3 className="w-4 h-4" />
           </div>
           <div>
@@ -210,11 +210,12 @@ export const AnalyticsManager: React.FC<AnalyticsManagerProps> = ({
             <div className="flex items-center gap-1 bg-[#F6F7F9] p-1 rounded-lg border border-[#EAECEF]">
               <button
                 type="button"
+                data-solid-active={viewMode === 'company' ? 'true' : 'false'}
                 onClick={() => setViewMode('company')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                className={`sp-no-hover sp-nav-pill flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
                   viewMode === 'company'
-                    ? 'bg-[#4F46E5] text-white font-semibold shadow-2xs'
-                    : 'text-[#6B7280] hover:text-[#111827]'
+                    ? 'bg-[#F97316] text-white font-semibold shadow-2xs'
+                    : 'text-[#6B7280]'
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
@@ -223,11 +224,12 @@ export const AnalyticsManager: React.FC<AnalyticsManagerProps> = ({
 
               <button
                 type="button"
+                data-solid-active={viewMode === 'site' ? 'true' : 'false'}
                 onClick={() => setViewMode('site')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                className={`sp-no-hover sp-nav-pill flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
                   viewMode === 'site'
-                    ? 'bg-[#4F46E5] text-white font-semibold shadow-2xs'
-                    : 'text-[#6B7280] hover:text-[#111827]'
+                    ? 'bg-[#F97316] text-white font-semibold shadow-2xs'
+                    : 'text-[#6B7280]'
                 }`}
               >
                 <Building2 className="w-3.5 h-3.5" />
@@ -328,7 +330,7 @@ export const AnalyticsManager: React.FC<AnalyticsManagerProps> = ({
           {isBoss && onNavigateTab && (
             <button
               onClick={() => onNavigateTab('sites')}
-              className="mt-2 px-4 py-2 rounded-lg bg-[#111827] hover:bg-[#4338CA] text-white text-xs font-bold cursor-pointer shadow-2xs"
+              className="mt-2 px-4 py-2 rounded-lg bg-[#111827] hover:bg-[#EA580C] text-white text-xs font-bold cursor-pointer shadow-2xs"
             >
               Go to Sites Management
             </button>

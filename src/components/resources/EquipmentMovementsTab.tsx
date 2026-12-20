@@ -193,10 +193,10 @@ export const EquipmentMovementsTab: React.FC<EquipmentMovementsTabProps> = ({
           <span className="text-[11px] text-slate-500">Logged mobilizations</span>
         </div>
 
-        <div className="bg-indigo-50/60 border border-indigo-200 rounded-lg p-3 shadow-2xs">
-          <span className="text-[10px] font-bold text-indigo-700 uppercase tracking-wider block">Site Transfers</span>
-          <span className="text-xl font-extrabold text-indigo-900 tabular-nums block mt-0.5">{siteTransferCount}</span>
-          <span className="text-[11px] text-indigo-700">Between jobsites</span>
+        <div className="bg-orange-50/60 border border-orange-200 rounded-lg p-3 shadow-2xs">
+          <span className="text-[10px] font-bold text-orange-600 uppercase tracking-wider block">Site Transfers</span>
+          <span className="text-xl font-extrabold text-orange-900 tabular-nums block mt-0.5">{siteTransferCount}</span>
+          <span className="text-[11px] text-orange-600">Between jobsites</span>
         </div>
 
         <div className="bg-emerald-50/60 border border-emerald-200 rounded-lg p-3 shadow-2xs">
@@ -284,7 +284,7 @@ export const EquipmentMovementsTab: React.FC<EquipmentMovementsTabProps> = ({
                             Return to Depot
                           </span>
                         ) : (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-orange-50 text-orange-600 border border-orange-200">
                             Site Transfer
                           </span>
                         )}
@@ -308,7 +308,7 @@ export const EquipmentMovementsTab: React.FC<EquipmentMovementsTabProps> = ({
                           <span className="inline-flex items-center space-x-1 text-slate-900">
                             {m.toSiteName ? (
                               <>
-                                <Building2 className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                                <Building2 className="w-3.5 h-3.5 text-orange-500 shrink-0" />
                                 <span className="font-semibold">{m.toSiteName}</span>
                               </>
                             ) : (

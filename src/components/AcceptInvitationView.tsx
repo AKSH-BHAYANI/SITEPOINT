@@ -168,7 +168,7 @@ export const AcceptInvitationView: React.FC<AcceptInvitationViewProps> = ({
         </div>
         <button
           onClick={onSwitchToSignIn}
-          className="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#111827] hover:bg-[#4338CA] text-white font-bold text-xs transition-colors cursor-pointer"
+          className="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#111827] hover:bg-[#EA580C] text-white font-bold text-xs transition-colors cursor-pointer"
         >
           <span>Proceed to Sign In</span>
           <ArrowRight className="w-4 h-4" />
@@ -230,7 +230,7 @@ export const AcceptInvitationView: React.FC<AcceptInvitationViewProps> = ({
   return (
     <div className="bg-white border border-[#EAECEF] rounded-lg p-6 sm:p-8 max-w-lg mx-auto shadow-xl w-full space-y-6 text-[#111827]">
       <div>
-        <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-md bg-[#F6F7F9] border border-[#4F46E5] text-[#6B7280] text-[11px] font-semibold mb-2">
+        <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-md bg-[#F6F7F9] border border-[#F97316] text-[#6B7280] text-[11px] font-semibold mb-2">
           <span>Organization Onboarding</span>
         </div>
         <h2 className="text-xl font-extrabold text-[#111827] tracking-tight">Accept Team Invitation</h2>
@@ -343,7 +343,7 @@ export const AcceptInvitationView: React.FC<AcceptInvitationViewProps> = ({
         <button
           type="submit"
           disabled={submitting}
-          className="w-full mt-2 inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#111827] hover:bg-[#4338CA] active:bg-[#4338CA] text-white font-bold text-xs shadow-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          className="w-full mt-2 inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#111827] hover:bg-[#EA580C] active:bg-[#EA580C] text-white font-bold text-xs shadow-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
           {submitting ? (
             <>

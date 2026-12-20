@@ -286,7 +286,7 @@ export const CompanyAnalyticsDashboard: React.FC<CompanyAnalyticsDashboardProps>
                               e.stopPropagation();
                               onSelectSite(sc.siteId);
                             }}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-[#111827] hover:bg-[#4338CA] shadow-2xs transition-all cursor-pointer"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-[#111827] hover:bg-[#EA580C] shadow-2xs transition-all cursor-pointer"
                           >
                             <span>Inspect</span>
                             <ArrowRight className="w-3.5 h-3.5 text-white" />

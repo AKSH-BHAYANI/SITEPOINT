@@ -22,6 +22,7 @@ import { UnconfiguredNotice } from './components/UnconfiguredNotice.tsx';
 import { AcceptInvitationView } from './components/AcceptInvitationView.tsx';
 import { LandingPage } from './components/LandingPage.tsx';
 import { SitepointWordmark3D } from './components/SitepointWordmark3D.tsx';
+import { RisingBuilding3D } from './components/RisingBuilding3D.tsx';
 import { 
   getSupabaseClient, 
   isSupabaseConfigured, 
@@ -385,7 +386,7 @@ export function App() {
             <button
               type="button"
               onClick={handleSignOut}
-              className="px-4 py-2 rounded-lg bg-[#111827] hover:bg-[#4338CA] text-white text-xs font-bold cursor-pointer transition-all active:scale-[0.97]"
+              className="px-4 py-2 rounded-lg bg-[#111827] hover:bg-[#EA580C] text-white text-xs font-bold cursor-pointer transition-all active:scale-[0.97]"
             >
               Sign Out
             </button>
@@ -476,7 +477,7 @@ export function App() {
                     if (verified) setAuthSession(verified);
                   }
                 }}
-                className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-lg bg-[#F6F7F9] hover:bg-[#EEF2FF] border border-[#EAECEF] text-[#111827] text-xs font-semibold cursor-pointer whitespace-nowrap transition-all active:scale-[0.97]"
+                className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-lg bg-[#F6F7F9] hover:bg-[#FFF7ED] border border-[#EAECEF] text-[#111827] text-xs font-semibold cursor-pointer whitespace-nowrap transition-all active:scale-[0.97]"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Check Status</span>
@@ -484,7 +485,7 @@ export function App() {
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="px-4 py-2 rounded-lg bg-[#111827] hover:bg-[#4338CA] text-white text-xs font-bold cursor-pointer whitespace-nowrap transition-all active:scale-[0.97]"
+                className="px-4 py-2 rounded-lg bg-[#111827] hover:bg-[#EA580C] text-white text-xs font-bold cursor-pointer whitespace-nowrap transition-all active:scale-[0.97]"
               >
                 Sign Out
               </button>
@@ -569,6 +570,78 @@ export function App() {
             }}
           />
         </main>
+      ) : !onboardingToken && !invitationToken && (authMode === 'signin' || authMode === 'request-access') ? (
+        <main className="relative flex-1 w-full overflow-hidden flex items-center justify-center min-h-[calc(100vh-4rem)]">
+          {/* Full-bleed interactive 3D rising construction skyscraper backdrop */}
+          <div className="absolute inset-0 z-0">
+            <RisingBuilding3D showControls={false} />
+          </div>
+          {/* Directional obsidian scrims for crisp contrast while keeping 3D crane & tower visible */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-[#09090B]/92 via-[#09090B]/68 to-[#09090B]/74"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-32 z-[1] bg-gradient-to-t from-[#09090B] to-transparent"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-20 z-[1] bg-gradient-to-b from-[#09090B]/75 to-transparent"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(to_right,rgba(249,115,22,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_88%)]"
+          />
+
+          <div className="relative z-10 w-full pointer-events-none [&>*]:pointer-events-auto">
+            <AnimatePresence mode="wait">
+              {authMode === 'signin' ? (
+                <motion.div
+                  key="auth-signin"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <SignInForm
+                    onSuccess={handleSignInSuccess}
+                    onSwitchToRegister={() => setAuthMode('request-access')}
+                    onOpenSuperAdminLogin={() => {
+                      setSuperAdminNotice(null);
+                      navigateToPath('/super-admin');
+                    }}
+                    onBackToHome={() => {
+                      setAuthMode('overview');
+                      if (typeof window !== 'undefined') {
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }
+                    }}
+                    notice={authNotice}
+                  />
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="auth-request-access"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <CompanyAccessRequestForm
+                    onSwitchToSignIn={() => setAuthMode('signin')}
+                    onBackToOverview={() => {
+                      setAuthMode('overview');
+                      if (typeof window !== 'undefined') {
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }
+                    }}
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </main>
       ) : (
         <>
           <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-14 flex flex-col justify-center">
@@ -587,68 +660,33 @@ export function App() {
                   setAuthMode('signin');
                 }}
               />
-            ) : invitationToken ? (
-              <AcceptInvitationView
-                token={invitationToken}
-                onSuccess={(token) => {
-                  setInvitationToken(null);
-                  clearUrlQueryParams();
-                  if (token) {
-                    fetchAuthMe(token).then((session) => {
-                      if (session) setAuthSession(session);
-                    });
-                  } else {
-                    setAuthMode('signin');
-                  }
-                }}
-                onCancel={() => {
-                  setInvitationToken(null);
-                  clearUrlQueryParams();
-                  setAuthMode('overview');
-                }}
-                onSwitchToSignIn={() => {
-                  setInvitationToken(null);
-                  clearUrlQueryParams();
-                  setAuthMode('signin');
-                }}
-              />
             ) : (
-              <AnimatePresence mode="wait">
-                {authMode === 'signin' && (
-                  <motion.div
-                    key="auth-signin"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                  >
-                    <SignInForm
-                      onSuccess={handleSignInSuccess}
-                      onSwitchToRegister={() => setAuthMode('request-access')}
-                      onOpenSuperAdminLogin={() => {
-                        setSuperAdminNotice(null);
-                        navigateToPath('/super-admin');
-                      }}
-                      notice={authNotice}
-                    />
-                  </motion.div>
-                )}
-
-                {authMode === 'request-access' && (
-                  <motion.div
-                    key="auth-request-access"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                  >
-                    <CompanyAccessRequestForm
-                      onSwitchToSignIn={() => setAuthMode('signin')}
-                      onBackToOverview={() => setAuthMode('overview')}
-                    />
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              invitationToken && (
+                <AcceptInvitationView
+                  token={invitationToken}
+                  onSuccess={(token) => {
+                    setInvitationToken(null);
+                    clearUrlQueryParams();
+                    if (token) {
+                      fetchAuthMe(token).then((session) => {
+                        if (session) setAuthSession(session);
+                      });
+                    } else {
+                      setAuthMode('signin');
+                    }
+                  }}
+                  onCancel={() => {
+                    setInvitationToken(null);
+                    clearUrlQueryParams();
+                    setAuthMode('overview');
+                  }}
+                  onSwitchToSignIn={() => {
+                    setInvitationToken(null);
+                    clearUrlQueryParams();
+                    setAuthMode('signin');
+                  }}
+                />
+              )
             )}
           </main>
 

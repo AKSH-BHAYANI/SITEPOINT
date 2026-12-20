@@ -246,6 +246,7 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
               else if (tab === 'materials') handleSelectTab('materials');
               else if (tab === 'resources') handleSelectTab('resources');
               else if (tab === 'sites') handleSelectTab('sites');
+              else if (tab === 'reports') handleSelectTab('reports');
               else if (tab === 'analytics') handleSelectTab('analytics');
               else if (tab === 'invitations') handleSelectTab('invitations');
             }}
@@ -337,7 +338,7 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
               title="Company & Security Governance"
               description="Active tenant profile, cryptographic session credentials, and multi-tenant row-level security controls."
               badge={
-                <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE] text-xs font-semibold">
+                <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full bg-[#FFF7ED] text-[#F97316] border border-[#FED7AA] text-xs font-semibold">
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#6B7280]" />
                   <span>Live Tenant Enforced</span>
                 </span>
@@ -359,7 +360,7 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
                       <p className="text-xs text-[#6B7280]">Authenticated crew profile and company binding</p>
                     </div>
                   </div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE]">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFF7ED] text-[#F97316] border border-[#FED7AA]">
                     {currentRole.replace('_', ' ').toUpperCase()}
                   </span>
                 </div>
@@ -424,7 +425,7 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
               <div className="rounded-lg bg-white border border-[#EAECEF] p-5 shadow-2xs space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-[#EAECEF]">
                   <div className="flex items-center space-x-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] flex items-center justify-center text-[#6B7280]">
+                    <div className="w-8 h-8 rounded-lg bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center text-[#6B7280]">
                       <ShieldCheck className="w-4 h-4" />
                     </div>
                     <div>
@@ -432,7 +433,7 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
                       <p className="text-xs text-[#6B7280]">PostgreSQL row-level isolation & cryptographic constraints</p>
                     </div>
                   </div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE]">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFF7ED] text-[#F97316] border border-[#FED7AA]">
                     ENFORCED
                   </span>
                 </div>
@@ -485,13 +486,13 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
             <div className="rounded-lg bg-white border border-[#EAECEF] p-5 shadow-2xs space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-[#EAECEF] gap-3">
                 <div className="flex items-center space-x-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] flex items-center justify-center text-[#6B7280]">
+                  <div className="w-8 h-8 rounded-lg bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center text-[#6B7280]">
                     <Database className="w-4 h-4" />
                   </div>
                   <div>
                     <div className="flex items-center space-x-2">
                       <h3 className="text-sm font-extrabold text-[#111827]">Cloudflare R2 Evidence Vault</h3>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE]">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFF7ED] text-[#F97316] border border-[#FED7AA]">
                         EVIDENCE_BUCKET
                       </span>
                     </div>
@@ -503,13 +504,13 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
                   <button
                     onClick={fetchStorageUsage}
                     disabled={storageLoading}
-                    className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-[#EAECEF] bg-[#F6F7F9] hover:bg-[#EEF2FF] text-[#6B7280] text-xs font-semibold cursor-pointer transition-colors disabled:opacity-50"
+                    className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-[#EAECEF] bg-[#F6F7F9] hover:bg-[#FFF7ED] text-[#6B7280] text-xs font-semibold cursor-pointer transition-colors disabled:opacity-50"
                     title="Refresh storage metrics"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${storageLoading ? 'animate-spin' : ''}`} />
                     <span>{storageLoading ? 'Refreshing...' : 'Refresh Quota'}</span>
                   </button>
-                  <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE]">
+                  <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#FFF7ED] text-[#F97316] border border-[#FED7AA]">
                     AES-256 ENCRYPTED
                   </span>
                 </div>

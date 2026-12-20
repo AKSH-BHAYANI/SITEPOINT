@@ -160,18 +160,20 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
           return (
             <button
               key={tab.id}
+              type="button"
+              data-active={isActive ? 'true' : 'false'}
               onClick={() => handleTabChange(tab.id)}
-              className={`relative flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer active:scale-[0.98] ${
+              className={`sp-no-hover sp-nav-pill relative flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg cursor-pointer group ${
                 isActive
                   ? 'text-white font-semibold'
-                  : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
+                  : 'text-[#6B7280]'
               }`}
             >
               {isActive && (
                 <motion.span
                   layoutId="resource-subtab-pill"
                   transition={{ type: 'spring', stiffness: 480, damping: 36 }}
-                  className="absolute inset-0 rounded-lg bg-[#4F46E5] shadow-2xs"
+                  className="sp-active-pill absolute inset-0 rounded-lg bg-[#F97316] border border-[#F97316] shadow-2xs transition-[border-color,box-shadow,filter] duration-150"
                   aria-hidden="true"
                 />
               )}

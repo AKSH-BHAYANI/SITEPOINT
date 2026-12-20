@@ -138,15 +138,15 @@ export const NotificationsManager: React.FC<NotificationsManagerProps> = ({ onNa
   const getEventBadge = (n: AppNotification) => {
     switch (n.eventType) {
       case 'TRANSFER_DISPATCHED':
-        return { label: 'Transfer Dispatched', icon: <Truck className="w-3.5 h-3.5 text-[#6B7280]" />, bg: 'bg-[#EEF2FF] text-[#6B7280] border-[#4F46E5]' };
+        return { label: 'Transfer Dispatched', icon: <Truck className="w-3.5 h-3.5 text-[#6B7280]" />, bg: 'bg-[#FFF7ED] text-[#6B7280] border-[#F97316]' };
       case 'TRANSFER_RECEIVED':
-        return { label: 'Transfer Received', icon: <Package className="w-3.5 h-3.5 text-[#6B7280]" />, bg: 'bg-[#EEF2FF] text-[#6B7280] border-[#4F46E5]' };
+        return { label: 'Transfer Received', icon: <Package className="w-3.5 h-3.5 text-[#6B7280]" />, bg: 'bg-[#FFF7ED] text-[#6B7280] border-[#F97316]' };
       case 'TRANSFER_CANCELLED':
         return { label: 'Transfer Cancelled', icon: <AlertTriangle className="w-3.5 h-3.5 text-[#B91C1C]" />, bg: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]' };
       case 'REQUEST_SUBMITTED':
-        return { label: 'Material Request', icon: <Package className="w-3.5 h-3.5 text-[#6B7280]" />, bg: 'bg-[#EEF2FF] text-[#6B7280] border-[#4F46E5]' };
+        return { label: 'Material Request', icon: <Package className="w-3.5 h-3.5 text-[#6B7280]" />, bg: 'bg-[#FFF7ED] text-[#6B7280] border-[#F97316]' };
       case 'REQUEST_APPROVED':
-        return { label: 'Request Approved', icon: <CheckSquare className="w-3.5 h-3.5 text-[#6B7280]" />, bg: 'bg-[#EEF2FF] text-[#6B7280] border-[#4F46E5]' };
+        return { label: 'Request Approved', icon: <CheckSquare className="w-3.5 h-3.5 text-[#6B7280]" />, bg: 'bg-[#FFF7ED] text-[#6B7280] border-[#F97316]' };
       case 'REQUEST_REJECTED':
         return { label: 'Request Rejected', icon: <AlertTriangle className="w-3.5 h-3.5 text-[#B91C1C]" />, bg: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]' };
       case 'EQUIPMENT_MAINTENANCE_LOGGED':
@@ -217,31 +217,36 @@ export const NotificationsManager: React.FC<NotificationsManagerProps> = ({ onNa
         <div className="flex items-center space-x-2 shrink-0">
           <div className="flex items-center space-x-1 bg-[#F6F7F9] p-0.5 rounded-lg border border-[#EAECEF] text-xs">
             <button
+              type="button"
+              data-solid-active={filter === 'all' ? 'true' : 'false'}
               onClick={() => setFilter('all')}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
+              className={`sp-no-hover sp-nav-pill px-3 py-1.5 rounded-lg font-medium cursor-pointer ${
                 filter === 'all'
-                  ? 'bg-white text-[#111827] shadow-2xs font-bold'
-                  : 'text-[#6B7280] hover:text-[#111827]'
+                  ? 'bg-[#FFF7ED] dark:bg-[#F97316]/18 text-[#EA580C] dark:text-[#FB923C] border border-[#FED7AA] dark:border-[#F97316]/50 font-bold'
+                  : 'text-[#6B7280]'
               }`}
             >
               All ({notifications.length})
             </button>
             <button
+              type="button"
+              data-solid-active={filter === 'unread' ? 'true' : 'false'}
               onClick={() => setFilter('unread')}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
+              className={`sp-no-hover sp-nav-pill px-3 py-1.5 rounded-lg font-medium cursor-pointer ${
                 filter === 'unread'
-                  ? 'bg-white text-[#111827] shadow-2xs font-bold'
-                  : 'text-[#6B7280] hover:text-[#111827]'
+                  ? 'bg-[#FFF7ED] dark:bg-[#F97316]/18 text-[#EA580C] dark:text-[#FB923C] border border-[#FED7AA] dark:border-[#F97316]/50 font-bold'
+                  : 'text-[#6B7280]'
               }`}
             >
               Unread ({unreadCount})
             </button>
             <button
+              type="button"
               onClick={() => setFilter('critical')}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
+              className={`sp-btn-danger px-3 py-1.5 rounded-lg font-medium border border-transparent transition-all cursor-pointer ${
                 filter === 'critical'
-                  ? 'bg-white text-[#B91C1C] shadow-2xs font-bold'
-                  : 'text-[#6B7280] hover:text-[#B91C1C]'
+                  ? 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA] font-bold'
+                  : 'text-[#6B7280] hover:text-[#B91C1C] hover:bg-[#FEF2F2]'
               }`}
             >
               Critical
@@ -279,7 +284,7 @@ export const NotificationsManager: React.FC<NotificationsManagerProps> = ({ onNa
                 onClick={() => handleNotificationClick(n)}
                 className={`p-4 rounded-lg bg-white border transition-all cursor-pointer flex items-start space-x-3.5 shadow-2xs group ${
                   n.isRead
-                    ? 'border-[#EAECEF] opacity-80 hover:opacity-100 hover:border-[#4F46E5]'
+                    ? 'border-[#EAECEF] opacity-80 hover:opacity-100 hover:border-[#F97316]'
                     : 'border-[#FECACA] bg-[#FDF6F6] hover:bg-[#FCEEEE] shadow-xs'
                 }`}
               >

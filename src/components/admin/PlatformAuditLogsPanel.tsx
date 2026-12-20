@@ -42,9 +42,9 @@ const ACTION_STYLE: Record<string, string> = {
   COMPANY_SUSPENDED: 'bg-[#FDF6EC] border-[#F3D9B1] text-[#8E5B15]',
   COMPANY_ARCHIVED: 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]',
   COMPANY_REACTIVATED: 'bg-[#ECF7F0] border-[#B9DFC5] text-[#26633D]',
-  COMPANY_RESTORED: 'bg-[#EEF2FF] border-[#4F46E5] text-[#111827]',
+  COMPANY_RESTORED: 'bg-[#FFF7ED] border-[#F97316] text-[#111827]',
   ONBOARDING_REQUEST_REJECTED: 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]',
-  ONBOARDING_REQUEST_APPROVED: 'bg-[#EEF2FF] border-[#4F46E5] text-[#111827]',
+  ONBOARDING_REQUEST_APPROVED: 'bg-[#FFF7ED] border-[#F97316] text-[#111827]',
   COMPANY_ONBOARDING_COMPLETED: 'bg-[#ECF7F0] border-[#B9DFC5] text-[#26633D]',
   SUPER_ADMIN_LOGIN_SUCCESS: 'bg-[#ECF7F0] border-[#B9DFC5] text-[#26633D]',
   SUPER_ADMIN_LOGIN_FAILED: 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]',
@@ -176,7 +176,7 @@ export const PlatformAuditLogsPanel: React.FC<PlatformAuditLogsPanelProps> = ({ 
             <button
               type="button"
               onClick={fetchLogs}
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#F6F7F9] hover:bg-[#EEF2FF] border border-[#EAECEF] text-[#111827] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#F6F7F9] hover:bg-[#FFF7ED] border border-[#EAECEF] text-[#111827] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
@@ -198,7 +198,7 @@ export const PlatformAuditLogsPanel: React.FC<PlatformAuditLogsPanelProps> = ({ 
           <div className="divide-y divide-[#EAECEF]">
             {[0, 1, 2, 3].map((i) => (
               <div key={i} className="p-4 animate-pulse flex items-center justify-between gap-4">
-                <div className="h-4 w-44 bg-[#EEF2FF] rounded" />
+                <div className="h-4 w-44 bg-[#FFF7ED] rounded" />
                 <div className="h-3 w-72 bg-[#F6F7F9] rounded" />
                 <div className="h-3 w-32 bg-[#F6F7F9] rounded" />
               </div>

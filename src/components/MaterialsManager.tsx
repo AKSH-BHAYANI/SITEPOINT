@@ -685,31 +685,33 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
           return (
             <button
               key={tab.id}
+              type="button"
+              data-active={isActive ? 'true' : 'false'}
               onClick={() => {
                 handleTabChange(tab.id);
                 if (tab.id === 'ledger') {
                   fetchTransactions(selectedSiteId);
                 }
               }}
-              className={`relative flex items-center space-x-2 py-1.5 px-3 text-xs font-medium rounded-lg transition-colors cursor-pointer active:scale-[0.98] ${
+              className={`sp-no-hover sp-nav-pill relative flex items-center space-x-2 py-1.5 px-3 text-xs font-medium rounded-lg cursor-pointer group ${
                 isActive
-                  ? 'text-[#111827] font-semibold'
-                  : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F9FAFB]'
+                  ? 'text-[#111827] dark:text-[#F4F4F5] font-semibold'
+                  : 'text-[#6B7280]'
               }`}
             >
               {isActive && (
                 <motion.span
                   layoutId="materials-subtab-pill"
                   transition={{ type: 'spring', stiffness: 480, damping: 36 }}
-                  className="absolute inset-0 rounded-lg bg-[#F3F4F6]"
+                  className="sp-active-pill absolute inset-0 rounded-lg bg-[#FFF7ED] dark:bg-[#F97316]/18 border border-[#FED7AA] dark:border-[#F97316]/50 transition-[border-color,box-shadow,filter] duration-150"
                   aria-hidden="true"
                 />
               )}
               <span className="relative z-10 flex items-center space-x-2">
-                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#4F46E5]' : ''}`} />
+                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#EA580C] dark:text-[#FB923C]' : ''}`} />
                 <span>{tab.label}</span>
                 {typeof tab.count === 'number' && tab.count > 0 && (
-                  <span className="ml-1 px-1.5 py-0.2 rounded-md text-[10px] font-semibold tabular-nums bg-[#EEF2FF] text-[#4F46E5]">
+                  <span className="ml-1 px-1.5 py-0.2 rounded-md text-[10px] font-semibold tabular-nums bg-[#FFF7ED] text-[#F97316]">
                     {tab.count}
                   </span>
                 )}

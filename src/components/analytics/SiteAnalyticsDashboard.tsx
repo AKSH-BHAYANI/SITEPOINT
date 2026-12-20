@@ -488,7 +488,7 @@ export const SiteAnalyticsDashboard: React.FC<SiteAnalyticsDashboardProps> = ({
               </div>
 
               {equipmentAnalytics.recentBreakdowns.length === 0 ? (
-                <div className="text-xs text-[#6B7280] p-3 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] text-center font-medium">
+                <div className="text-xs text-[#6B7280] p-3 rounded-lg bg-[#FFF7ED] border border-[#FED7AA] text-center font-medium">
                   Zero active breakdown logs recorded for this machinery fleet.
                 </div>
               ) : (

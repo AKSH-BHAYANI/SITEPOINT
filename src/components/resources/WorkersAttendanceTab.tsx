@@ -404,7 +404,7 @@ export const WorkersAttendanceTab: React.FC<WorkersAttendanceTabProps> = ({
 
           <div className="bg-white border border-[#EAECEF] rounded-xl p-3.5">
             <span className="text-[11px] font-medium text-[#6B7280] block">Turnout Rate</span>
-            <span className="text-xl font-semibold tabular-nums text-[#4F46E5] block mt-1">{summary.attendanceRate}%</span>
+            <span className="text-xl font-semibold tabular-nums text-[#F97316] block mt-1">{summary.attendanceRate}%</span>
             <span className="text-[11px] text-[#6B7280]">Effective strength</span>
           </div>
         </div>
@@ -600,7 +600,7 @@ export const WorkersAttendanceTab: React.FC<WorkersAttendanceTabProps> = ({
                             <button
                               onClick={() => setTransferWorker(w)}
                               title={w.currentSiteId ? "Transfer to another site" : "Assign to site"}
-                              className="p-1 rounded text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors cursor-pointer"
+                              className="p-1 rounded text-slate-400 hover:text-orange-500 hover:bg-orange-50 transition-colors cursor-pointer"
                             >
                               <ArrowRightLeft className="w-4 h-4" />
                             </button>

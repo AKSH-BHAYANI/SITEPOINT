@@ -42,7 +42,7 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Zone 1: Brand mark & 3D hanging wordmark */}
         <button
           type="button"
-          className="flex items-center gap-2.5 cursor-pointer group whitespace-nowrap shrink-0 pt-1"
+          className="sp-no-hover flex items-center gap-2.5 cursor-pointer group whitespace-nowrap shrink-0 pt-1"
           onClick={() => onSelectMode('overview')}
           aria-label="SITEPOINT Home"
         >
@@ -66,7 +66,7 @@ export const Header: React.FC<HeaderProps> = ({
                 key={link.id}
                 type="button"
                 onClick={() => scrollToSection(link.id)}
-                className="relative py-1 group/nav transition-colors duration-200 hover:text-[#FB923C] whitespace-nowrap shrink-0 cursor-pointer"
+                className="sp-no-hover relative py-1 group/nav transition-colors duration-200 hover:text-[#FB923C] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span className="transition-all duration-200 group-hover/nav:drop-shadow-[0_0_8px_rgba(249,115,22,0.5)]">
                   {link.label}
@@ -101,7 +101,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={onSignOut}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141418] hover:bg-[#1F1616] border border-[#232329] text-[#F87171] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
+                className="sp-btn-danger inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141418] hover:bg-[#1F1616] border border-[#232329] text-[#F87171] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Sign Out</span>
@@ -112,13 +112,19 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectMode('signin')}
-                className={`relative px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap group/login ${
+                className={`sp-no-hover relative px-3 py-1.5 text-[13px] font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap group/login ${
                   authMode === 'signin'
                     ? 'text-[#FB923C]'
                     : 'text-[#A1A1AA] hover:text-[#FB923C]'
                 }`}
               >
-                Login
+                <span>Login</span>
+                <span
+                  aria-hidden="true"
+                  className={`absolute left-3 right-3 bottom-0.5 h-[2px] rounded-full bg-gradient-to-r from-[#EA580C] via-[#F97316] to-[#FDBA74] origin-center transition-transform duration-200 ease-out ${
+                    authMode === 'signin' ? 'scale-x-100' : 'scale-x-0 group-hover/login:scale-x-100'
+                  }`}
+                />
               </button>
               <button
                 type="button"

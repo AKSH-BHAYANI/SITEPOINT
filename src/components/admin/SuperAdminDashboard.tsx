@@ -50,7 +50,7 @@ const STATUS_LABEL: Record<OnboardingRequestStatus, string> = {
 
 const STATUS_STYLE: Record<OnboardingRequestStatus, string> = {
   pending: 'bg-[#FDF6EC] border-[#F3D9B1] text-[#8E5B15]',
-  approved: 'bg-[#EEF2FF] border-[#4F46E5] text-[#111827]',
+  approved: 'bg-[#FFF7ED] border-[#F97316] text-[#111827]',
   rejected: 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]',
   completed: 'bg-[#ECF7F0] border-[#B9DFC5] text-[#26633D]',
 };
@@ -268,8 +268,8 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
             />
             <SitepointWordmark3D size="sm" tone="auto" />
             <span className="text-[#EAECEF] hidden sm:inline">|</span>
-            <span className="hidden sm:inline-flex items-center space-x-1.5 text-xs font-medium text-[#4F46E5]">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#4F46E5]" />
+            <span className="hidden sm:inline-flex items-center space-x-1.5 text-xs font-medium text-[#F97316]">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#F97316]" />
               <span>Platform Super Admin</span>
             </span>
           </div>
@@ -284,7 +284,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => fetchRequests(filter)}
-                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#F6F7F9] hover:bg-[#EEF2FF] border border-[#EAECEF] text-[#111827] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#F6F7F9] hover:bg-[#FFF7ED] border border-[#EAECEF] text-[#111827] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
                 <span className="hidden sm:inline">Refresh</span>
@@ -293,7 +293,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
             <button
               type="button"
               onClick={onSignOut}
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-[#FEF2F2] border border-[#EAECEF] text-[#B91C1C] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="sp-btn-danger inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-[#FEF2F2] border border-[#EAECEF] text-[#B91C1C] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Sign Out</span>
@@ -303,14 +303,15 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
 
         {/* Primary Super Admin Console Section Tabs */}
         <div className="border-t border-[#EAECEF] bg-[#F6F7F9]/70">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1.5 py-1.5 overflow-x-auto">
             <button
               type="button"
+              data-solid-active={activeSection === 'onboarding' ? 'true' : 'false'}
               onClick={() => setActiveSection('onboarding')}
-              className={`inline-flex items-center space-x-1.5 px-3.5 py-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`sp-no-hover sp-nav-pill inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
                 activeSection === 'onboarding'
-                  ? 'border-[#4F46E5] text-[#111827]'
-                  : 'border-transparent text-[#6B7280] hover:text-[#111827]'
+                  ? 'bg-[#FFF7ED] dark:bg-[#F97316]/18 text-[#EA580C] dark:text-[#FB923C] border border-[#FED7AA] dark:border-[#F97316]/50'
+                  : 'text-[#6B7280]'
               }`}
             >
               <ClipboardCheck className="w-3.5 h-3.5" />
@@ -321,11 +322,12 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
             </button>
             <button
               type="button"
+              data-solid-active={activeSection === 'companies' ? 'true' : 'false'}
               onClick={() => setActiveSection('companies')}
-              className={`inline-flex items-center space-x-1.5 px-3.5 py-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`sp-no-hover sp-nav-pill inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
                 activeSection === 'companies'
-                  ? 'border-[#4F46E5] text-[#111827]'
-                  : 'border-transparent text-[#6B7280] hover:text-[#111827]'
+                  ? 'bg-[#FFF7ED] dark:bg-[#F97316]/18 text-[#EA580C] dark:text-[#FB923C] border border-[#FED7AA] dark:border-[#F97316]/50'
+                  : 'text-[#6B7280]'
               }`}
             >
               <Building2 className="w-3.5 h-3.5" />
@@ -333,11 +335,12 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
             </button>
             <button
               type="button"
+              data-solid-active={activeSection === 'audit-logs' ? 'true' : 'false'}
               onClick={() => setActiveSection('audit-logs')}
-              className={`inline-flex items-center space-x-1.5 px-3.5 py-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`sp-no-hover sp-nav-pill inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
                 activeSection === 'audit-logs'
-                  ? 'border-[#4F46E5] text-[#111827]'
-                  : 'border-transparent text-[#6B7280] hover:text-[#111827]'
+                  ? 'bg-[#FFF7ED] dark:bg-[#F97316]/18 text-[#EA580C] dark:text-[#FB923C] border border-[#FED7AA] dark:border-[#F97316]/50'
+                  : 'text-[#6B7280]'
               }`}
             >
               <History className="w-3.5 h-3.5" />
@@ -374,11 +377,12 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 <button
                   key={tab.key}
                   type="button"
+                  data-solid-active={active ? 'true' : 'false'}
                   onClick={() => setFilter(tab.key)}
-                  className={`inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`sp-no-hover sp-nav-pill inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
                     active
-                      ? 'bg-[#4F46E5] text-white'
-                      : 'bg-[#F6F7F9] hover:bg-[#EEF2FF] text-[#111827] border border-[#EAECEF]'
+                      ? 'bg-[#F97316] text-white'
+                      : 'bg-[#F6F7F9] text-[#111827] border border-[#EAECEF]'
                   }`}
                 >
                   <span>{tab.label}</span>
@@ -404,10 +408,10 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
 
         {/* Newly Issued Single-Use Link Banner */}
         {generatedLinkData && (
-          <div className="bg-white border border-[#4F46E5] rounded-lg p-5 space-y-3">
+          <div className="bg-white border border-[#F97316] rounded-lg p-5 space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start space-x-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center shrink-0">
                   <Link2 className="w-4 h-4 text-[#6B7280]" />
                 </div>
                 <div>
@@ -439,9 +443,9 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
               <button
                 type="button"
                 onClick={handleCopyOnboardingUrl}
-                className="inline-flex items-center justify-center space-x-1.5 px-4 py-2 rounded-lg bg-[#111827] hover:bg-[#4338CA] text-white text-xs font-bold shrink-0 cursor-pointer"
+                className="inline-flex items-center justify-center space-x-1.5 px-4 py-2 rounded-lg bg-[#111827] hover:bg-[#EA580C] text-white text-xs font-bold shrink-0 cursor-pointer"
               >
-                {copiedUrl ? <Check className="w-4 h-4 text-[#4F46E5]" /> : <Copy className="w-4 h-4" />}
+                {copiedUrl ? <Check className="w-4 h-4 text-[#F97316]" /> : <Copy className="w-4 h-4" />}
                 <span>{copiedUrl ? 'Copied' : 'Copy Link'}</span>
               </button>
             </div>
@@ -479,7 +483,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       type="button"
                       onClick={() => setSelectedId(item.id)}
                       className={`w-full text-left p-4 transition-colors cursor-pointer ${
-                        isSelected ? 'bg-[#EEF2FF]/60' : 'hover:bg-[#F6F7F9]'
+                        isSelected ? 'bg-[#FFF7ED]/60' : 'hover:bg-[#F6F7F9]'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3">
@@ -613,7 +617,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                           type="button"
                           disabled={actionBusy}
                           onClick={() => handleApproveOrRegenerate(activeRequest.id, false)}
-                          className="flex-1 inline-flex items-center justify-center space-x-1.5 px-4 py-2.5 rounded-lg bg-[#111827] hover:bg-[#4338CA] text-white text-xs font-bold transition-colors disabled:opacity-50 cursor-pointer"
+                          className="flex-1 inline-flex items-center justify-center space-x-1.5 px-4 py-2.5 rounded-lg bg-[#111827] hover:bg-[#EA580C] text-white text-xs font-bold transition-colors disabled:opacity-50 cursor-pointer"
                         >
                           <CheckCircle2 className="w-4 h-4" />
                           <span>Approve &amp; Issue Link (72h)</span>
@@ -625,7 +629,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                           type="button"
                           disabled={actionBusy}
                           onClick={() => handleApproveOrRegenerate(activeRequest.id, true)}
-                          className="flex-1 inline-flex items-center justify-center space-x-1.5 px-4 py-2.5 rounded-lg bg-[#111827] hover:bg-[#4338CA] text-white text-xs font-bold transition-colors disabled:opacity-50 cursor-pointer"
+                          className="flex-1 inline-flex items-center justify-center space-x-1.5 px-4 py-2.5 rounded-lg bg-[#111827] hover:bg-[#EA580C] text-white text-xs font-bold transition-colors disabled:opacity-50 cursor-pointer"
                         >
                           <RefreshCw className="w-4 h-4" />
                           <span>Regenerate Link (72h)</span>

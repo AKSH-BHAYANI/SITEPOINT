@@ -163,7 +163,7 @@ export const RegisterBossForm: React.FC<RegisterBossFormProps> = ({
                 }
               }}
               placeholder="e.g. Apex Civil Contractors Ltd"
-              className="w-full px-3 py-2 text-xs rounded-lg border border-[#EAECEF] focus:outline-none focus:ring-1 focus:ring-[#4F46E5] focus:border-[#4F46E5] bg-white text-[#111827]"
+              className="w-full px-3 py-2 text-xs rounded-lg border border-[#EAECEF] focus:outline-none focus:ring-1 focus:ring-[#F97316] focus:border-[#F97316] bg-white text-[#111827]"
               required
             />
           </div>
@@ -180,7 +180,7 @@ export const RegisterBossForm: React.FC<RegisterBossFormProps> = ({
                 setCompanySlug(slugify(e.target.value));
               }}
               placeholder="e.g. apex-civil"
-              className="w-full px-3 py-2 text-xs rounded-lg border border-[#EAECEF] focus:outline-none focus:ring-1 focus:ring-[#4F46E5] focus:border-[#4F46E5] bg-white text-[#111827] font-mono"
+              className="w-full px-3 py-2 text-xs rounded-lg border border-[#EAECEF] focus:outline-none focus:ring-1 focus:ring-[#F97316] focus:border-[#F97316] bg-white text-[#111827] font-mono"
               required
             />
             <span className="block text-[11px] text-[#6B7280] mt-1">
@@ -210,7 +210,7 @@ export const RegisterBossForm: React.FC<RegisterBossFormProps> = ({
                 }
               }}
               placeholder="e.g. John Doe"
-              className="w-full px-3 py-2 text-xs rounded-lg border border-[#EAECEF] focus:outline-none focus:ring-1 focus:ring-[#4F46E5] focus:border-[#4F46E5] bg-white text-[#111827]"
+              className="w-full px-3 py-2 text-xs rounded-lg border border-[#EAECEF] focus:outline-none focus:ring-1 focus:ring-[#F97316] focus:border-[#F97316] bg-white text-[#111827]"
               required
             />
           </div>
@@ -227,13 +227,13 @@ export const RegisterBossForm: React.FC<RegisterBossFormProps> = ({
                 setIdentifierPrefix(prefixify(e.target.value));
               }}
               placeholder="e.g. john.doe"
-              className="w-full px-3 py-2 text-xs rounded-lg border border-[#EAECEF] focus:outline-none focus:ring-1 focus:ring-[#4F46E5] focus:border-[#4F46E5] bg-white text-[#111827] font-mono"
+              className="w-full px-3 py-2 text-xs rounded-lg border border-[#EAECEF] focus:outline-none focus:ring-1 focus:ring-[#F97316] focus:border-[#F97316] bg-white text-[#111827] font-mono"
               required
             />
           </div>
 
           {/* Short Login Identifier Preview */}
-          <div className="p-3 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE]/60 text-[#111827] text-xs">
+          <div className="p-3 rounded-lg bg-[#FFF7ED] border border-[#FED7AA]/60 text-[#111827] text-xs">
             <div className="flex items-center space-x-1 font-semibold text-[11px] text-[#6B7280] mb-0.5">
               <Info className="w-3.5 h-3.5 text-[#6B7280]" />
               <span>Assigned Short Login Identifier</span>
@@ -264,7 +264,7 @@ export const RegisterBossForm: React.FC<RegisterBossFormProps> = ({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Min. 8 characters"
-                className="w-full px-3 py-2 text-xs rounded-lg border border-[#EAECEF] focus:outline-none focus:ring-1 focus:ring-[#4F46E5] focus:border-[#4F46E5] bg-white text-[#111827]"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-[#EAECEF] focus:outline-none focus:ring-1 focus:ring-[#F97316] focus:border-[#F97316] bg-white text-[#111827]"
                 minLength={8}
                 required
               />
@@ -278,7 +278,7 @@ export const RegisterBossForm: React.FC<RegisterBossFormProps> = ({
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Repeat password"
-                className="w-full px-3 py-2 text-xs rounded-lg border border-[#EAECEF] focus:outline-none focus:ring-1 focus:ring-[#4F46E5] focus:border-[#4F46E5] bg-white text-[#111827]"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-[#EAECEF] focus:outline-none focus:ring-1 focus:ring-[#F97316] focus:border-[#F97316] bg-white text-[#111827]"
                 minLength={8}
                 required
               />
@@ -292,11 +292,11 @@ export const RegisterBossForm: React.FC<RegisterBossFormProps> = ({
         <button
           type="submit"
           disabled={loading}
-          className="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#111827] hover:bg-[#4338CA] active:bg-[#4338CA] text-white font-bold text-xs shadow-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          className="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#111827] hover:bg-[#EA580C] active:bg-[#EA580C] text-white font-bold text-xs shadow-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
           {loading ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin text-[#4F46E5]" />
+              <Loader2 className="w-4 h-4 animate-spin text-[#F97316]" />
               <span>Provisioning Company & Boss Account...</span>
             </>
           ) : (

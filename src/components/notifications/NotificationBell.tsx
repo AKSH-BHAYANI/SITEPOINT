@@ -15,7 +15,7 @@ interface NotificationBellProps {
 }
 
 export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTab }) => {
-  const [unreadCount, setUnreadCount] = useState<number>(3); // Baseline unread notifications matching reference
+  const [unreadCount, setUnreadCount] = useState<number>(0);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
@@ -37,7 +37,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTa
 
       if (res.ok) {
         const data = await res.json();
-        setUnreadCount(typeof data.count === 'number' ? data.count : 3);
+        setUnreadCount(typeof data.count === 'number' ? data.count : 0);
       }
     } catch (err) {
       console.warn('[SITEPOINT_NOTIFICATION] Failed to fetch unread count:', err);
@@ -123,7 +123,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTa
       >
         <Bell className="w-4 h-4 transition-transform duration-200 group-hover:-rotate-12" />
         {unreadCount > 0 && (
-          <span className="absolute top-1.5 right-1.5 flex h-2 w-2 rounded-full bg-[#FECACA] ring-2 ring-white animate-pulse" />
+          <span className="absolute top-1.5 right-1.5 flex h-2 w-2 rounded-full bg-[#EF4444] ring-2 ring-white dark:ring-[#111115]" />
         )}
       </button>
 

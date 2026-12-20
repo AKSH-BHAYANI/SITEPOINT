@@ -92,21 +92,23 @@ export const SiteSelector: React.FC<SiteSelectorProps> = ({ userRole }) => {
             {/* Boss: "All Sites" option */}
             {userRole === 'boss' && (
               <button
+                type="button"
+                data-solid-active={isAllSites ? 'true' : 'false'}
                 onClick={() => {
                   setSelectedSiteId('all');
                   setIsOpen(false);
                 }}
-                className={`w-full flex items-center justify-between px-3 py-2 text-xs transition-colors cursor-pointer text-left ${
+                className={`sp-no-hover sp-nav-pill w-full flex items-center justify-between px-3 py-2 rounded-md text-xs cursor-pointer text-left ${
                   isAllSites
-                    ? 'bg-[#EEF2FF] text-[#4F46E5] font-semibold'
-                    : 'text-[#6B7280] hover:bg-[#F6F7F9] hover:text-[#111827]'
+                    ? 'bg-[#FFF7ED] dark:bg-[#F97316]/18 text-[#EA580C] dark:text-[#FB923C] font-semibold border border-[#FED7AA] dark:border-[#F97316]/50'
+                    : 'text-[#6B7280]'
                 }`}
               >
                 <div className="flex items-center space-x-2">
-                  <Globe className="w-3.5 h-3.5 text-[#6B7280]" />
+                  <Globe className="w-3.5 h-3.5" />
                   <span>All Sites (Portfolio View)</span>
                 </div>
-                {isAllSites && <Check className="w-3.5 h-3.5 text-[#6B7280]" />}
+                {isAllSites && <Check className="w-3.5 h-3.5 shrink-0" />}
               </button>
             )}
 
@@ -115,14 +117,16 @@ export const SiteSelector: React.FC<SiteSelectorProps> = ({ userRole }) => {
               return (
                 <button
                   key={site.id}
+                  type="button"
+                  data-solid-active={isSelected ? 'true' : 'false'}
                   onClick={() => {
                     setSelectedSiteId(site.id);
                     setIsOpen(false);
                   }}
-                  className={`w-full flex items-center justify-between px-3.5 py-2 text-xs transition-colors cursor-pointer text-left ${
+                  className={`sp-no-hover sp-nav-pill w-full flex items-center justify-between px-3 py-2 rounded-md text-xs cursor-pointer text-left ${
                     isSelected
-                      ? 'bg-[#EEF2FF] text-[#111827] font-bold'
-                      : 'text-[#6B7280] hover:bg-[#F6F7F9] hover:text-[#111827]'
+                      ? 'bg-[#FFF7ED] dark:bg-[#F97316]/18 text-[#111827] dark:text-[#F4F4F5] font-bold border border-[#FED7AA] dark:border-[#F97316]/50'
+                      : 'text-[#6B7280]'
                   }`}
                 >
                   <div className="flex flex-col min-w-0 pr-2">
@@ -138,7 +142,7 @@ export const SiteSelector: React.FC<SiteSelectorProps> = ({ userRole }) => {
                       </span>
                     )}
                   </div>
-                  {isSelected && <Check className="w-3.5 h-3.5 text-[#6B7280] shrink-0" />}
+                  {isSelected && <Check className="w-3.5 h-3.5 text-[#EA580C] dark:text-[#FB923C] shrink-0" />}
                 </button>
               );
             })}

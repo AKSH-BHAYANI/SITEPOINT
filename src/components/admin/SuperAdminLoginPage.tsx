@@ -136,7 +136,7 @@ export const SuperAdminLoginPage: React.FC<SuperAdminLoginPageProps> = ({
           <SitepointWordmark3D size="sm" tone="auto" />
           <span className="text-[#D1D5DB]">·</span>
           <span className="inline-flex items-center space-x-1.5 text-xs font-medium text-[#6B7280]">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#4F46E5]" />
+            <ShieldCheck className="w-3.5 h-3.5 text-[#F97316]" />
             <span>Platform Administration</span>
           </span>
         </div>
@@ -146,7 +146,7 @@ export const SuperAdminLoginPage: React.FC<SuperAdminLoginPageProps> = ({
           <button
             type="button"
             onClick={onBackToSitepoint}
-            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#F6F7F9] hover:bg-[#EEF2FF] border border-[#EAECEF] text-[#111827] text-xs font-medium transition-colors cursor-pointer"
+            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#F6F7F9] hover:bg-[#FFF7ED] border border-[#EAECEF] text-[#111827] text-xs font-medium transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to SITEPOINT</span>
@@ -157,8 +157,8 @@ export const SuperAdminLoginPage: React.FC<SuperAdminLoginPageProps> = ({
       <main className="flex-1 flex items-center justify-center px-4 py-10">
         <div className="w-full max-w-md bg-white border border-[#EAECEF] rounded-xl p-6 sm:p-8 shadow-[0_1px_3px_rgba(16,24,40,0.04)] space-y-6">
           <div className="text-center space-y-2">
-            <div className="w-11 h-11 rounded-lg bg-[#EEF2FF] border border-[#E0E7FF] flex items-center justify-center mx-auto">
-              <ShieldCheck className="w-5 h-5 text-[#4F46E5]" />
+            <div className="w-11 h-11 rounded-lg bg-[#FFF7ED] border border-[#FFEDD5] flex items-center justify-center mx-auto">
+              <ShieldCheck className="w-5 h-5 text-[#F97316]" />
             </div>
             <h1 className="text-lg font-semibold text-[#111827] tracking-tight">
               Super Admin Sign In
@@ -169,7 +169,7 @@ export const SuperAdminLoginPage: React.FC<SuperAdminLoginPageProps> = ({
           </div>
 
           {notice && !error && (
-            <div className="p-3 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] text-[#111827] text-xs leading-relaxed">
+            <div className="p-3 rounded-lg bg-[#FFF7ED] border border-[#FED7AA] text-[#111827] text-xs leading-relaxed">
               {notice}
             </div>
           )}
@@ -251,7 +251,7 @@ export const SuperAdminLoginPage: React.FC<SuperAdminLoginPageProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-medium transition-colors cursor-pointer disabled:opacity-60"
+              className="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-white text-xs font-medium transition-colors cursor-pointer disabled:opacity-60"
             >
               {loading ? (
                 <>

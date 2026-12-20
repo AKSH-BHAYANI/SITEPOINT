@@ -20,7 +20,7 @@ export const KPICard: React.FC<KPICardProps> = ({
   const variantStyles = {
     default: {
       cardBg: 'bg-white',
-      border: 'border-[#EAECEF] hover:border-[#4F46E5]',
+      border: 'border-[#EAECEF] hover:border-[#F97316]',
       iconBg: 'bg-[#F6F7F9]',
       iconColor: 'text-[#6B7280]',
       valueColor: 'text-[#111827]',
@@ -60,11 +60,11 @@ export const KPICard: React.FC<KPICardProps> = ({
     },
     aqua: {
       cardBg: 'bg-[#F0F8F8]',
-      border: 'border-[#C7D2FE] hover:border-[#4F46E5]',
+      border: 'border-[#FED7AA] hover:border-[#F97316]',
       iconBg: 'bg-white',
-      iconColor: 'text-[#4F46E5] dark:text-orange-400',
+      iconColor: 'text-[#F97316] dark:text-orange-400',
       valueColor: 'text-[#111827]',
-      dotColor: 'bg-[#4F46E5]',
+      dotColor: 'bg-[#F97316]',
     },
     mint: {
       cardBg: 'bg-[#EFF7F7]',

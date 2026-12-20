@@ -302,16 +302,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     <button
                       key={tab.key}
                       type="button"
+                      data-active={active ? 'true' : 'false'}
                       onClick={() => setShowcaseView(tab.key)}
-                      className={`relative px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                        active ? 'text-white' : 'text-[#A1A1AA] hover:text-[#FB923C]'
+                      className={`sp-no-hover sp-nav-pill sp-nav-pill-dark relative px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap shrink-0 group ${
+                        active ? 'text-white' : 'text-[#A1A1AA]'
                       }`}
                     >
                       {active && (
                         <motion.span
                           layoutId="landing-showcase-tab"
                           transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                          className="absolute inset-0 rounded-md bg-gradient-to-b from-[#231914] to-[#1A1412] border border-[#F97316]/50"
+                          className="sp-active-pill absolute inset-0 rounded-md bg-gradient-to-b from-[#231914] to-[#1A1412] border border-[#F97316]/50 transition-[border-color,box-shadow,filter] duration-150"
                           aria-hidden="true"
                         />
                       )}
@@ -338,11 +339,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       <button
                         key={item.id}
                         type="button"
+                        data-solid-active={active ? 'true' : 'false'}
                         onClick={() => setShowcaseView(item.id)}
-                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all cursor-pointer ${
+                        className={`sp-no-hover sp-nav-pill sp-nav-pill-dark w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium cursor-pointer ${
                           active
-                            ? 'bg-[#1D1510] text-[#FB923C] border border-[#F97316]/35'
-                            : 'text-[#A1A1AA] hover:text-white hover:bg-[#14141A] border border-transparent'
+                            ? 'bg-[#1D1510] text-[#FB923C] border border-[#F97316]/45'
+                            : 'text-[#A1A1AA]'
                         }`}
                       >
                         <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -364,11 +366,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         <button
                           key={extra.id}
                           type="button"
+                          data-solid-active={active ? 'true' : 'false'}
                           onClick={() => setShowcaseView(extra.id)}
-                          className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-[11px] font-medium transition-all cursor-pointer ${
+                          className={`sp-no-hover sp-nav-pill sp-nav-pill-dark w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-[11px] font-medium cursor-pointer ${
                             active
-                              ? 'bg-[#1D1510] text-[#FB923C] border border-[#F97316]/35'
-                              : 'text-[#A1A1AA] hover:text-white hover:bg-[#14141A] border border-transparent'
+                              ? 'bg-[#1D1510] text-[#FB923C] border border-[#F97316]/45'
+                              : 'text-[#A1A1AA]'
                           }`}
                         >
                           <span className="flex items-center gap-2.5 min-w-0">
@@ -755,11 +758,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                               <button
                                 key={sub.key}
                                 type="button"
+                                data-solid-active={active ? 'true' : 'false'}
                                 onClick={() => setEquipmentSubView(sub.key)}
-                                className={`px-2.5 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                                className={`sp-no-hover sp-nav-pill sp-nav-pill-dark px-2.5 py-1 rounded text-[11px] font-medium cursor-pointer whitespace-nowrap ${
                                   active
-                                    ? 'bg-[#1D1510] text-[#FB923C] border border-[#F97316]/40'
-                                    : 'text-[#A1A1AA] hover:text-white border border-transparent'
+                                    ? 'bg-[#1D1510] text-[#FB923C] border border-[#F97316]/45'
+                                    : 'text-[#A1A1AA]'
                                 }`}
                               >
                                 {sub.label}

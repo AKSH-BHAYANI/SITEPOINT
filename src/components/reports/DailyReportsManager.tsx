@@ -356,7 +356,7 @@ export const DailyReportsManager: React.FC<DailyReportsManagerProps> = ({
         <div className="flex items-center space-x-3">
           <Button
             onClick={() => setIsSubmitModalOpen(true)}
-            className="!bg-[#4F46E5] hover:!bg-[#4338CA] !text-white text-xs font-bold rounded-lg shadow-2xs px-3.5 py-2 inline-flex items-center space-x-1.5 cursor-pointer"
+            className="!bg-[#F97316] hover:!bg-[#EA580C] !text-white text-xs font-bold rounded-lg shadow-2xs px-3.5 py-2 inline-flex items-center space-x-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Submit Daily Report</span>
@@ -365,7 +365,7 @@ export const DailyReportsManager: React.FC<DailyReportsManagerProps> = ({
       </div>
 
       {formSuccess && (
-        <div className="p-3 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] text-[#111827] text-xs font-semibold flex items-center space-x-2">
+        <div className="p-3 rounded-lg bg-[#FFF7ED] border border-[#FED7AA] text-[#111827] text-xs font-semibold flex items-center space-x-2">
           <CheckCircle2 className="w-4 h-4 text-[#6B7280] shrink-0" />
           <span>{formSuccess}</span>
         </div>
@@ -376,7 +376,7 @@ export const DailyReportsManager: React.FC<DailyReportsManagerProps> = ({
         <div className="p-4 rounded-lg bg-white border border-[#EAECEF] shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-semibold text-[#6B7280]">Reports Filed</span>
-            <div className="w-7 h-7 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] flex items-center justify-center text-[#6B7280]">
+            <div className="w-7 h-7 rounded-lg bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center text-[#6B7280]">
               <FileText className="w-3.5 h-3.5" />
             </div>
           </div>
@@ -387,7 +387,7 @@ export const DailyReportsManager: React.FC<DailyReportsManagerProps> = ({
         <div className="p-4 rounded-lg bg-white border border-[#EAECEF] shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-semibold text-[#6B7280]">Total Labor Count</span>
-            <div className="w-7 h-7 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] flex items-center justify-center text-[#6B7280]">
+            <div className="w-7 h-7 rounded-lg bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center text-[#6B7280]">
               <Users className="w-3.5 h-3.5" />
             </div>
           </div>
@@ -400,7 +400,7 @@ export const DailyReportsManager: React.FC<DailyReportsManagerProps> = ({
         <div className="p-4 rounded-lg bg-white border border-[#EAECEF] shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-semibold text-[#6B7280]">Equipment Active</span>
-            <div className="w-7 h-7 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] flex items-center justify-center text-[#6B7280]">
+            <div className="w-7 h-7 rounded-lg bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center text-[#6B7280]">
               <Truck className="w-3.5 h-3.5" />
             </div>
           </div>
@@ -413,7 +413,7 @@ export const DailyReportsManager: React.FC<DailyReportsManagerProps> = ({
         <div className="p-4 rounded-lg bg-white border border-[#EAECEF] shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-semibold text-[#6B7280]">R2 Photo Proofs</span>
-            <div className="w-7 h-7 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] flex items-center justify-center text-[#6B7280]">
+            <div className="w-7 h-7 rounded-lg bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center text-[#6B7280]">
               <Camera className="w-3.5 h-3.5" />
             </div>
           </div>
@@ -438,33 +438,39 @@ export const DailyReportsManager: React.FC<DailyReportsManagerProps> = ({
         </div>
 
         <div className="flex items-center space-x-2 w-full sm:w-auto justify-end">
-          <div className="inline-flex items-center p-1 rounded-lg bg-[#F6F7F9] border border-[#EAECEF] text-xs">
+          <div className="inline-flex items-center p-1 gap-0.5 rounded-lg bg-[#F6F7F9] border border-[#EAECEF] text-xs">
             <button
+              type="button"
+              data-solid-active={statusFilter === 'all' ? 'true' : 'false'}
               onClick={() => setStatusFilter('all')}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
+              className={`sp-no-hover sp-nav-pill px-3 py-1.5 rounded-lg font-medium cursor-pointer ${
                 statusFilter === 'all'
-                  ? 'bg-white text-[#111827] shadow-2xs font-bold'
-                  : 'text-[#6B7280] hover:text-[#111827]'
+                  ? 'bg-[#FFF7ED] dark:bg-[#F97316]/18 text-[#EA580C] dark:text-[#FB923C] border border-[#FED7AA] dark:border-[#F97316]/50 font-bold'
+                  : 'text-[#6B7280]'
               }`}
             >
               All Status
             </button>
             <button
+              type="button"
+              data-solid-active={statusFilter === 'submitted' ? 'true' : 'false'}
               onClick={() => setStatusFilter('submitted')}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
+              className={`sp-no-hover sp-nav-pill px-3 py-1.5 rounded-lg font-medium cursor-pointer ${
                 statusFilter === 'submitted'
-                  ? 'bg-white text-[#111827] shadow-2xs font-bold'
-                  : 'text-[#6B7280] hover:text-[#111827]'
+                  ? 'bg-[#FFF7ED] dark:bg-[#F97316]/18 text-[#EA580C] dark:text-[#FB923C] border border-[#FED7AA] dark:border-[#F97316]/50 font-bold'
+                  : 'text-[#6B7280]'
               }`}
             >
               Submitted
             </button>
             <button
+              type="button"
+              data-solid-active={statusFilter === 'approved' ? 'true' : 'false'}
               onClick={() => setStatusFilter('approved')}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
+              className={`sp-no-hover sp-nav-pill px-3 py-1.5 rounded-lg font-medium cursor-pointer ${
                 statusFilter === 'approved'
-                  ? 'bg-white text-[#111827] shadow-2xs font-bold'
-                  : 'text-[#6B7280] hover:text-[#111827]'
+                  ? 'bg-[#FFF7ED] dark:bg-[#F97316]/18 text-[#EA580C] dark:text-[#FB923C] border border-[#FED7AA] dark:border-[#F97316]/50 font-bold'
+                  : 'text-[#6B7280]'
               }`}
             >
               Approved
@@ -489,11 +495,11 @@ export const DailyReportsManager: React.FC<DailyReportsManagerProps> = ({
           filteredReports.map((report) => (
             <div
               key={report.id}
-              className="p-5 rounded-lg bg-white border border-[#EAECEF] hover:border-[#4F46E5] transition-all shadow-2xs space-y-3.5"
+              className="p-5 rounded-lg bg-white border border-[#EAECEF] hover:border-[#F97316] transition-all shadow-2xs space-y-3.5"
             >
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-[#EAECEF]">
                 <div className="flex items-center space-x-3">
-                  <div className="w-9 h-9 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] flex items-center justify-center text-[#6B7280] shrink-0 font-bold">
+                  <div className="w-9 h-9 rounded-lg bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center text-[#6B7280] shrink-0 font-bold">
                     <Building2 className="w-4 h-4" />
                   </div>
                   <div>
@@ -520,7 +526,7 @@ export const DailyReportsManager: React.FC<DailyReportsManagerProps> = ({
                   <span
                     className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                       report.status === 'approved'
-                        ? 'bg-[#EEF2FF] text-[#6B7280] border-[#4F46E5]'
+                        ? 'bg-[#FFF7ED] text-[#6B7280] border-[#F97316]'
                         : 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]'
                     }`}
                   >
@@ -590,7 +596,7 @@ export const DailyReportsManager: React.FC<DailyReportsManagerProps> = ({
                       <button
                         type="button"
                         onClick={() => handleViewEvidence(report)}
-                        className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-lg text-xs font-bold text-[#111827] bg-[#EEF2FF] hover:bg-[#EAECEF] border border-[#4F46E5] transition-colors cursor-pointer"
+                        className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-lg text-xs font-bold text-[#111827] bg-[#FFF7ED] hover:bg-[#EAECEF] border border-[#F97316] transition-colors cursor-pointer"
                         title="View photo evidence stored in Cloudflare R2"
                       >
                         <Camera className="w-3.5 h-3.5 text-[#6B7280]" />
@@ -633,7 +639,7 @@ export const DailyReportsManager: React.FC<DailyReportsManagerProps> = ({
           <div className="bg-white border border-[#EAECEF] rounded-3xl shadow-2xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden text-[#111827] animate-in fade-in zoom-in-95 duration-200">
             <div className="p-5 border-b border-[#EAECEF] flex items-center justify-between shrink-0">
               <div className="flex items-center space-x-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] flex items-center justify-center text-[#6B7280]">
+                <div className="w-8 h-8 rounded-lg bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center text-[#6B7280]">
                   <FileText className="w-4 h-4" />
                 </div>
                 <div>
@@ -768,7 +774,7 @@ export const DailyReportsManager: React.FC<DailyReportsManagerProps> = ({
                       <p className="text-[10px] text-[#6B7280] mt-0.5">
                         {evidenceFile ? `${(evidenceFile.size / 1024).toFixed(0)} KB` : ''}
                       </p>
-                      <span className="inline-block mt-1 text-[10px] text-[#111827] font-semibold bg-[#EEF2FF] px-2 py-0.5 rounded-full border border-[#4F46E5]">
+                      <span className="inline-block mt-1 text-[10px] text-[#111827] font-semibold bg-[#FFF7ED] px-2 py-0.5 rounded-full border border-[#F97316]">
                         Ready to upload to sitepoint-evidence
                       </span>
                     </div>
@@ -783,7 +789,7 @@ export const DailyReportsManager: React.FC<DailyReportsManagerProps> = ({
                   </div>
                 ) : (
                   <div>
-                    <label className="flex flex-col items-center justify-center p-4 border border-dashed border-[#EAECEF] hover:border-[#4F46E5] bg-[#F6F7F9] rounded-lg cursor-pointer transition-colors group text-center">
+                    <label className="flex flex-col items-center justify-center p-4 border border-dashed border-[#EAECEF] hover:border-[#F97316] bg-[#F6F7F9] rounded-lg cursor-pointer transition-colors group text-center">
                       <div className="flex items-center space-x-2 text-[#6B7280] group-hover:text-[#111827]">
                         <UploadCloud className="w-4 h-4" />
                         <span className="text-xs font-semibold">Attach photo evidence or snap with camera</span>
@@ -824,7 +830,7 @@ export const DailyReportsManager: React.FC<DailyReportsManagerProps> = ({
                 <Button
                   type="submit"
                   disabled={submittingWithEvidence}
-                  className="!bg-[#4F46E5] hover:!bg-[#4338CA] !text-white font-bold cursor-pointer inline-flex items-center space-x-2"
+                  className="!bg-[#F97316] hover:!bg-[#EA580C] !text-white font-bold cursor-pointer inline-flex items-center space-x-2"
                 >
                   {submittingWithEvidence && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>{submittingWithEvidence ? 'Uploading Evidence...' : 'Submit Report'}</span>
@@ -841,7 +847,7 @@ export const DailyReportsManager: React.FC<DailyReportsManagerProps> = ({
           <div className="bg-white border border-[#EAECEF] rounded-3xl shadow-2xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden text-[#111827] animate-in fade-in zoom-in-95 duration-200">
             <div className="p-4 border-b border-[#EAECEF] flex items-center justify-between shrink-0">
               <div className="flex items-center space-x-2">
-                <div className="w-7 h-7 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] flex items-center justify-center text-[#6B7280]">
+                <div className="w-7 h-7 rounded-lg bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center text-[#6B7280]">
                   <Camera className="w-4 h-4" />
                 </div>
                 <div>
@@ -904,7 +910,7 @@ export const DailyReportsManager: React.FC<DailyReportsManagerProps> = ({
                     <button
                       type="button"
                       onClick={handleDownloadEvidence}
-                      className="w-full inline-flex items-center justify-center space-x-2 px-4 py-2 rounded-lg bg-[#111827] hover:bg-[#4338CA] text-white text-xs font-bold transition-colors shadow-2xs cursor-pointer"
+                      className="w-full inline-flex items-center justify-center space-x-2 px-4 py-2 rounded-lg bg-[#111827] hover:bg-[#EA580C] text-white text-xs font-bold transition-colors shadow-2xs cursor-pointer"
                     >
                       <Download className="w-4 h-4" />
                       <span>Download Original Image</span>

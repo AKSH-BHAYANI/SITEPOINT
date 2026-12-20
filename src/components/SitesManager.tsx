@@ -440,7 +440,7 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
           {isBoss && (
             <button
               onClick={() => setIsCreateOpen(true)}
-              className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-lg bg-[#4F46E5] hover:bg-[#4338CA] text-white font-medium text-xs transition-colors cursor-pointer"
+              className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-white font-medium text-xs transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>New Site</span>
@@ -499,33 +499,39 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
 
         {/* Status Tab Filter (Boss Only) */}
         {isBoss && (
-          <div className="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 self-start sm:self-auto shrink-0">
+          <div className="inline-flex rounded-lg border border-slate-200 p-0.5 gap-0.5 bg-slate-50 self-start sm:self-auto shrink-0">
             <button
+              type="button"
+              data-solid-active={statusFilter === 'all' ? 'true' : 'false'}
               onClick={() => setStatusFilter('all')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+              className={`sp-no-hover sp-nav-pill px-3 py-1.5 text-xs font-semibold rounded-md cursor-pointer ${
                 statusFilter === 'all'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#FFF7ED] dark:bg-[#F97316]/18 text-[#EA580C] dark:text-[#FB923C] border border-[#FED7AA] dark:border-[#F97316]/50'
+                  : 'text-slate-600'
               }`}
             >
               All ({stats.total})
             </button>
             <button
+              type="button"
+              data-solid-active={statusFilter === 'active' ? 'true' : 'false'}
               onClick={() => setStatusFilter('active')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+              className={`sp-no-hover sp-nav-pill px-3 py-1.5 text-xs font-semibold rounded-md cursor-pointer ${
                 statusFilter === 'active'
-                  ? 'bg-white text-emerald-800 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#FFF7ED] dark:bg-[#F97316]/18 text-[#EA580C] dark:text-[#FB923C] border border-[#FED7AA] dark:border-[#F97316]/50'
+                  : 'text-slate-600'
               }`}
             >
               Active ({stats.active})
             </button>
             <button
+              type="button"
+              data-solid-active={statusFilter === 'archived' ? 'true' : 'false'}
               onClick={() => setStatusFilter('archived')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+              className={`sp-no-hover sp-nav-pill px-3 py-1.5 text-xs font-semibold rounded-md cursor-pointer ${
                 statusFilter === 'archived'
-                  ? 'bg-white text-slate-800 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#FFF7ED] dark:bg-[#F97316]/18 text-[#EA580C] dark:text-[#FB923C] border border-[#FED7AA] dark:border-[#F97316]/50'
+                  : 'text-slate-600'
               }`}
             >
               Archived ({stats.archived})
@@ -586,7 +592,7 @@ export const SitesManager: React.FC<SitesManagerProps> = ({
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div className="space-y-1.5 flex-1">
                     <div className="flex items-center space-x-2 flex-wrap gap-y-1">
-                      <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-md bg-[#EEF2FF] border border-[#C7D2FE] text-[#4F46E5]">
+                      <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-md bg-[#FFF7ED] border border-[#FED7AA] text-[#F97316]">
                         {site.code}
                       </span>
                       <h3 className="text-sm font-bold text-slate-900">

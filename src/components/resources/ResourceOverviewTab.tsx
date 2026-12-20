@@ -113,36 +113,39 @@ export const ResourceOverviewTab: React.FC<ResourceOverviewTabProps> = ({
 
       {/* Filter Bar & Controls */}
       <div className="flex items-center justify-between flex-wrap gap-2 pt-1">
-        <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
+        <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 gap-0.5 text-xs">
           <button
             type="button"
+            data-solid-active={siteFilter === 'active' ? 'true' : 'false'}
             onClick={() => setSiteFilter('active')}
-            className={`px-3 py-1 font-semibold rounded-md transition-colors cursor-pointer ${
+            className={`sp-no-hover sp-nav-pill px-3 py-1 font-semibold rounded-md cursor-pointer ${
               siteFilter === 'active'
-                ? 'bg-white text-slate-900 shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#FFF7ED] dark:bg-[#F97316]/18 text-[#EA580C] dark:text-[#FB923C] border border-[#FED7AA] dark:border-[#F97316]/50'
+                : 'text-slate-600'
             }`}
           >
             Active Sites ({activeOverviews.length})
           </button>
           <button
             type="button"
+            data-solid-active={siteFilter === 'all' ? 'true' : 'false'}
             onClick={() => setSiteFilter('all')}
-            className={`px-3 py-1 font-semibold rounded-md transition-colors cursor-pointer ${
+            className={`sp-no-hover sp-nav-pill px-3 py-1 font-semibold rounded-md cursor-pointer ${
               siteFilter === 'all'
-                ? 'bg-white text-slate-900 shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#FFF7ED] dark:bg-[#F97316]/18 text-[#EA580C] dark:text-[#FB923C] border border-[#FED7AA] dark:border-[#F97316]/50'
+                : 'text-slate-600'
             }`}
           >
             All Sites
           </button>
           <button
             type="button"
+            data-solid-active={siteFilter === 'archived' ? 'true' : 'false'}
             onClick={() => setSiteFilter('archived')}
-            className={`px-3 py-1 font-semibold rounded-md transition-colors cursor-pointer ${
+            className={`sp-no-hover sp-nav-pill px-3 py-1 font-semibold rounded-md cursor-pointer ${
               siteFilter === 'archived'
-                ? 'bg-white text-slate-900 shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#FFF7ED] dark:bg-[#F97316]/18 text-[#EA580C] dark:text-[#FB923C] border border-[#FED7AA] dark:border-[#F97316]/50'
+                : 'text-slate-600'
             }`}
           >
             Archived Sites

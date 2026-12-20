@@ -5,7 +5,7 @@ export const UnconfiguredNotice: React.FC = () => {
   return (
     <div className="bg-white border border-[#EAECEF] rounded-lg p-4 sm:p-5 shadow-xs text-[#111827]">
       <div className="flex items-start space-x-3.5">
-        <div className="w-9 h-9 rounded-lg bg-[#F6F7F9] border border-[#4F46E5] flex items-center justify-center text-[#6B7280] shrink-0 mt-0.5">
+        <div className="w-9 h-9 rounded-lg bg-[#F6F7F9] border border-[#F97316] flex items-center justify-center text-[#6B7280] shrink-0 mt-0.5">
           <Database className="w-4 h-4" />
         </div>
         <div className="space-y-2 flex-1">

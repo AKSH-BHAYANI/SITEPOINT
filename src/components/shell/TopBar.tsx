@@ -70,7 +70,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   };
 
   return (
-    <header className="h-16 bg-white border-b border-[#EAECEF] sticky top-0 z-20 flex items-center justify-between px-4 sm:px-6 select-none text-[#111827]">
+    <header className="h-16 bg-white/90 border-b border-[#EAECEF] sticky top-0 z-20 flex items-center justify-between px-4 sm:px-6 select-none text-[#111827]">
       {/* Left: Mobile hamburger, Greeting/Page Title & Site Selector */}
       <div className="flex items-center space-x-3 sm:space-x-5 min-w-0">
         <button
@@ -126,7 +126,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           className="p-2 rounded-lg text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer disabled:opacity-50"
           title="Sync workspace state"
         >
-          <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-[#4F46E5]' : ''}`} />
+          <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-[#F97316]' : ''}`} />
         </button>
 
         {/* User profile dropdown container */}
@@ -135,7 +135,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             onClick={() => setProfileDropdownOpen((prev) => !prev)}
             className="flex items-center space-x-2.5 p-1 rounded-lg hover:bg-[#F9FAFB] transition-colors cursor-pointer"
           >
-            <div className="w-8 h-8 rounded-full bg-[#EEF2FF] border border-[#C7D2FE] text-[#4F46E5] flex items-center justify-center text-xs font-semibold shrink-0">
+            <div className="w-8 h-8 rounded-full bg-[#FFF7ED] border border-[#FED7AA] text-[#EA580C] flex items-center justify-center text-xs font-semibold shrink-0">
               {userInitials}
             </div>
 
@@ -180,21 +180,23 @@ export const TopBar: React.FC<TopBarProps> = ({
                   <div className="py-1">
                     {onSelectTab && (
                       <button
+                        type="button"
                         onClick={() => {
                           setProfileDropdownOpen(false);
                           onSelectTab('overview');
                         }}
-                        className="w-full flex items-center space-x-2 px-3 py-1.5 rounded-md text-xs text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer"
+                        className="sp-no-hover sp-nav-pill w-full flex items-center space-x-2 px-3 py-1.5 rounded-md text-xs text-[#6B7280] cursor-pointer"
                       >
                         <span>Organization Overview</span>
                       </button>
                     )}
                     <button
+                      type="button"
                       onClick={() => {
                         setProfileDropdownOpen(false);
                         onSignOut();
                       }}
-                      className="w-full flex items-center space-x-2 px-3 py-1.5 rounded-md text-xs text-[#DC2626] hover:bg-[#FEF2F2] transition-colors cursor-pointer font-medium"
+                      className="sp-btn-danger w-full flex items-center space-x-2 px-3 py-1.5 rounded-md text-xs text-[#DC2626] border border-transparent hover:bg-[#FEF2F2] transition-colors cursor-pointer font-medium"
                     >
                       <LogOut className="w-3.5 h-3.5" />
                       <span>Sign Out</span>

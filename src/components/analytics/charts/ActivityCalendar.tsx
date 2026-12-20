@@ -36,7 +36,7 @@ export const ActivityCalendar: React.FC<ActivityCalendarProps> = ({
             <div className="text-sm font-bold text-[#111827] flex items-center gap-2">
               <span className="tabular-nums">{consistencyScore}% of operational days recorded</span>
               <span className={`text-[11px] font-mono font-medium ${
-                consistencyScore >= 80 ? 'text-[#6B7280]' : consistencyScore >= 50 ? 'text-[#4F46E5]' : 'text-[#B91C1C]'
+                consistencyScore >= 80 ? 'text-[#6B7280]' : consistencyScore >= 50 ? 'text-[#F97316]' : 'text-[#B91C1C]'
               }`}>
                 ({consistencyScore >= 80 ? 'Optimal' : consistencyScore >= 50 ? 'Moderate' : 'Under-reported'})
               </span>
@@ -62,7 +62,7 @@ export const ActivityCalendar: React.FC<ActivityCalendarProps> = ({
             let cellBg = 'bg-white border-[#EAECEF] text-[#111827]';
             if (day.active) {
               cellBg = day.evidenceUploaded 
-                ? 'bg-[#4F46E5]/20 border-[#4F46E5] text-[#111827]' 
+                ? 'bg-[#F97316]/20 border-[#F97316] text-[#111827]' 
                 : 'bg-[#F6F7F9] border-[#EAECEF] text-[#111827]';
             } else if (isMissing) {
               cellBg = 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]';
@@ -88,7 +88,7 @@ export const ActivityCalendar: React.FC<ActivityCalendarProps> = ({
                     <span className="w-1.5 h-1.5 rounded-full bg-[#6B7280]" title="Attendance recorded" />
                   )}
                   {day.evidenceUploaded && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#4F46E5]" title="Photo evidence submitted" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#F97316]" title="Photo evidence submitted" />
                   )}
                   {day.updatesCount > 0 && !day.attendanceLogged && !day.evidenceUploaded && (
                     <span className="w-1.5 h-1.5 rounded-full bg-[#E5E7EB]" title="Task update recorded" />
@@ -110,7 +110,7 @@ export const ActivityCalendar: React.FC<ActivityCalendarProps> = ({
           <span>Attendance Recorded</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-[#4F46E5]" />
+          <span className="w-2 h-2 rounded-full bg-[#F97316]" />
           <span>Photo Evidence Attached</span>
         </div>
         <div className="flex items-center gap-1.5">

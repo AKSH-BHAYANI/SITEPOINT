@@ -134,6 +134,9 @@ html.dark textarea::placeholder {
 html.dark .bg-white {
   background-color: #111115;
 }
+html.dark .bg-white\/90 {
+  background-color: rgba(17, 17, 21, 0.88);
+}
 html.dark .bg-\[\#F6F7F9\] {
   background-color: #09090B;
 }
@@ -235,7 +238,8 @@ html.dark .hover\:border-\[\#D1D5DB\]:hover {
 html.dark .border-\[\#E0E7FF\],
 html.dark .border-\[\#C7D2FE\],
 html.dark .border-\[\#DBEAFE\],
-html.dark .border-\[\#FFEDD5\] {
+html.dark .border-\[\#FFEDD5\],
+html.dark .border-\[\#FED7AA\] {
   border-color: rgba(249, 115, 22, 0.3);
 }
 html.dark .border-\[\#FECACA\],
@@ -385,14 +389,22 @@ html.dark .text-red-700 {
 }
 
 html.dark .bg-indigo-50,
-html.dark [class*="bg-indigo-50/"] {
+html.dark [class*="bg-indigo-50/"],
+html.dark .bg-orange-50,
+html.dark [class*="bg-orange-50/"],
+html.dark .bg-orange-100 {
   background-color: rgba(249, 115, 22, 0.14);
 }
-html.dark .border-indigo-200 {
+html.dark .border-indigo-200,
+html.dark .border-orange-200,
+html.dark .border-orange-300 {
   border-color: rgba(249, 115, 22, 0.32);
 }
 html.dark .text-indigo-700,
-html.dark .text-indigo-900 {
+html.dark .text-indigo-900,
+html.dark .text-orange-600,
+html.dark .text-orange-700,
+html.dark .text-orange-900 {
   color: #FDBA74;
 }
 
@@ -442,6 +454,59 @@ html.dark img[src*="sitepoint-horizontal.png"] {
   box-shadow: 0 -18px 60px -12px rgba(249, 115, 22, 0.28);
   pointer-events: none;
   z-index: 0;
+}
+
+/* Workspace Architectural Blueprint Grid Canvas (Light & Dark Modes) */
+.sp-blueprint-canvas {
+  position: relative;
+  background-color: #F4F5F7;
+  background-image:
+    radial-gradient(ellipse 75% 420px at 50% -60px, rgba(249, 115, 22, 0.085) 0%, rgba(249, 115, 22, 0) 68%),
+    radial-gradient(ellipse 40% 340px at 92% 18%, rgba(249, 115, 22, 0.045) 0%, rgba(249, 115, 22, 0) 70%),
+    linear-gradient(to right, rgba(15, 23, 42, 0.036) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.036) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  background-position: 0 0, 0 0, -1px -1px, -1px -1px;
+}
+
+html.dark .sp-blueprint-canvas {
+  background-color: #09090B;
+  background-image:
+    radial-gradient(ellipse 72% 460px at 50% -80px, rgba(249, 115, 22, 0.13) 0%, rgba(234, 88, 12, 0.04) 42%, rgba(9, 9, 11, 0) 74%),
+    radial-gradient(ellipse 42% 360px at 92% 16%, rgba(249, 115, 22, 0.07) 0%, rgba(9, 9, 11, 0) 70%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  background-position: 0 0, 0 0, -1px -1px, -1px -1px;
+}
+
+/* Subtle Architectural Elevation Grid Mask inside Hero Banner */
+.sp-blueprint-hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+html.dark .sp-blueprint-hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(249, 115, 22, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(249, 115, 22, 0.065) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Subtle translucent card elevation over 3D WebGL terrain (no backdrop-filter stall) */
+.sp-glass-card {
+  background-color: rgba(255, 255, 255, 0.92);
+}
+
+html.dark .sp-glass-card {
+  background-color: rgba(15, 16, 21, 0.86);
+  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+html.dark .bg-\[\#F2F4F7\] {
+  background-color: #08090C;
 }
 
 /* Subtle ERP Scrollbars */
@@ -566,6 +631,143 @@ html:not(.dark) ::selection {
 .stagger-4 { animation-delay: 160ms; }
 .stagger-5 { animation-delay: 200ms; }
 .stagger-6 { animation-delay: 240ms; }
+
+/* ============================================================================
+   Global Signature SITEPOINT Orange Hover System (Single-Layer, Zero Double Ring)
+   ============================================================================ */
+button:not(:disabled):not(.fixed):not(.sp-no-hover):not([aria-hidden="true"]),
+a[role="button"]:not([aria-disabled="true"]),
+[data-sp-btn="true"]:not(:disabled) {
+  transition:
+    color 160ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 160ms ease;
+}
+
+/* Single crisp amber border & soft ambient glow (no stacked 0 0 0 1px double outline) */
+button:not(:disabled):not(.fixed):not(.sp-no-hover):not(.sp-btn-danger):not([class*="text-[#DC2626]"]):not([class*="text-[#B91C1C]"]):not([class*="hover:text-[#B91C1C]"]):not([class*="hover:text-[#DC2626]"]):not([class*="hover:bg-[#FEF2F2]"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="bg-red-"]):not([class*="bg-rose-"]):not([class*="bg-[#FEF2F2]"]):not([aria-hidden="true"]):hover,
+a[role="button"]:not([aria-disabled="true"]):hover,
+[data-sp-btn="true"]:not(:disabled):hover {
+  border-color: rgba(249, 115, 22, 0.65) !important;
+  box-shadow: 0 8px 20px -10px rgba(249, 115, 22, 0.48) !important;
+}
+
+/* Orange tint highlight for neutral/ghost buttons on hover (never overrides white-text active buttons) */
+button:not(:disabled):not(.fixed):not(.sp-no-hover):not(.sp-btn-danger):not([class*="text-white"]):not([class*="bg-[#F97316]"]):not([class*="bg-[#EA580C]"]):not([class*="bg-orange-500"]):not([class*="bg-orange-600"]):not([class*="bg-[#111827]"]):not([class*="bg-[#B91C1C]"]):not([class*="from-[#F97316]"]):not([class*="from-[#EA580C]"]):not([class*="text-[#DC2626]"]):not([class*="text-[#B91C1C]"]):not([class*="hover:text-[#B91C1C]"]):not([class*="hover:text-[#DC2626]"]):not([class*="hover:bg-[#FEF2F2]"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="bg-red-"]):not([class*="bg-rose-"]):not([class*="bg-[#FEF2F2]"]):not([class*="w-full h-full"]):not([aria-hidden="true"]):hover {
+  color: #EA580C !important;
+}
+
+html.dark button:not(:disabled):not(.fixed):not(.sp-no-hover):not(.sp-btn-danger):not([class*="text-white"]):not([class*="bg-[#F97316]"]):not([class*="bg-[#EA580C]"]):not([class*="bg-orange-500"]):not([class*="bg-orange-600"]):not([class*="bg-[#111827]"]):not([class*="bg-[#B91C1C]"]):not([class*="from-[#F97316]"]):not([class*="from-[#EA580C]"]):not([class*="text-[#DC2626]"]):not([class*="text-[#B91C1C]"]):not([class*="hover:text-[#B91C1C]"]):not([class*="hover:text-[#DC2626]"]):not([class*="hover:bg-[#FEF2F2]"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="bg-red-"]):not([class*="bg-rose-"]):not([class*="bg-[#FEF2F2]"]):not([class*="w-full h-full"]):not([aria-hidden="true"]):hover {
+  color: #FDBA74 !important;
+  background-color: rgba(249, 115, 22, 0.12) !important;
+}
+
+/* Keep solid primary amber buttons glowing warmly with crisp white text */
+button:not(:disabled):not(.sp-no-hover):is([class*="bg-[#F97316]"], [class*="bg-[#EA580C]"], [class*="from-[#F97316]"], [class*="from-[#EA580C]"]):hover {
+  filter: brightness(1.06);
+  box-shadow: 0 10px 24px -8px rgba(249, 115, 22, 0.68) !important;
+}
+
+/* Subtle tactile press settle on clickable buttons */
+button:not(:disabled):not(.fixed):not(.sp-no-hover):not([class*="w-full h-full"]):not([aria-hidden="true"]):active {
+  transform: scale(0.985);
+}
+
+/* Single-layer red warning hover glow on destructive / Sign Out / Reject buttons */
+button:not(:disabled):not(.sp-no-hover):is(.sp-btn-danger, [class*="text-[#DC2626]"], [class*="text-[#B91C1C]"], [class*="hover:text-[#B91C1C]"], [class*="hover:text-[#DC2626]"], [class*="hover:bg-[#FEF2F2]"], [class*="text-red-"], [class*="text-rose-"], [class*="bg-red-"], [class*="bg-rose-"], [class*="bg-[#FEF2F2]"]):hover {
+  border-color: rgba(239, 68, 68, 0.55) !important;
+  box-shadow: 0 8px 18px -10px rgba(239, 68, 68, 0.45) !important;
+}
+
+/* ============================================================================
+   Unified Single-Layer Orange Hover Highlight for Menus, Sub-Tabs & Filter Pills
+   (Never stacks two borders or outer rings on top of active layoutId pills)
+   ============================================================================ */
+.sp-nav-pill {
+  border: 1px solid transparent;
+  transition:
+    color 160ms ease,
+    background-color 170ms ease,
+    border-color 170ms ease,
+    box-shadow 190ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sp-nav-pill:not(:disabled):not([data-active="true"]):not([data-solid-active="true"]):not(.sp-btn-danger):hover {
+  color: #EA580C !important;
+  background-color: rgba(255, 237, 213, 0.85) !important;
+  border-color: rgba(249, 115, 22, 0.72) !important;
+  box-shadow: 0 8px 20px -9px rgba(249, 115, 22, 0.52) !important;
+}
+
+html.dark .sp-nav-pill:not(:disabled):not([data-active="true"]):not([data-solid-active="true"]):not(.sp-btn-danger):hover {
+  color: #FDBA74 !important;
+  background-color: rgba(249, 115, 22, 0.18) !important;
+  border-color: rgba(249, 115, 22, 0.72) !important;
+  box-shadow: 0 8px 22px -9px rgba(249, 115, 22, 0.62) !important;
+}
+
+.sp-nav-pill:not(:disabled):not([data-active="true"]):not([data-solid-active="true"]):not(.sp-btn-danger):hover svg {
+  color: #EA580C !important;
+}
+
+html.dark .sp-nav-pill:not(:disabled):not([data-active="true"]):not([data-solid-active="true"]):not(.sp-btn-danger):hover svg {
+  color: #FB923C !important;
+}
+
+.sp-nav-pill:not(:disabled):not([data-active="true"]):active {
+  transform: scale(0.985);
+}
+
+/* Active pill with inner layoutId .sp-active-pill: outer stays clear, inner pill glows */
+.sp-nav-pill[data-active="true"]:hover {
+  border-color: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.sp-nav-pill[data-active="true"]:hover > .sp-active-pill {
+  border-color: rgba(249, 115, 22, 0.92) !important;
+  box-shadow: 0 8px 22px -8px rgba(249, 115, 22, 0.68) !important;
+  filter: brightness(1.06);
+}
+
+/* Active solid pill without inner layoutId span */
+.sp-nav-pill[data-solid-active="true"]:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 8px 22px -8px rgba(249, 115, 22, 0.68) !important;
+}
+
+/* Dark theme hover highlight for nav pills on deep obsidian surfaces */
+.sp-nav-pill-dark:not(:disabled):not([data-active="true"]):not([data-solid-active="true"]):hover {
+  color: #FDBA74 !important;
+  background-color: rgba(249, 115, 22, 0.16) !important;
+  border-color: rgba(249, 115, 22, 0.68) !important;
+  box-shadow: 0 8px 20px -9px rgba(249, 115, 22, 0.6) !important;
+}
+
+.sp-nav-pill-dark[data-active="true"]:hover {
+  border-color: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.sp-nav-pill-dark[data-active="true"]:hover > .sp-active-pill {
+  border-color: rgba(249, 115, 22, 0.92) !important;
+  box-shadow: 0 8px 22px -8px rgba(249, 115, 22, 0.68) !important;
+}
+
+/* Safety guard: plain nav text links & brand logo buttons never receive box outlines */
+header nav button:hover,
+button[aria-label="SITEPOINT Home"]:hover,
+button[aria-label="SITEPOINT Overview"]:hover {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

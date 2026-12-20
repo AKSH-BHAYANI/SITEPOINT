@@ -51,8 +51,8 @@ export const ArchitectureCard: React.FC = () => {
     {
       category: 'Deployment Target',
       role: 'Continuous Delivery & Hosting',
-      icon: <Cloud className="w-4 h-4 text-indigo-600" />,
-      iconBg: 'bg-indigo-50 border-indigo-200',
+      icon: <Cloud className="w-4 h-4 text-orange-500" />,
+      iconBg: 'bg-orange-50 border-orange-200',
       status: 'active',
       specs: [
         { label: 'Platform', value: 'Render Web Service' },
