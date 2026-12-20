@@ -426,9 +426,15 @@ html.dark svg circle[stroke="#F3F4F6"] {
   stroke: #1F1F27;
 }
 
-/* Ensure crisp light logo lockups on dark backgrounds */
-html.dark img[src*="sitepoint-horizontal.png"] {
-  filter: brightness(0) invert(1);
+/* Sync new circular SP logo emblem seamlessly with Light & Dark themes */
+img[src*="sitepoint-circular.png"] {
+  border-radius: 9999px;
+  box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.35), 0 4px 14px -4px rgba(249, 115, 22, 0.28);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms ease;
+}
+
+html.dark img[src*="sitepoint-circular.png"] {
+  box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.45), 0 6px 18px -4px rgba(249, 115, 22, 0.36);
 }
 
 /* Atmospheric Amber Horizon Arc (subtle architectural rim lighting) */
@@ -758,6 +764,53 @@ html.dark .sp-nav-pill:not(:disabled):not([data-active="true"]):not([data-solid-
 .sp-nav-pill-dark[data-active="true"]:hover > .sp-active-pill {
   border-color: rgba(249, 115, 22, 0.92) !important;
   box-shadow: 0 8px 22px -8px rgba(249, 115, 22, 0.68) !important;
+}
+
+/* ============================================================================
+   Global Orange Hover Highlight for Non-Clickable Cards, Rows & Form Controls
+   (Highlights only the innermost hovered surface — zero nested double glow)
+   ============================================================================ */
+
+/* Form controls: crisp amber edge on hover before focus */
+input:not(:disabled):not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):hover,
+select:not(:disabled):hover,
+textarea:not(:disabled):hover {
+  border-color: rgba(249, 115, 22, 0.58) !important;
+  box-shadow: 0 6px 16px -10px rgba(249, 115, 22, 0.42);
+  transition: border-color 170ms ease, box-shadow 190ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Data table rows across the entire app: warm amber sweep on hover */
+tbody tr {
+  transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+
+tbody tr:hover {
+  background-color: rgba(255, 247, 237, 0.78) !important;
+  box-shadow: inset 3px 0 0 0 rgba(249, 115, 22, 0.85);
+}
+
+html.dark tbody tr:hover {
+  background-color: rgba(249, 115, 22, 0.1) !important;
+  box-shadow: inset 3px 0 0 0 rgba(249, 115, 22, 0.85);
+}
+
+/* Non-clickable cards, panels, KPI tiles & info blocks site-wide */
+:is(div, article, section, li).border:is(.rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl):not(.fixed):not(.inline-flex):not(.pointer-events-none):not([aria-hidden="true"]):not([class*="bg-[#FEF2F2]"]):not([class*="bg-rose-"]):not([class*="bg-red-"]):not([class*="bg-emerald-"]):not([class*="bg-[#ECFDF5]"]):not([class*="border-[#FECACA]"]):not([class*="border-rose-"]):not([class*="border-red-"]):not([class*="w-5"]):not([class*="w-6"]):not([class*="w-7"]):not([class*="w-8"]):not([class*="w-9"]):not([class*="w-10"]):not([class*="w-11"]):not([class*="w-12"]) {
+  transition:
+    border-color 180ms ease,
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms ease;
+}
+
+:is(div, article, section, li).border:is(.rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl):not(.fixed):not(.inline-flex):not(.pointer-events-none):not([aria-hidden="true"]):not([class*="bg-[#FEF2F2]"]):not([class*="bg-rose-"]):not([class*="bg-red-"]):not([class*="bg-emerald-"]):not([class*="bg-[#ECFDF5]"]):not([class*="border-[#FECACA]"]):not([class*="border-rose-"]):not([class*="border-red-"]):not([class*="w-5"]):not([class*="w-6"]):not([class*="w-7"]):not([class*="w-8"]):not([class*="w-9"]):not([class*="w-10"]):not([class*="w-11"]):not([class*="w-12"]):not(:has(:is(button, a, input, select, textarea, tbody tr):hover)):not(:has(:is(div, article, section, li).border:is(.rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl):not([class*="w-5"]):not([class*="w-6"]):not([class*="w-7"]):not([class*="w-8"]):not([class*="w-9"]):not([class*="w-10"]):not([class*="w-11"]):not([class*="w-12"]):hover)):hover {
+  border-color: rgba(249, 115, 22, 0.56) !important;
+  box-shadow: 0 12px 26px -14px rgba(249, 115, 22, 0.42) !important;
+}
+
+html.dark :is(div, article, section, li).border:is(.rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl):not(.fixed):not(.inline-flex):not(.pointer-events-none):not([aria-hidden="true"]):not([class*="bg-[#FEF2F2]"]):not([class*="bg-rose-"]):not([class*="bg-red-"]):not([class*="bg-emerald-"]):not([class*="bg-[#ECFDF5]"]):not([class*="border-[#FECACA]"]):not([class*="border-rose-"]):not([class*="border-red-"]):not([class*="w-5"]):not([class*="w-6"]):not([class*="w-7"]):not([class*="w-8"]):not([class*="w-9"]):not([class*="w-10"]):not([class*="w-11"]):not([class*="w-12"]):not(:has(:is(button, a, input, select, textarea, tbody tr):hover)):not(:has(:is(div, article, section, li).border:is(.rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl):not([class*="w-5"]):not([class*="w-6"]):not([class*="w-7"]):not([class*="w-8"]):not([class*="w-9"]):not([class*="w-10"]):not([class*="w-11"]):not([class*="w-12"]):hover)):hover {
+  border-color: rgba(249, 115, 22, 0.58) !important;
+  box-shadow: 0 12px 28px -12px rgba(249, 115, 22, 0.48) !important;
 }
 
 /* Safety guard: plain nav text links & brand logo buttons never receive box outlines */

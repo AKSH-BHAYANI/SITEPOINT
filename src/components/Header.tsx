@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { motion, useScroll, useSpring } from 'motion/react';
 import { LogOut, Building2, ShieldCheck } from 'lucide-react';
 import { AuthSessionState } from '../types/auth.ts';
 import { ThemeToggle } from '../contexts/ThemeContext.tsx';
@@ -19,21 +20,70 @@ const NAV_LINKS = [
   { id: 'contact', label: 'Contact' },
 ] as const;
 
+type NavSectionId = (typeof NAV_LINKS)[number]['id'];
+
 export const Header: React.FC<HeaderProps> = ({
   authSession,
   authMode,
   onSelectMode,
   onSignOut,
 }) => {
-  const scrollToSection = (id: string) => {
+  const [activeSection, setActiveSection] = useState<NavSectionId | null>(null);
+  const { scrollYProgress } = useScroll();
+  const progressScaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001,
+  });
+
+  useEffect(() => {
+    if (authMode !== 'overview' || authSession?.authenticated) {
+      setActiveSection(null);
+      return;
+    }
+
+    const ids: NavSectionId[] = ['features', 'solutions', 'about', 'contact'];
+
+    const updateActive = () => {
+      const triggerY = window.scrollY + window.innerHeight * 0.34;
+      let current: NavSectionId | null = null;
+
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const top = el.getBoundingClientRect().top + window.scrollY;
+        if (triggerY >= top) {
+          current = id;
+        }
+      }
+
+      // Snap to Contact when near the very bottom of the page
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 48) {
+        current = 'contact';
+      }
+
+      setActiveSection(current);
+    };
+
+    updateActive();
+    window.addEventListener('scroll', updateActive, { passive: true });
+    window.addEventListener('resize', updateActive, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateActive);
+      window.removeEventListener('resize', updateActive);
+    };
+  }, [authMode, authSession?.authenticated]);
+
+  const scrollToSection = (id: NavSectionId) => {
+    setActiveSection(id);
     if (authMode !== 'overview') {
       onSelectMode('overview');
       setTimeout(() => {
-        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 120);
       return;
     }
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
@@ -43,11 +93,14 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           className="sp-no-hover flex items-center gap-2.5 cursor-pointer group whitespace-nowrap shrink-0 pt-1"
-          onClick={() => onSelectMode('overview')}
+          onClick={() => {
+            onSelectMode('overview');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
           aria-label="SITEPOINT Home"
         >
           <img
-            src="/assets/logos/sitepoint-circular.png"
+            src="/assets/logos/sitepoint-circular.png?v=2"
             alt="SITEPOINT emblem"
             className="w-7 h-7 object-contain rounded-full shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:rotate-6 shadow-[0_0_16px_rgba(249,115,22,0.25)]"
             referrerPolicy="no-referrer"
@@ -55,28 +108,43 @@ export const Header: React.FC<HeaderProps> = ({
           <SitepointWordmark3D size="md" />
         </button>
 
-        {/* Zone 2: Concise single-line navigation links with warm orange hover */}
+        {/* Zone 2: Ordered single-line navigation links with live active scroll-spy indicator */}
         {!authSession?.authenticated && (
           <nav
             aria-label="Primary"
             className="hidden md:flex items-center gap-7 text-[13px] font-medium text-[#A1A1AA]"
           >
-            {NAV_LINKS.map((link) => (
-              <button
-                key={link.id}
-                type="button"
-                onClick={() => scrollToSection(link.id)}
-                className="sp-no-hover relative py-1 group/nav transition-colors duration-200 hover:text-[#FB923C] whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span className="transition-all duration-200 group-hover/nav:drop-shadow-[0_0_8px_rgba(249,115,22,0.5)]">
-                  {link.label}
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="absolute left-0 right-0 -bottom-0.5 h-[2px] rounded-full bg-gradient-to-r from-[#EA580C] via-[#F97316] to-[#FDBA74] origin-center scale-x-0 transition-transform duration-250 ease-out group-hover/nav:scale-x-100"
-                />
-              </button>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const isActive = authMode === 'overview' && activeSection === link.id;
+              return (
+                <button
+                  key={link.id}
+                  type="button"
+                  onClick={() => scrollToSection(link.id)}
+                  aria-current={isActive ? 'location' : undefined}
+                  className={`sp-no-hover relative py-1 group/nav transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
+                    isActive ? 'text-[#FB923C] font-semibold' : 'hover:text-[#FB923C]'
+                  }`}
+                >
+                  <span className="transition-all duration-200 group-hover/nav:drop-shadow-[0_0_8px_rgba(249,115,22,0.5)]">
+                    {link.label}
+                  </span>
+                  {isActive ? (
+                    <motion.span
+                      layoutId="header-active-underline"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      aria-hidden="true"
+                      className="absolute left-0 right-0 -bottom-0.5 h-[2px] rounded-full bg-gradient-to-r from-[#EA580C] via-[#F97316] to-[#FDBA74] shadow-[0_0_10px_rgba(249,115,22,0.75)]"
+                    />
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 right-0 -bottom-0.5 h-[2px] rounded-full bg-gradient-to-r from-[#EA580C] via-[#F97316] to-[#FDBA74] origin-center scale-x-0 transition-transform duration-250 ease-out group-hover/nav:scale-x-100"
+                    />
+                  )}
+                </button>
+              );
+            })}
           </nav>
         )}
 
@@ -137,6 +205,13 @@ export const Header: React.FC<HeaderProps> = ({
           )}
         </div>
       </div>
+      {authMode === 'overview' && !authSession?.authenticated && (
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX: progressScaleX, transformOrigin: '0% 50%' }}
+          className="pointer-events-none absolute inset-x-0 -bottom-[1px] h-[2px] bg-gradient-to-r from-[#EA580C] via-[#F97316] to-[#FDBA74] shadow-[0_0_12px_rgba(249,115,22,0.75)]"
+        />
+      )}
     </header>
   );
 };

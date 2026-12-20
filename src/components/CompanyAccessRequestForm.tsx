@@ -357,7 +357,7 @@ export const CompanyAccessRequestForm: React.FC<CompanyAccessRequestFormProps> =
             <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#1E1E28]">
               <div className="flex items-center gap-2.5 min-w-0">
                 <img
-                  src="/assets/logos/sitepoint-circular.png"
+                  src="/assets/logos/sitepoint-circular.png?v=2"
                   alt="SITEPOINT Logo"
                   className="w-7 h-7 object-contain rounded-full shrink-0 shadow-[0_0_16px_rgba(249,115,22,0.28)]"
                 />

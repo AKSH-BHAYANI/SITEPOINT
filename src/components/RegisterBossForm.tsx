@@ -118,7 +118,7 @@ export const RegisterBossForm: React.FC<RegisterBossFormProps> = ({
       <div className="flex flex-col items-center text-center mb-6">
         <div className="relative mb-3 group">
           <img
-            src="/assets/logos/sitepoint-circular.png"
+            src="/assets/logos/sitepoint-circular.png?v=2"
             alt="SITEPOINT Logo"
             className="w-16 h-16 sm:w-20 sm:h-20 object-contain rounded-full shadow-md border-2 border-white transition-transform duration-200 group-hover:scale-105"
           />

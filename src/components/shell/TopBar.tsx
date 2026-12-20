@@ -84,7 +84,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         {/* Mobile brand mark */}
         <div className="lg:hidden flex items-center gap-2 shrink-0">
           <img
-            src="/assets/logos/sitepoint-circular.png"
+            src="/assets/logos/sitepoint-circular.png?v=2"
             alt="SITEPOINT"
             className="w-7 h-7 object-contain rounded-full"
           />

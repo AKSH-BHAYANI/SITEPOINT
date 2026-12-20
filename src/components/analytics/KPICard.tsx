@@ -36,7 +36,7 @@ export const KPICard: React.FC<KPICardProps> = ({
     },
     warning: {
       cardBg: 'bg-[#F7F5F5]',
-      border: 'border-[#EAECEF] hover:border-[#E5E7EB]',
+      border: 'border-[#EAECEF] hover:border-[#F97316]',
       iconBg: 'bg-white',
       iconColor: 'text-[#6B7280]',
       valueColor: 'text-[#111827]',
@@ -52,7 +52,7 @@ export const KPICard: React.FC<KPICardProps> = ({
     },
     amber: {
       cardBg: 'bg-[#F7F5F5]',
-      border: 'border-[#EAECEF] hover:border-[#E5E7EB]',
+      border: 'border-[#EAECEF] hover:border-[#F97316]',
       iconBg: 'bg-white',
       iconColor: 'text-[#6B7280]',
       valueColor: 'text-[#111827]',
@@ -76,7 +76,7 @@ export const KPICard: React.FC<KPICardProps> = ({
     },
     warmgrey: {
       cardBg: 'bg-[#F7F5F5]',
-      border: 'border-[#EAECEF] hover:border-[#E5E7EB]',
+      border: 'border-[#EAECEF] hover:border-[#F97316]',
       iconBg: 'bg-white',
       iconColor: 'text-[#6B7280]',
       valueColor: 'text-[#111827]',

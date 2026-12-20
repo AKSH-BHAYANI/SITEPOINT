@@ -8,11 +8,13 @@ import {
   Building2,
   Camera,
   Check,
+  CheckCircle2,
   CheckSquare,
   ClipboardList,
   Copy,
   FileText,
   HardHat,
+  Loader2,
   LogIn,
   Mail,
   Phone,
@@ -32,6 +34,8 @@ import equipmentFleetImg from '../assets/images/sitepoint_equipment_fleet_179774
 import { RisingBuilding3D } from './RisingBuilding3D.tsx';
 import { TiltCard3D } from './TiltCard3D.tsx';
 import { SitepointWordmark3D } from './SitepointWordmark3D.tsx';
+import { ScrollSectionStage } from './ScrollSectionStage.tsx';
+import { HeroHeadlineSpotlight } from './HeroHeadlineSpotlight.tsx';
 
 export interface LandingPageProps {
   onSignIn: () => void;
@@ -86,8 +90,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
   const [copiedField, setCopiedField] = useState<'email' | 'phone' | null>(null);
   const [inquiryName, setInquiryName] = useState('');
+  const [inquiryEmail, setInquiryEmail] = useState('');
   const [inquiryCompany, setInquiryCompany] = useState('');
   const [inquiryMessage, setInquiryMessage] = useState('');
+  const [inquiryWebsite, setInquiryWebsite] = useState('');
+  const [inquiryStatus, setInquiryStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [inquiryFeedback, setInquiryFeedback] = useState<string>('');
+  const [copiedDraft, setCopiedDraft] = useState(false);
 
   const markImgError = (key: string) => {
     setImageErrors((prev) => ({ ...prev, [key]: true }));
@@ -107,19 +116,91 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     }, 1800);
   };
 
-  const handleSendInquiry = (e: React.FormEvent) => {
-    e.preventDefault();
-    const subjectParts = ['SITEPOINT Inquiry'];
-    if (inquiryCompany.trim()) subjectParts.push(inquiryCompany.trim());
-    const subject = encodeURIComponent(subjectParts.join(' — '));
-    const lines = [
+  const handleCopyDraft = () => {
+    const draft = [
+      `To: akshbhayani23@gmail.com`,
       inquiryName.trim() ? `Name: ${inquiryName.trim()}` : '',
+      inquiryEmail.trim() ? `Reply-To: ${inquiryEmail.trim()}` : '',
       inquiryCompany.trim() ? `Company / Site: ${inquiryCompany.trim()}` : '',
       '',
-      inquiryMessage.trim() || 'Hi, I would like to learn more about SITEPOINT for my construction operations.',
-    ].filter((line, idx) => idx === 2 || Boolean(line));
-    const body = encodeURIComponent(lines.join('\n'));
-    window.location.href = `mailto:akshbhayani23@gmail.com?subject=${subject}&body=${body}`;
+      inquiryMessage.trim(),
+    ]
+      .filter((line, idx) => idx === 4 || Boolean(line))
+      .join('\n');
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(draft).catch(() => {});
+    }
+    setCopiedDraft(true);
+    window.setTimeout(() => setCopiedDraft(false), 2000);
+  };
+
+  const focusContactComposer = () => {
+    const input = document.getElementById('contact-name') as HTMLInputElement | null;
+    if (input) {
+      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      window.setTimeout(() => input.focus(), 320);
+    }
+  };
+
+  const handleSendInquiry = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setInquiryFeedback('');
+
+    const cleanName = inquiryName.trim();
+    const cleanEmail = inquiryEmail.trim();
+    const cleanCompany = inquiryCompany.trim();
+    const cleanMessage = inquiryMessage.trim();
+
+    if (cleanName.length < 2) {
+      setInquiryStatus('error');
+      setInquiryFeedback('Please enter your name.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
+      setInquiryStatus('error');
+      setInquiryFeedback('Please enter a valid email address so we can reply.');
+      return;
+    }
+    if (cleanMessage.length < 10) {
+      setInquiryStatus('error');
+      setInquiryFeedback('Write a short message (at least 10 characters) before sending.');
+      return;
+    }
+
+    setInquiryStatus('sending');
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: cleanName,
+          email: cleanEmail,
+          company: cleanCompany,
+          message: cleanMessage,
+          website: inquiryWebsite,
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setInquiryStatus('error');
+        setInquiryFeedback(
+          data?.error || 'Could not send right now. Try again in a minute or call us directly.'
+        );
+        return;
+      }
+
+      setInquiryStatus('sent');
+      setInquiryFeedback(data?.message || 'Message sent! We will get back to you shortly.');
+      setInquiryName('');
+      setInquiryEmail('');
+      setInquiryCompany('');
+      setInquiryMessage('');
+      setInquiryWebsite('');
+    } catch {
+      setInquiryStatus('error');
+      setInquiryFeedback('Network error while sending. Check your connection and try again.');
+    }
   };
 
   const scrollToTop = () => {
@@ -160,18 +241,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
               className="text-xs sm:text-[13px] font-medium text-[#FB923C] tracking-wide"
             >
-              Built for Multi-Site Construction Operations
+              Built for Construction Teams
             </motion.p>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-              className="text-[clamp(2.55rem,5vw,4.25rem)] font-semibold tracking-[-0.035em] leading-[1.04] text-white drop-shadow-[0_12px_40px_rgba(0,0,0,0.85)]"
-              style={{ textWrap: 'balance' }}
-            >
-              Take Control of Every Construction Site.
-            </motion.h1>
+            <HeroHeadlineSpotlight />
 
             <motion.p
               initial={{ opacity: 0, y: 16 }}
@@ -179,7 +252,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               transition={{ duration: 0.48, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
               className="text-base sm:text-lg text-[#D4D4D8] max-w-lg leading-relaxed"
             >
-              One platform to manage your projects, people, materials and daily site operations—from foundation pour to handover.
+              Keep every project, crew, material ledger, and daily site report in one place. From groundbreaking to handover.
             </motion.p>
 
             <motion.div
@@ -213,9 +286,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               className="pt-6 border-t border-white/10 grid grid-cols-3 gap-4 max-w-md"
             >
               {[
-                { val: '4 Roles', label: 'Boss · PM · SE · Admin' },
-                { val: '6 Modules', label: 'Sites to Inventory' },
-                { val: 'Real-Time', label: 'Field-to-office sync' },
+                { val: '4 Roles', label: 'Owner · PM · Site Eng · Admin' },
+                { val: '6 Modules', label: 'Sites, stock, crew & gear' },
+                { val: 'Live Sync', label: 'Field to office, instant' },
               ].map((stat) => (
                 <div key={stat.val}>
                   <p className="text-sm font-semibold text-white tabular-nums">{stat.val}</p>
@@ -273,7 +346,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <div className="px-4 sm:px-6 h-14 border-b border-[#202028] flex items-center justify-between gap-4 bg-[#101016]">
               <div className="flex items-center gap-3 min-w-0">
                 <img
-                  src="/assets/logos/sitepoint-circular.png"
+                  src="/assets/logos/sitepoint-circular.png?v=2"
                   alt="SITEPOINT"
                   className="w-6 h-6 rounded-full object-contain shrink-0"
                   referrerPolicy="no-referrer"
@@ -956,150 +1029,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* ================================================================
-          2. UNIFIED OPERATIONS SECTION (#about)
+          2. FEATURES SECTION (#features) — Asymmetric Bento + Photography
           ================================================================ */}
-      <section
-        id="about"
-        className="relative overflow-hidden py-20 sm:py-28 px-4 sm:px-6 border-t border-[#1C1C24] bg-[#0B0B0F]"
-      >
-        {/* Subtle architectural blueprint grid */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(249,115,22,0.045)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.025)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_at_center,black_45%,transparent_88%)]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-32 right-0 w-[540px] h-[360px] bg-[radial-gradient(ellipse_at_center,rgba(249,115,22,0.1)_0%,rgba(11,11,15,0)_70%)]"
-        />
-
-        <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 'some' }}
-          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-10 max-w-6xl mx-auto"
-        >
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-            <div className="lg:col-span-6 flex flex-col justify-between space-y-8">
-              <div>
-                <p className="text-xs font-semibold text-[#FB923C] tracking-[0.14em] uppercase mb-3">
-                  One Operational Record
-                </p>
-                <h2
-                  className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] leading-[1.12] text-white"
-                  style={{ textWrap: 'balance' }}
-                >
-                  Replace scattered site updates with a single source of truth.
-                </h2>
-                <p className="mt-4 text-sm sm:text-base text-[#A1A1AA] leading-relaxed max-w-xl">
-                  Most construction companies run daily operations across chat threads, spreadsheets, and phone calls. SITEPOINT brings every site, report, delivery, crew log, and equipment record into one structured system.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                {/* Before Card */}
-                <div className="rounded-xl bg-[#0F0F14] border border-dashed border-[#2C2C38] p-5 space-y-3.5">
-                  <div className="flex items-center justify-between border-b border-[#1E1E27] pb-2.5">
-                    <h3 className="text-xs font-semibold text-[#71717A] tracking-wide uppercase">
-                      Before SITEPOINT
-                    </h3>
-                    <span className="font-mono text-[10px] text-[#52525B]">Fragmented</span>
-                  </div>
-                  <ul className="space-y-2.5 text-xs text-[#9CA3AF]">
-                    {SCATTERED_ITEMS.map((item) => (
-                      <li key={item} className="flex items-start gap-2.5 leading-snug">
-                        <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#3F3F46] shrink-0" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* With SITEPOINT Card */}
-                <TiltCard3D
-                  maxTilt={5}
-                  className="relative rounded-xl bg-[#131215] border border-[#F97316]/35 p-5 space-y-3.5 overflow-hidden shadow-[0_18px_45px_-22px_rgba(249,115,22,0.28)]"
-                >
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#F97316] to-transparent"
-                  />
-                  <div className="flex items-center justify-between border-b border-[#2B221D] pb-2.5">
-                    <h3 className="text-xs font-semibold text-[#FB923C] tracking-wide uppercase">
-                      With SITEPOINT
-                    </h3>
-                    <span className="font-mono text-[10px] text-[#FB923C]/90">Unified</span>
-                  </div>
-                  <ul className="space-y-2.5 text-xs text-[#F4F4F5]">
-                    {UNIFIED_ITEMS.map((item) => (
-                      <li key={item} className="flex items-start gap-2.5 leading-snug">
-                        <span className="mt-0.5 w-4 h-4 rounded bg-[#F97316] text-white flex items-center justify-center shrink-0 shadow-[0_2px_10px_rgba(249,115,22,0.4)]">
-                          <Check className="w-2.5 h-2.5 stroke-[3]" />
-                        </span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </TiltCard3D>
-              </div>
-            </div>
-
-            <div className="lg:col-span-6 flex">
-              <TiltCard3D
-                maxTilt={5}
-                className="group relative rounded-2xl overflow-hidden border border-[#282834] hover:border-[#F97316]/45 min-h-[360px] lg:h-full w-full bg-[#111115] shadow-[0_30px_80px_-28px_rgba(0,0,0,0.85)] transition-colors duration-300"
-              >
-                {/* Amber architectural steel edge */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] z-20 bg-gradient-to-r from-transparent via-[#F97316]/80 to-transparent"
-                />
-                {/* L-bracket architectural registration corners */}
-                <span aria-hidden="true" className="pointer-events-none absolute top-4 left-4 w-5 h-5 border-t-2 border-l-2 border-[#F97316]/75 z-20" />
-                <span aria-hidden="true" className="pointer-events-none absolute top-4 right-4 w-5 h-5 border-t-2 border-r-2 border-[#F97316]/75 z-20" />
-                <span aria-hidden="true" className="pointer-events-none absolute bottom-4 left-4 w-5 h-5 border-b-2 border-l-2 border-[#F97316]/55 z-20" />
-                <span aria-hidden="true" className="pointer-events-none absolute bottom-4 right-4 w-5 h-5 border-b-2 border-r-2 border-[#F97316]/55 z-20" />
-
-                {!imageErrors.hero ? (
-                  <img
-                    src={heroSiteImg}
-                    alt="Modern high-rise construction site at twilight illuminated by warm amber site lights"
-                    referrerPolicy="no-referrer"
-                    onError={() => markImgError('hero')}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-[#14141A] text-[#A1A1AA]">
-                    <Building2 className="w-10 h-10" />
-                  </div>
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#09090B]/95 via-[#09090B]/28 to-black/20" />
-                <div className="absolute bottom-7 left-7 right-7 z-10 flex flex-wrap items-end justify-between gap-4">
-                  <div className="max-w-sm">
-                    <p className="text-xs text-[#FB923C] font-semibold tracking-wide uppercase">
-                      Field-to-Office Alignment
-                    </p>
-                    <p className="text-lg sm:text-xl font-semibold text-white mt-1.5 leading-snug">
-                      Every jobsite visible in real time, without chasing updates.
-                    </p>
-                  </div>
-                  <div className="px-3 py-1.5 rounded-lg bg-black/55 border border-white/10 text-xs font-mono text-[#E4E4E7] inline-flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-[#F97316]" />
-                    Multi-site ready
-                  </div>
-                </div>
-              </TiltCard3D>
-            </div>
-          </div>
-        </motion.div>
-      </section>
-
-      {/* ================================================================
-          3. FEATURES SECTION (#features) — Asymmetric Bento + Photography
-          ================================================================ */}
-      <section
+      <ScrollSectionStage
         id="features"
-        className="relative overflow-hidden py-20 sm:py-28 px-4 sm:px-6 border-t border-[#1C1C24] bg-[#09090B]"
+        direction="left"
+        className="py-20 sm:py-28 px-4 sm:px-6 border-t border-[#1C1C24] bg-[#09090B]"
       >
         <div
           aria-hidden="true"
@@ -1108,16 +1043,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div className="relative z-10 max-w-6xl mx-auto space-y-14">
           <div className="max-w-2xl mx-auto text-center">
             <p className="text-xs font-semibold text-[#FB923C] tracking-[0.14em] uppercase mb-3">
-              Core Platform Modules
+              What&apos;s Inside
             </p>
             <h2
               className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] leading-[1.12] text-white"
               style={{ textWrap: 'balance' }}
             >
-              Built around the work happening on site every day.
+              Built for the actual work on site.
             </h2>
             <p className="mt-4 text-sm sm:text-base text-[#A1A1AA] leading-relaxed">
-              Six focused modules connected by strict role-based permissions, audit history, and live site context.
+              Six tools your crew uses every shift, wired together with role permissions and a full activity log.
             </p>
           </div>
 
@@ -1234,14 +1169,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             })}
           </div>
         </div>
-      </section>
+      </ScrollSectionStage>
 
       {/* ================================================================
-          4. ROLE-BASED SOLUTIONS (#solutions) — 3 Structured Role Cards
+          3. ROLE-BASED SOLUTIONS (#solutions) — 3 Structured Role Cards
           ================================================================ */}
-      <section
+      <ScrollSectionStage
         id="solutions"
-        className="relative overflow-hidden py-20 sm:py-28 px-4 sm:px-6 border-t border-[#1C1C24] bg-[#0B0B0F]"
+        direction="right"
+        className="py-20 sm:py-28 px-4 sm:px-6 border-t border-[#1C1C24] bg-[#0B0B0F]"
       >
         {/* Subtle blueprint hairline backdrop */}
         <div
@@ -1256,16 +1192,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div className="relative z-10 max-w-6xl mx-auto">
           <div className="max-w-2xl mx-auto text-center mb-14">
             <p className="text-xs font-semibold text-[#FB923C] tracking-[0.14em] uppercase mb-3">
-              Designed Around Every Role
+              By Role
             </p>
             <h2
               className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] leading-[1.12] text-white"
               style={{ textWrap: 'balance' }}
             >
-              One platform, tailored to how your team actually works.
+              Every team sees what matters to their job.
             </h2>
             <p className="mt-4 text-sm sm:text-base text-[#A1A1AA] leading-relaxed">
-              Each user only sees the sites, actions, and approvals their role requires—enforced strictly across the workspace.
+              Owners get the full picture. PMs run schedules and stock. Site engineers log the shift without digging through clutter.
             </p>
           </div>
 
@@ -1397,7 +1333,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <p className="text-xs text-[#A1A1AA] font-medium uppercase tracking-wider">Field Execution</p>
                   <h3 className="text-xl font-semibold text-white mt-1.5">For Site Engineers</h3>
                   <p className="text-xs sm:text-[13px] text-[#A1A1AA] mt-2.5 leading-relaxed">
-                    Built for fast, reliable field updates without unnecessary clutter—log daily work, deliveries, and attendance in minutes.
+                    Fast daily updates without the clutter. Log work, deliveries, and attendance in minutes.
                   </p>
 
                   <ul className="mt-6 pt-6 border-t border-[#1E1E27] space-y-3 text-xs text-[#D4D4D8]">
@@ -1452,20 +1388,151 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </button>
           </div>
         </div>
-      </section>
+      </ScrollSectionStage>
+
+      {/* ================================================================
+          4. UNIFIED OPERATIONS SECTION (#about)
+          ================================================================ */}
+      <ScrollSectionStage
+        id="about"
+        direction="up-left"
+        className="py-20 sm:py-28 px-4 sm:px-6 border-t border-[#1C1C24] bg-[#09090B]"
+      >
+        {/* Subtle architectural blueprint grid */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(249,115,22,0.045)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.025)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_at_center,black_45%,transparent_88%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-32 right-0 w-[540px] h-[360px] bg-[radial-gradient(ellipse_at_center,rgba(249,115,22,0.1)_0%,rgba(11,11,15,0)_70%)]"
+        />
+
+        <div className="relative z-10 max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+            <div className="lg:col-span-6 flex flex-col justify-between space-y-8">
+              <div>
+                <p className="text-xs font-semibold text-[#FB923C] tracking-[0.14em] uppercase mb-3">
+                  Why Teams Switch
+                </p>
+                <h2
+                  className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] leading-[1.12] text-white"
+                  style={{ textWrap: 'balance' }}
+                >
+                  Stop chasing site updates across five different apps.
+                </h2>
+                <p className="mt-4 text-sm sm:text-base text-[#A1A1AA] leading-relaxed max-w-xl">
+                  Most builds still run on group chats, messy spreadsheets, and late-night phone calls. SITEPOINT puts every report, delivery, attendance log, and machine record in one clean spot.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                {/* Before Card */}
+                <div className="rounded-xl bg-[#0F0F14] border border-dashed border-[#2C2C38] p-5 space-y-3.5">
+                  <div className="flex items-center justify-between border-b border-[#1E1E27] pb-2.5">
+                    <h3 className="text-xs font-semibold text-[#71717A] tracking-wide uppercase">
+                      Before SITEPOINT
+                    </h3>
+                    <span className="font-mono text-[10px] text-[#52525B]">Fragmented</span>
+                  </div>
+                  <ul className="space-y-2.5 text-xs text-[#9CA3AF]">
+                    {SCATTERED_ITEMS.map((item) => (
+                      <li key={item} className="flex items-start gap-2.5 leading-snug">
+                        <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#3F3F46] shrink-0" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* With SITEPOINT Card */}
+                <TiltCard3D
+                  maxTilt={5}
+                  className="relative rounded-xl bg-[#131215] border border-[#F97316]/35 p-5 space-y-3.5 overflow-hidden shadow-[0_18px_45px_-22px_rgba(249,115,22,0.28)]"
+                >
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#F97316] to-transparent"
+                  />
+                  <div className="flex items-center justify-between border-b border-[#2B221D] pb-2.5">
+                    <h3 className="text-xs font-semibold text-[#FB923C] tracking-wide uppercase">
+                      With SITEPOINT
+                    </h3>
+                    <span className="font-mono text-[10px] text-[#FB923C]/90">Unified</span>
+                  </div>
+                  <ul className="space-y-2.5 text-xs text-[#F4F4F5]">
+                    {UNIFIED_ITEMS.map((item) => (
+                      <li key={item} className="flex items-start gap-2.5 leading-snug">
+                        <span className="mt-0.5 w-4 h-4 rounded bg-[#F97316] text-white flex items-center justify-center shrink-0 shadow-[0_2px_10px_rgba(249,115,22,0.4)]">
+                          <Check className="w-2.5 h-2.5 stroke-[3]" />
+                        </span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </TiltCard3D>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6 flex">
+              <TiltCard3D
+                maxTilt={5}
+                className="group relative rounded-2xl overflow-hidden border border-[#282834] hover:border-[#F97316]/45 min-h-[360px] lg:h-full w-full bg-[#111115] shadow-[0_30px_80px_-28px_rgba(0,0,0,0.85)] transition-colors duration-300"
+              >
+                {/* Amber architectural steel edge */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] z-20 bg-gradient-to-r from-transparent via-[#F97316]/80 to-transparent"
+                />
+                {/* L-bracket architectural registration corners */}
+                <span aria-hidden="true" className="pointer-events-none absolute top-4 left-4 w-5 h-5 border-t-2 border-l-2 border-[#F97316]/75 z-20" />
+                <span aria-hidden="true" className="pointer-events-none absolute top-4 right-4 w-5 h-5 border-t-2 border-r-2 border-[#F97316]/75 z-20" />
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-4 left-4 w-5 h-5 border-b-2 border-l-2 border-[#F97316]/55 z-20" />
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-4 right-4 w-5 h-5 border-b-2 border-r-2 border-[#F97316]/55 z-20" />
+
+                {!imageErrors.hero ? (
+                  <img
+                    src={heroSiteImg}
+                    alt="Modern high-rise construction site at twilight illuminated by warm amber site lights"
+                    referrerPolicy="no-referrer"
+                    onError={() => markImgError('hero')}
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-[#14141A] text-[#A1A1AA]">
+                    <Building2 className="w-10 h-10" />
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#09090B]/95 via-[#09090B]/28 to-black/20" />
+                <div className="absolute bottom-7 left-7 right-7 z-10 flex flex-wrap items-end justify-between gap-4">
+                  <div className="max-w-sm">
+                    <p className="text-xs text-[#FB923C] font-semibold tracking-wide uppercase">
+                      Live Jobsite View
+                    </p>
+                    <p className="text-lg sm:text-xl font-semibold text-white mt-1.5 leading-snug">
+                      Check every active site without calling for a status update.
+                    </p>
+                  </div>
+                  <div className="px-3 py-1.5 rounded-lg bg-black/55 border border-white/10 text-xs font-mono text-[#E4E4E7] inline-flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-[#F97316]" />
+                    Multi-site ready
+                  </div>
+                </div>
+              </TiltCard3D>
+            </div>
+          </div>
+        </div>
+      </ScrollSectionStage>
 
       {/* ================================================================
           5. FINAL CALL TO ACTION (#get-started) — Split Dark Banner w/ Preview
           ================================================================ */}
-      <section id="get-started" className="scroll-mt-16 py-20 sm:py-28 px-4 sm:px-6 border-t border-[#1C1C24] bg-[#09090B]">
-        <motion.div
-          initial={{ opacity: 0, y: 30, rotateX: 3 }}
-          whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
-          viewport={{ once: true, amount: 'some' }}
-          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-          style={{ transformPerspective: 1200 }}
-          className="max-w-6xl mx-auto"
-        >
+      <ScrollSectionStage
+        id="get-started"
+        direction="scale"
+        className="py-20 sm:py-28 px-4 sm:px-6 border-t border-[#1C1C24] bg-[#0B0B0F]"
+      >
+        <div className="max-w-6xl mx-auto">
           <div className="relative rounded-3xl border border-[#282834] bg-[#0F0F14] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center shadow-[0_32px_90px_-32px_rgba(0,0,0,0.9)]">
             {/* Amber steel top edge */}
             <div
@@ -1484,16 +1551,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
             <div className="relative z-10 lg:col-span-6 p-8 sm:p-12 lg:p-14 space-y-5">
               <p className="text-xs font-semibold text-[#FB923C] tracking-[0.14em] uppercase">
-                Get Started with SITEPOINT
+                Ready to Start?
               </p>
               <h2
                 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] leading-[1.1] text-white"
                 style={{ textWrap: 'balance' }}
               >
-                Bring every construction site into one clear system.
+                Put every jobsite on the same page.
               </h2>
               <p className="text-sm text-[#A1A1AA] leading-relaxed max-w-md">
-                Submit a company access request to provision your organization workspace. Approved companies receive a secure onboarding link directly from our platform team.
+                Send an access request to set up your company workspace. Once approved, we&apos;ll send your private setup link directly.
               </p>
 
               <div className="pt-2 flex flex-wrap items-center gap-3">
@@ -1589,15 +1656,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </TiltCard3D>
             </div>
           </div>
-        </motion.div>
-      </section>
+        </div>
+      </ScrollSectionStage>
 
       {/* ================================================================
           6. DEDICATED CONTACT SECTION (#contact)
           ================================================================ */}
-      <section
+      <ScrollSectionStage
         id="contact"
-        className="relative scroll-mt-16 overflow-hidden py-20 sm:py-28 px-4 sm:px-6 border-t border-[#1C1C24] bg-[#0B0B0F]"
+        direction="right-up"
+        className="py-20 sm:py-28 px-4 sm:px-6 border-t border-[#1C1C24] bg-[#09090B]"
       >
         <div
           aria-hidden="true"
@@ -1608,28 +1676,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           className="pointer-events-none absolute -bottom-24 left-1/4 w-[560px] h-[320px] bg-[radial-gradient(ellipse_at_center,rgba(249,115,22,0.12)_0%,rgba(11,11,15,0)_72%)]"
         />
 
-        <motion.div
-          initial={{ opacity: 0, y: 26 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 'some' }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-10 max-w-6xl mx-auto"
-        >
+        <div className="relative z-10 max-w-6xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
             {/* Left: Heading & Direct Contact Cards */}
             <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
               <div>
                 <p className="text-xs font-semibold text-[#FB923C] tracking-[0.14em] uppercase mb-3">
-                  Contact Us
+                  Talk to Us
                 </p>
                 <h2
                   className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] leading-[1.12] text-white"
                   style={{ textWrap: 'balance' }}
                 >
-                  Reach out directly for demos, onboarding, or support.
+                  Questions, demos, or onboarding? Drop us a message.
                 </h2>
                 <p className="mt-4 text-sm text-[#A1A1AA] leading-relaxed">
-                  Have questions about setting up multiple sites, migrating workflows, or team roles? Contact us directly by email or phone.
+                  Setting up multiple sites or moving off spreadsheets? Send a note straight from here or call us directly.
                 </p>
               </div>
 
@@ -1644,22 +1706,23 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#F97316] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                   />
                   <div className="flex items-center justify-between gap-3">
-                    <a
-                      href="mailto:akshbhayani23@gmail.com"
-                      className="flex items-center gap-3.5 min-w-0 flex-1"
+                    <button
+                      type="button"
+                      onClick={focusContactComposer}
+                      className="sp-no-hover flex items-center gap-3.5 min-w-0 flex-1 text-left cursor-pointer"
                     >
                       <div className="w-10 h-10 rounded-xl bg-[#1A1412] border border-[#F97316]/30 flex items-center justify-center text-[#FB923C] shrink-0">
                         <Mail className="w-4.5 h-4.5" />
                       </div>
                       <div className="min-w-0">
                         <p className="text-[11px] font-mono uppercase tracking-wider text-[#71717A]">
-                          Email
+                          Email (Direct)
                         </p>
                         <p className="text-sm font-semibold text-white group-hover:text-[#FB923C] transition-colors truncate">
                           akshbhayani23@gmail.com
                         </p>
                       </div>
-                    </a>
+                    </button>
                     <button
                       type="button"
                       onClick={() => handleCopy('email', 'akshbhayani23@gmail.com')}
@@ -1741,15 +1804,27 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#F97316] to-transparent"
                 />
 
-                <form onSubmit={handleSendInquiry} className="space-y-4">
+                <form onSubmit={handleSendInquiry} className="space-y-4" noValidate>
                   <div className="flex items-center justify-between border-b border-[#20202A] pb-3.5">
                     <div>
-                      <h3 className="text-base font-semibold text-white">Send a Quick Message</h3>
+                      <h3 className="text-base font-semibold text-white">Send a Message</h3>
                       <p className="text-xs text-[#71717A] mt-0.5">
-                        Opens your email app addressed to akshbhayani23@gmail.com
+                        Sent straight to our inbox from here. No mail app popup.
                       </p>
                     </div>
                   </div>
+
+                  {/* Hidden honeypot field against bots */}
+                  <input
+                    type="text"
+                    name="website"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={inquiryWebsite}
+                    onChange={(e) => setInquiryWebsite(e.target.value)}
+                    className="hidden"
+                    aria-hidden="true"
+                  />
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
@@ -1759,25 +1834,44 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       <input
                         id="contact-name"
                         type="text"
+                        required
                         value={inquiryName}
                         onChange={(e) => setInquiryName(e.target.value)}
                         placeholder="Full name"
-                        className="w-full px-3.5 py-2.5 rounded-lg bg-[#0B0B10] border border-[#262633] focus:border-[#F97316] focus:outline-none text-sm text-white placeholder:text-[#52525B] transition-colors"
+                        disabled={inquiryStatus === 'sending'}
+                        className="w-full px-3.5 py-2.5 rounded-lg bg-[#0B0B10] border border-[#262633] focus:border-[#F97316] focus:outline-none text-sm text-white placeholder:text-[#52525B] transition-colors disabled:opacity-60"
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label htmlFor="contact-company" className="block text-xs font-medium text-[#D4D4D8]">
-                        Company / Site
+                      <label htmlFor="contact-email" className="block text-xs font-medium text-[#D4D4D8]">
+                        Your Email
                       </label>
                       <input
-                        id="contact-company"
-                        type="text"
-                        value={inquiryCompany}
-                        onChange={(e) => setInquiryCompany(e.target.value)}
-                        placeholder="Organization or project name"
-                        className="w-full px-3.5 py-2.5 rounded-lg bg-[#0B0B10] border border-[#262633] focus:border-[#F97316] focus:outline-none text-sm text-white placeholder:text-[#52525B] transition-colors"
+                        id="contact-email"
+                        type="email"
+                        required
+                        value={inquiryEmail}
+                        onChange={(e) => setInquiryEmail(e.target.value)}
+                        placeholder="you@company.com"
+                        disabled={inquiryStatus === 'sending'}
+                        className="w-full px-3.5 py-2.5 rounded-lg bg-[#0B0B10] border border-[#262633] focus:border-[#F97316] focus:outline-none text-sm text-white placeholder:text-[#52525B] transition-colors disabled:opacity-60"
                       />
                     </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label htmlFor="contact-company" className="block text-xs font-medium text-[#D4D4D8]">
+                      Company / Site <span className="text-[#52525B] font-normal">(optional)</span>
+                    </label>
+                    <input
+                      id="contact-company"
+                      type="text"
+                      value={inquiryCompany}
+                      onChange={(e) => setInquiryCompany(e.target.value)}
+                      placeholder="Organization or project name"
+                      disabled={inquiryStatus === 'sending'}
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-[#0B0B10] border border-[#262633] focus:border-[#F97316] focus:outline-none text-sm text-white placeholder:text-[#52525B] transition-colors disabled:opacity-60"
+                    />
                   </div>
 
                   <div className="space-y-1.5">
@@ -1787,20 +1881,73 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     <textarea
                       id="contact-message"
                       rows={4}
+                      required
                       value={inquiryMessage}
                       onChange={(e) => setInquiryMessage(e.target.value)}
-                      placeholder="Tell us about your active sites, team size, or what you'd like to discuss..."
-                      className="w-full px-3.5 py-2.5 rounded-lg bg-[#0B0B10] border border-[#262633] focus:border-[#F97316] focus:outline-none text-sm text-white placeholder:text-[#52525B] resize-none transition-colors"
+                      placeholder="Tell us about your sites, crew size, or what you want to see..."
+                      disabled={inquiryStatus === 'sending'}
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-[#0B0B10] border border-[#262633] focus:border-[#F97316] focus:outline-none text-sm text-white placeholder:text-[#52525B] resize-none transition-colors disabled:opacity-60"
                     />
                   </div>
+
+                  {inquiryStatus === 'sent' && inquiryFeedback && (
+                    <div
+                      role="status"
+                      className="flex items-start gap-2.5 rounded-xl bg-[#0F1F16] border border-[#22C55E]/35 px-3.5 py-2.5 text-xs text-[#86EFAC]"
+                    >
+                      <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#4ADE80]" />
+                      <span>{inquiryFeedback}</span>
+                    </div>
+                  )}
+
+                  {inquiryStatus === 'error' && inquiryFeedback && (
+                    <div
+                      role="alert"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#1F1214] border border-[#F97316]/40 px-3.5 py-2.5 text-xs text-[#FDBA74]"
+                    >
+                      <span className="flex items-start gap-2 flex-1 min-w-[180px]">
+                        <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#FB923C]" />
+                        <span>{inquiryFeedback}</span>
+                      </span>
+                      {inquiryMessage.trim().length > 0 && (
+                        <button
+                          type="button"
+                          onClick={handleCopyDraft}
+                          className="px-2.5 py-1 rounded-md bg-[#2A1B16] hover:bg-[#38231B] border border-[#F97316]/40 text-[11px] font-medium text-[#FED7AA] inline-flex items-center gap-1 cursor-pointer shrink-0"
+                        >
+                          {copiedDraft ? (
+                            <>
+                              <Check className="w-3 h-3 text-[#4ADE80]" />
+                              <span>Copied</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3 h-3" />
+                              <span>Copy message</span>
+                            </>
+                          )}
+                        </button>
+                      )}
+                    </div>
+                  )}
 
                   <div className="pt-2 flex flex-wrap items-center gap-3">
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-white text-sm font-semibold transition-all duration-150 active:scale-[0.98] shadow-[0_8px_24px_-8px_rgba(249,115,22,0.7)] cursor-pointer whitespace-nowrap"
+                      disabled={inquiryStatus === 'sending'}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#F97316] hover:bg-[#EA580C] disabled:opacity-65 disabled:cursor-not-allowed text-white text-sm font-semibold transition-all duration-150 active:scale-[0.98] shadow-[0_8px_24px_-8px_rgba(249,115,22,0.7)] cursor-pointer whitespace-nowrap"
                     >
-                      <Send className="w-4 h-4" />
-                      <span>Send Email</span>
+                      {inquiryStatus === 'sending' ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>Sending...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Send className="w-4 h-4" />
+                          <span>Send Message</span>
+                        </>
+                      )}
                     </button>
                     <a
                       href="tel:9428801035"
@@ -1814,8 +1961,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </TiltCard3D>
             </div>
           </div>
-        </motion.div>
-      </section>
+        </div>
+      </ScrollSectionStage>
 
       {/* ================================================================
           7. UPGRADED ARCHITECTURAL FOOTER
@@ -1836,7 +1983,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <div className="md:col-span-4 space-y-4">
               <div className="flex items-center gap-2.5">
                 <img
-                  src="/assets/logos/sitepoint-circular.png"
+                  src="/assets/logos/sitepoint-circular.png?v=2"
                   alt="SITEPOINT"
                   className="w-8 h-8 rounded-full object-contain shrink-0 shadow-[0_0_16px_rgba(249,115,22,0.22)]"
                   referrerPolicy="no-referrer"
@@ -1872,9 +2019,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <ul className="space-y-2.5 text-[#A1A1AA]">
                 {[
                   { href: '#workspace', label: 'Workspace' },
-                  { href: '#about', label: 'About' },
                   { href: '#features', label: 'Features' },
                   { href: '#solutions', label: 'Solutions' },
+                  { href: '#about', label: 'About' },
                   { href: '#contact', label: 'Contact' },
                 ].map((link) => (
                   <li key={link.href}>
@@ -1929,9 +2076,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 Direct Contact
               </h4>
               <div className="space-y-2">
-                <a
-                  href="mailto:akshbhayani23@gmail.com"
-                  className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-[#101016] hover:bg-[#16161F] border border-[#20202C] hover:border-[#F97316]/40 transition-colors"
+                <button
+                  type="button"
+                  onClick={focusContactComposer}
+                  className="sp-no-hover w-full text-left group flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-[#101016] hover:bg-[#16161F] border border-[#20202C] hover:border-[#F97316]/40 transition-colors cursor-pointer"
                 >
                   <span className="w-7 h-7 rounded-lg bg-[#1A1412] border border-[#F97316]/25 flex items-center justify-center text-[#FB923C] shrink-0">
                     <Mail className="w-3.5 h-3.5" />
@@ -1942,7 +2090,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       akshbhayani23@gmail.com
                     </span>
                   </span>
-                </a>
+                </button>
                 <a
                   href="tel:9428801035"
                   className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-[#101016] hover:bg-[#16161F] border border-[#20202C] hover:border-[#F97316]/40 transition-colors"

@@ -28,7 +28,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
 
     return (
       <img
-        src="/assets/logos/sitepoint-circular.png"
+        src="/assets/logos/sitepoint-circular.png?v=2"
         alt={alt}
         className={`object-contain rounded-full select-none shrink-0 ${sizeClasses} ${className}`}
         loading="eager"
@@ -42,7 +42,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     return (
       <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
         <img
-          src="/assets/logos/sitepoint-circular.png"
+          src="/assets/logos/sitepoint-circular.png?v=2"
           alt={alt}
           className="w-7 h-7 object-contain rounded-full shrink-0 shadow-2xs"
           loading="eager"

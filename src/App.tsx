@@ -313,7 +313,7 @@ export function App() {
             className="flex flex-col items-center space-y-4"
           >
             <img
-              src="/assets/logos/sitepoint-circular.png"
+              src="/assets/logos/sitepoint-circular.png?v=2"
               alt="SITEPOINT"
               className="w-14 h-14 object-contain rounded-full animate-pulse shadow-sm"
             />
@@ -694,7 +694,7 @@ export function App() {
             <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
               <div className="flex items-center space-x-2.5">
                 <img
-                  src="/assets/logos/sitepoint-circular.png"
+                  src="/assets/logos/sitepoint-circular.png?v=2"
                   alt="SITEPOINT"
                   className="w-5 h-5 object-contain rounded-full"
                 />

@@ -9,7 +9,7 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
     return (
       <Component
         ref={ref}
-        className={`bg-white border border-[#EAECEF] rounded-xl shadow-[0_1px_2px_rgba(16,24,40,0.03)] overflow-hidden text-[#111827] transition-[border-color,box-shadow,transform] duration-200 ${className}`}
+        className={`bg-white border border-[#EAECEF] hover:border-[#F97316]/55 rounded-xl shadow-[0_1px_2px_rgba(16,24,40,0.03)] overflow-hidden text-[#111827] transition-[border-color,box-shadow,transform] duration-200 ${className}`}
         {...props}
       >
         {children}

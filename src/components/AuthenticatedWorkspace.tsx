@@ -351,7 +351,7 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
                 <div className="flex items-center justify-between pb-3 border-b border-[#EAECEF]">
                   <div className="flex items-center space-x-2.5">
                     <img
-                      src="/assets/logos/sitepoint-circular.png"
+                      src="/assets/logos/sitepoint-circular.png?v=2"
                       alt="SITEPOINT"
                       className="w-8 h-8 object-contain rounded-full shrink-0 shadow-2xs"
                     />

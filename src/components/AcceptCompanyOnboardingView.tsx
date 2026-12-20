@@ -125,7 +125,7 @@ export const AcceptCompanyOnboardingView: React.FC<AcceptCompanyOnboardingViewPr
     return (
       <div className="bg-white border border-[#EAECEF] rounded-lg p-8 max-w-md mx-auto text-center shadow-xs">
         <img
-          src="/assets/logos/sitepoint-circular.png"
+          src="/assets/logos/sitepoint-circular.png?v=2"
           alt="SITEPOINT"
           className="w-14 h-14 object-contain rounded-full mx-auto mb-3"
         />

@@ -183,7 +183,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
         <div className="h-16 border-b border-[#EAECEF] px-4 flex items-center justify-between shrink-0 bg-white">
           <div className="flex items-center space-x-2.5 py-1">
             <img
-              src="/assets/logos/sitepoint-circular.png"
+              src="/assets/logos/sitepoint-circular.png?v=2"
               alt="SITEPOINT"
               className="w-7 h-7 object-contain rounded-full shrink-0"
             />

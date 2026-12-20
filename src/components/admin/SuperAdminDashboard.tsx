@@ -262,7 +262,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center space-x-2.5">
             <img
-              src="/assets/logos/sitepoint-circular.png"
+              src="/assets/logos/sitepoint-circular.png?v=2"
               alt="SITEPOINT"
               className="w-7 h-7 object-contain rounded-full shrink-0"
             />

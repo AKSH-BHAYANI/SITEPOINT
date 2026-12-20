@@ -145,7 +145,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           aria-label="SITEPOINT Overview"
         >
           <img
-            src="/assets/logos/sitepoint-circular.png"
+            src="/assets/logos/sitepoint-circular.png?v=2"
             alt="SITEPOINT"
             className="w-7 h-7 object-contain rounded-full shrink-0 transition-transform duration-200 group-hover:scale-105"
           />

@@ -129,7 +129,7 @@ export const SuperAdminLoginPage: React.FC<SuperAdminLoginPageProps> = ({
       <header className="bg-white border-b border-[#EAECEF] h-16 px-4 sm:px-6 flex items-center justify-between">
         <div className="flex items-center space-x-2.5">
           <img
-            src="/assets/logos/sitepoint-circular.png"
+            src="/assets/logos/sitepoint-circular.png?v=2"
             alt="SITEPOINT"
             className="w-7 h-7 object-contain rounded-full shrink-0"
           />
