@@ -23,7 +23,6 @@ import { AcceptInvitationView } from './components/AcceptInvitationView.tsx';
 import { LandingPage } from './components/LandingPage.tsx';
 import { SitepointWordmark3D } from './components/SitepointWordmark3D.tsx';
 import { RisingBuilding3D } from './components/RisingBuilding3D.tsx';
-import { PitchDeckPage } from './components/PitchDeckPage.tsx';
 import { JudgePreviewPage } from './components/judge/JudgePreviewPage.tsx';
 import { 
   getSupabaseClient, 
@@ -39,11 +38,6 @@ function isSuperAdminPathname(pathname: string): boolean {
     normalized === '/super-admin/login' ||
     normalized === '/admin-login'
   );
-}
-
-function isPitchPathname(pathname: string): boolean {
-  const normalized = pathname.replace(/\/+$/, '') || '/';
-  return normalized === '/pitch' || normalized === '/pitch-deck';
 }
 
 function isJudgePathname(pathname: string): boolean {
@@ -63,9 +57,6 @@ export function App() {
   const [isSuperAdminRoute, setIsSuperAdminRoute] = useState<boolean>(() =>
     typeof window !== 'undefined' ? isSuperAdminPathname(window.location.pathname) : false
   );
-  const [isPitchRoute, setIsPitchRoute] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? isPitchPathname(window.location.pathname) : false
-  );
   const [isJudgeRoute, setIsJudgeRoute] = useState<boolean>(() =>
     typeof window !== 'undefined' ? isJudgePathname(window.location.pathname) : false
   );
@@ -75,7 +66,6 @@ export function App() {
       window.history.pushState({}, '', path);
     }
     setIsSuperAdminRoute(isSuperAdminPathname(path));
-    setIsPitchRoute(isPitchPathname(path));
     setIsJudgeRoute(isJudgePathname(path));
   }, []);
 
@@ -83,7 +73,6 @@ export function App() {
     if (typeof window === 'undefined') return;
     const handlePopState = () => {
       setIsSuperAdminRoute(isSuperAdminPathname(window.location.pathname));
-      setIsPitchRoute(isPitchPathname(window.location.pathname));
       setIsJudgeRoute(isJudgePathname(window.location.pathname));
     };
     window.addEventListener('popstate', handlePopState);
@@ -363,17 +352,7 @@ export function App() {
             setAuthMode('signin');
             navigateToPath('/');
           }}
-          onOpenPitch={() => navigateToPath('/pitch')}
         />
-      </MotionConfig>
-    );
-  }
-
-  // Dedicated Hackathon Pitch Deck Route (/pitch) — instant load & .pptx download
-  if (isPitchRoute) {
-    return (
-      <MotionConfig reducedMotion="user">
-        <PitchDeckPage onBackToSite={() => navigateToPath('/')} />
       </MotionConfig>
     );
   }

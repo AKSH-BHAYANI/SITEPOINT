@@ -2048,20 +2048,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     <span>Judge Preview</span>
                   </a>
                 </li>
-                <li>
-                  <a
-                    href="/pitch"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      window.history.pushState({}, '', '/pitch');
-                      window.dispatchEvent(new PopStateEvent('popstate'));
-                    }}
-                    className="group/fl inline-flex items-center gap-1.5 text-[#A1A1AA] hover:text-[#FB923C] transition-colors"
-                  >
-                    <span className="w-1 h-1 rounded-full bg-[#3F3F46] group-hover/fl:bg-[#F97316]" />
-                    <span>Pitch Deck</span>
-                  </a>
-                </li>
               </ul>
             </div>
 

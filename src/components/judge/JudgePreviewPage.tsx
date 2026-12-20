@@ -15,7 +15,6 @@ import {
   LogIn,
   MapPin,
   Plus,
-  Presentation,
   RotateCcw,
   ShieldCheck,
   Truck,
@@ -76,13 +75,11 @@ const ROLE_META: Record<DemoRole, { label: string; desc: string; icon: React.Com
 export interface JudgePreviewPageProps {
   onBackToSite: () => void;
   onOpenSignIn: () => void;
-  onOpenPitch: () => void;
 }
 
 export const JudgePreviewPage: React.FC<JudgePreviewPageProps> = ({
   onBackToSite,
   onOpenSignIn,
-  onOpenPitch,
 }) => {
   const [role, setRole] = useState<DemoRole>('BOSS');
   const [activeTab, setActiveTab] = useState<JudgeTab>('overview');
@@ -307,14 +304,6 @@ export const JudgePreviewPage: React.FC<JudgePreviewPageProps> = ({
             >
               <RotateCcw className="w-3 h-3" />
               <span className="hidden sm:inline">Reset</span>
-            </button>
-            <button
-              type="button"
-              onClick={onOpenPitch}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#1F1713] hover:bg-[#2B1F19] border border-[#7C3512]/70 text-[11px] text-[#FED7AA] cursor-pointer"
-            >
-              <Presentation className="w-3 h-3" />
-              <span>Pitch Deck</span>
             </button>
             <button
               type="button"
