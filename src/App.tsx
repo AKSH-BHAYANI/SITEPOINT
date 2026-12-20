@@ -23,6 +23,7 @@ import { AcceptInvitationView } from './components/AcceptInvitationView.tsx';
 import { LandingPage } from './components/LandingPage.tsx';
 import { SitepointWordmark3D } from './components/SitepointWordmark3D.tsx';
 import { RisingBuilding3D } from './components/RisingBuilding3D.tsx';
+import { PitchDeckPage } from './components/PitchDeckPage.tsx';
 import { 
   getSupabaseClient, 
   isSupabaseConfigured, 
@@ -39,6 +40,11 @@ function isSuperAdminPathname(pathname: string): boolean {
   );
 }
 
+function isPitchPathname(pathname: string): boolean {
+  const normalized = pathname.replace(/\/+$/, '') || '/';
+  return normalized === '/pitch' || normalized === '/pitch-deck';
+}
+
 export function App() {
   const [authSession, setAuthSession] = useState<AuthSessionState | null>(null);
   const [authMode, setAuthMode] = useState<'overview' | 'signin' | 'request-access'>('overview');
@@ -51,18 +57,23 @@ export function App() {
   const [isSuperAdminRoute, setIsSuperAdminRoute] = useState<boolean>(() =>
     typeof window !== 'undefined' ? isSuperAdminPathname(window.location.pathname) : false
   );
+  const [isPitchRoute, setIsPitchRoute] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? isPitchPathname(window.location.pathname) : false
+  );
 
   const navigateToPath = useCallback((path: string) => {
     if (typeof window !== 'undefined' && window.location.pathname !== path) {
       window.history.pushState({}, '', path);
     }
     setIsSuperAdminRoute(isSuperAdminPathname(path));
+    setIsPitchRoute(isPitchPathname(path));
   }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const handlePopState = () => {
       setIsSuperAdminRoute(isSuperAdminPathname(window.location.pathname));
+      setIsPitchRoute(isPitchPathname(window.location.pathname));
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -324,6 +335,15 @@ export function App() {
             </div>
           </motion.div>
         </div>
+      </MotionConfig>
+    );
+  }
+
+  // Dedicated Hackathon Pitch Deck Route (/pitch) — instant load & .pptx download
+  if (isPitchRoute) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <PitchDeckPage onBackToSite={() => navigateToPath('/')} />
       </MotionConfig>
     );
   }
