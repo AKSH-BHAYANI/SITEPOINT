@@ -84,10 +84,42 @@ function buildEmailContent(name: string, email: string, company: string, message
   return { subject, text: textLines.join('\n'), html };
 }
 
+function normalizeEnvValue(raw?: string): string {
+  if (typeof raw !== 'string') return '';
+  let trimmed = raw.trim();
+  if (
+    trimmed.length >= 2 &&
+    ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+      (trimmed.startsWith("'") && trimmed.endsWith("'")))
+  ) {
+    const quote = trimmed[0];
+    if (trimmed.indexOf(quote, 1) === trimmed.length - 1) {
+      trimmed = trimmed.slice(1, -1).trim();
+    }
+  }
+  return trimmed;
+}
+
+class ContactDeliveryError extends Error {
+  public readonly code: string;
+  public readonly statusCode: number;
+  constructor(code: string, message: string, statusCode: number = 502) {
+    super(message);
+    this.code = code;
+    this.statusCode = statusCode;
+  }
+}
+
 async function sendViaConfiguredTransport(payload: ContactPayload): Promise<{ provider: 'resend' | 'smtp' }> {
-  const resendKey = process.env.RESEND_API_KEY?.trim();
+  const resendKey = normalizeEnvValue(process.env.RESEND_API_KEY);
+  const smtpUser = normalizeEnvValue(process.env.SMTP_USER);
+  const rawSmtpPass = normalizeEnvValue(process.env.SMTP_PASS);
+  const hasSmtp = Boolean(smtpUser && rawSmtpPass);
+
+  let resendFailure: ContactDeliveryError | null = null;
+
   if (resendKey) {
-    const fromEmail = process.env.CONTACT_FROM_EMAIL?.trim() || 'SITEPOINT <onboarding@resend.dev>';
+    const fromEmail = normalizeEnvValue(process.env.CONTACT_FROM_EMAIL) || 'SITEPOINT <onboarding@resend.dev>';
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
@@ -104,57 +136,116 @@ async function sendViaConfiguredTransport(payload: ContactPayload): Promise<{ pr
       }),
     });
 
-    if (!response.ok) {
-      const errText = await response.text().catch(() => 'Unknown error');
-      console.error(`[SITEPOINT Contact] Resend error (${response.status}):`, errText.slice(0, 200));
-      throw new Error('EMAIL_SEND_FAILED');
+    if (response.ok) {
+      return { provider: 'resend' };
     }
 
-    return { provider: 'resend' };
+    const errText = await response.text().catch(() => 'Unknown error');
+    console.error(`[SITEPOINT Contact] Resend error (${response.status}):`, errText.slice(0, 200));
+
+    if (response.status === 401) {
+      resendFailure = new ContactDeliveryError(
+        'EMAIL_PROVIDER_REJECTED',
+        'RESEND_API_KEY was rejected (invalid or pasted incorrectly). Remove extra quotes/spaces or generate a fresh key starting with re_.',
+        502
+      );
+    } else if (response.status === 403) {
+      resendFailure = new ContactDeliveryError(
+        'EMAIL_PROVIDER_REJECTED',
+        'Resend test sender (onboarding@resend.dev) can only send to the email address you signed into Resend with. Either sign up on Resend using akshbhayani23@gmail.com or verify a custom domain in Resend.',
+        502
+      );
+    } else {
+      resendFailure = new ContactDeliveryError(
+        'EMAIL_SEND_FAILED',
+        'Could not send your message via Resend right now. Please try again in a moment or call us directly.',
+        502
+      );
+    }
+
+    if (!hasSmtp) {
+      throw resendFailure;
+    }
   }
 
-  const smtpUser = process.env.SMTP_USER?.trim();
-  const smtpPass = process.env.SMTP_PASS?.trim();
-  if (smtpUser && smtpPass) {
-    const smtpHost = process.env.SMTP_HOST?.trim() || 'smtp.gmail.com';
-    const rawPort = Number(process.env.SMTP_PORT || '465');
+  if (hasSmtp) {
+    const smtpHost = normalizeEnvValue(process.env.SMTP_HOST) || 'smtp.gmail.com';
+    // Gmail App Passwords are displayed in 4-char space-separated groups; strip spaces for Gmail.
+    const smtpPass = smtpHost.toLowerCase().includes('gmail.com')
+      ? rawSmtpPass.replace(/\s+/g, '')
+      : rawSmtpPass;
+
+    const explicitPort = normalizeEnvValue(process.env.SMTP_PORT);
+    const rawPort = Number(explicitPort || '465');
     const smtpPort = Number.isFinite(rawPort) && rawPort > 0 && rawPort <= 65535 ? rawPort : 465;
-    const secure =
-      process.env.SMTP_SECURE !== undefined
-        ? process.env.SMTP_SECURE === 'true'
-        : smtpPort === 465;
-    const fromEmail = process.env.CONTACT_FROM_EMAIL?.trim() || `"SITEPOINT Website" <${smtpUser}>`;
+    const explicitSecure = normalizeEnvValue(process.env.SMTP_SECURE);
+    const secure = explicitSecure ? explicitSecure === 'true' : smtpPort === 465;
+    const fromEmail = normalizeEnvValue(process.env.CONTACT_FROM_EMAIL) || `"SITEPOINT Website" <${smtpUser}>`;
 
-    const transporter = nodemailer.createTransport({
-      host: smtpHost,
-      port: smtpPort,
-      secure,
-      auth: {
-        user: smtpUser,
-        pass: smtpPass,
-      },
-    });
+    const attemptSend = async (port: number, useTls: boolean) => {
+      const transporter = nodemailer.createTransport({
+        host: smtpHost,
+        port,
+        secure: useTls,
+        connectionTimeout: 10_000,
+        greetingTimeout: 10_000,
+        socketTimeout: 15_000,
+        auth: {
+          user: smtpUser,
+          pass: smtpPass,
+        },
+      });
 
-    await transporter.sendMail({
-      from: fromEmail,
-      to: payload.to,
-      replyTo: payload.email,
-      subject: payload.subject,
-      text: payload.text,
-      html: payload.html,
-    });
+      await transporter.sendMail({
+        from: fromEmail,
+        to: payload.to,
+        replyTo: payload.email,
+        subject: payload.subject,
+        text: payload.text,
+        html: payload.html,
+      });
+    };
+
+    try {
+      await attemptSend(smtpPort, secure);
+    } catch (err: any) {
+      const isAuthErr = err?.code === 'EAUTH' || err?.responseCode === 535 || err?.responseCode === 534;
+      if (isAuthErr) {
+        console.error('[SITEPOINT Contact] SMTP authentication failed:', err?.responseCode || err?.code);
+        throw new ContactDeliveryError(
+          'EMAIL_AUTH_FAILED',
+          'Email login failed on the server — make sure SMTP_USER matches your Gmail address and SMTP_PASS is a 16-character Google App Password.',
+          502
+        );
+      }
+
+      // If default port 465 failed with a network/TLS timeout, fall back to 587 STARTTLS once
+      if (!explicitPort && smtpPort === 465) {
+        try {
+          await attemptSend(587, false);
+          return { provider: 'smtp' };
+        } catch (fallbackErr: any) {
+          console.error('[SITEPOINT Contact] SMTP 587 fallback failed:', fallbackErr?.code || fallbackErr?.message);
+          throw fallbackErr;
+        }
+      }
+      throw err;
+    }
 
     return { provider: 'smtp' };
   }
 
-  const notConfiguredError = new Error('EMAIL_NOT_CONFIGURED');
-  throw notConfiguredError;
+  throw new ContactDeliveryError(
+    'EMAIL_NOT_CONFIGURED',
+    'Direct mail is almost ready — add SMTP_USER & SMTP_PASS (e.g., a Gmail App Password) or RESEND_API_KEY in server Secrets to deliver messages automatically.',
+    503
+  );
 }
 
 export function isContactEmailConfigured(): boolean {
   return Boolean(
-    process.env.RESEND_API_KEY?.trim() ||
-      (process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim())
+    normalizeEnvValue(process.env.RESEND_API_KEY) ||
+      (normalizeEnvValue(process.env.SMTP_USER) && normalizeEnvValue(process.env.SMTP_PASS))
   );
 }
 
@@ -213,7 +304,7 @@ export function createContactRouter(customSender?: ContactSender): Router {
         });
       }
 
-      const recipientEnv = process.env.CONTACT_TO_EMAIL?.trim();
+      const recipientEnv = normalizeEnvValue(process.env.CONTACT_TO_EMAIL);
       const recipient =
         recipientEnv && EMAIL_REGEX.test(recipientEnv) ? recipientEnv : DEFAULT_RECIPIENT;
 
@@ -236,15 +327,14 @@ export function createContactRouter(customSender?: ContactSender): Router {
         message: 'Message sent! We will get back to you shortly.',
       });
     } catch (error: any) {
-      if (error?.message === 'EMAIL_NOT_CONFIGURED') {
-        return res.status(503).json({
-          error:
-            'Direct mail is almost ready — add SMTP_USER & SMTP_PASS (e.g., a Gmail App Password) or RESEND_API_KEY in server Secrets to deliver messages automatically.',
-          code: 'EMAIL_NOT_CONFIGURED',
+      if (error instanceof ContactDeliveryError) {
+        return res.status(error.statusCode).json({
+          error: error.message,
+          code: error.code,
         });
       }
 
-      console.error('[SITEPOINT Contact] Failed to send inquiry email:', error?.message || 'Unknown error');
+      console.error('[SITEPOINT Contact] Failed to send inquiry email:', error?.code || error?.message || 'Unknown error');
       return res.status(502).json({
         error: 'Could not send your message right now. Please try again in a moment or call us directly.',
         code: 'EMAIL_SEND_FAILED',

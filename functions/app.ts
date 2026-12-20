@@ -22,6 +22,7 @@ import { resourcesRoute } from './routes/resources.ts';
 import { notificationsRoute } from './routes/notifications.ts';
 import { analyticsRoute } from './routes/analytics.ts';
 import { evidenceRoute } from './routes/evidence.ts';
+import { contactRoute } from './routes/contact.ts';
 
 export const app = new Hono<AppEnv>();
 
@@ -101,6 +102,7 @@ api.route('/', resourcesRoute);
 api.route('/', notificationsRoute);
 api.route('/', analyticsRoute);
 api.route('/', evidenceRoute);
+api.route('/', contactRoute);
 
 // Mount under both '/api' and '/' so requests to /api/* or direct /* resolve cleanly
 app.route('/api', api);

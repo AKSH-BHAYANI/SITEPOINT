@@ -184,3 +184,7 @@ export const SUPER_ADMIN_AUTH_RATE_LIMITS = {
   LOGIN_GLOBAL: { windowMs: 15 * 60 * 1000, maxRequests: 15 },
   SESSION_CHECK: { windowMs: 60 * 1000, maxRequests: 60 },
 } as const;
+
+export const CONTACT_RATE_LIMITS = {
+  SUBMIT: { windowMs: 15 * 60 * 1000, maxRequests: 5 },
+} as const;

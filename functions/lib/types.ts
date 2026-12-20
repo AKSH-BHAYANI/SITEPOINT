@@ -68,6 +68,9 @@ export type CloudflareBindings = {
   SUPER_ADMIN_SESSION_SECRET?: string;
   SUPER_ADMIN_USER_ID?: string;
   SUPER_ADMIN_SESSION_TTL_SECONDS?: string;
+  RESEND_API_KEY?: string;
+  CONTACT_FROM_EMAIL?: string;
+  CONTACT_TO_EMAIL?: string;
   EVIDENCE_BUCKET?: R2BucketBinding;
   RATE_LIMITER?: CloudflareRateLimiterBinding;
   RATE_LIMIT_KV?: CloudflareKVNamespaceBinding;
