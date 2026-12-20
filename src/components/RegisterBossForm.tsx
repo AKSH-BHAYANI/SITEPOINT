@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { SitepointWordmark3D } from './SitepointWordmark3D.tsx';
 import { Building2, User, Lock, KeyRound, AlertCircle, Loader2, Info } from 'lucide-react';
 import { RegisterBossRequest, RegisterBossResponse } from '../types/auth.ts';
 
@@ -122,12 +123,8 @@ export const RegisterBossForm: React.FC<RegisterBossFormProps> = ({
             className="w-16 h-16 sm:w-20 sm:h-20 object-contain rounded-full shadow-md border-2 border-white transition-transform duration-200 group-hover:scale-105"
           />
         </div>
-        <div className="mb-2">
-          <img
-            src="/assets/logos/sitepoint-horizontal.png"
-            alt="SITEPOINT"
-            className="h-8 w-auto max-w-[170px] object-contain mx-auto"
-          />
+        <div className="mb-3 pt-1 flex justify-center">
+          <SitepointWordmark3D size="lg" tone="auto" />
         </div>
         <h2 className="text-sm font-bold text-[#111827] tracking-tight">
           Register Construction Enterprise

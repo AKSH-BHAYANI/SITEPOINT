@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { SitepointWordmark3D } from '../SitepointWordmark3D.tsx';
+import { motion, AnimatePresence } from 'motion/react';
 import { Menu, RefreshCw, LogOut, ChevronDown } from 'lucide-react';
 import { UserRole } from '../../types/auth.ts';
 import { WorkspaceTab } from './Sidebar.tsx';
@@ -80,12 +82,15 @@ export const TopBar: React.FC<TopBarProps> = ({
         </button>
 
         {/* Mobile brand mark */}
-        <div className="lg:hidden flex items-center shrink-0">
+        <div className="lg:hidden flex items-center gap-2 shrink-0">
           <img
             src="/assets/logos/sitepoint-circular.png"
             alt="SITEPOINT"
             className="w-7 h-7 object-contain rounded-full"
           />
+          <span className="hidden sm:inline-flex">
+            <SitepointWordmark3D size="sm" tone="auto" />
+          </span>
         </div>
 
         {/* Welcome Greeting / Page Title */}
@@ -143,50 +148,62 @@ export const TopBar: React.FC<TopBarProps> = ({
               </span>
             </div>
 
-            <ChevronDown className="w-3.5 h-3.5 text-[#6B7280] hidden sm:block" />
+            <ChevronDown className={`w-3.5 h-3.5 text-[#6B7280] hidden sm:block transition-transform duration-150 ${profileDropdownOpen ? 'rotate-180' : ''}`} />
           </button>
 
-          {profileDropdownOpen && (
-            <>
-              <div 
-                className="fixed inset-0 z-30" 
-                onClick={() => setProfileDropdownOpen(false)} 
-              />
-              <div className="absolute right-0 mt-1.5 w-56 rounded-lg bg-white border border-[#EAECEF] shadow-lg p-1.5 z-40 text-[#111827]">
-                <div className="px-3 py-2 border-b border-[#EAECEF]">
-                  <p className="text-xs font-semibold text-[#111827] truncate">{userName}</p>
-                  <p className="text-[11px] text-[#6B7280] truncate">{companyName}</p>
-                  <span className="inline-block mt-1 text-[10px] font-medium px-2 py-0.5 rounded-md bg-[#F3F4F6] text-[#6B7280] border border-[#EAECEF]">
-                    {roleLabel}
-                  </span>
-                </div>
+          <AnimatePresence>
+            {profileDropdownOpen && (
+              <>
+                <motion.div 
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.14 }}
+                  className="fixed inset-0 z-30" 
+                  onClick={() => setProfileDropdownOpen(false)} 
+                />
+                <motion.div
+                  initial={{ opacity: 0, y: -6, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -4, scale: 0.97 }}
+                  transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                  className="absolute right-0 mt-1.5 w-56 rounded-lg bg-white border border-[#EAECEF] shadow-lg p-1.5 z-40 text-[#111827] origin-top-right"
+                >
+                  <div className="px-3 py-2 border-b border-[#EAECEF]">
+                    <p className="text-xs font-semibold text-[#111827] truncate">{userName}</p>
+                    <p className="text-[11px] text-[#6B7280] truncate">{companyName}</p>
+                    <span className="inline-block mt-1 text-[10px] font-medium px-2 py-0.5 rounded-md bg-[#F3F4F6] text-[#6B7280] border border-[#EAECEF]">
+                      {roleLabel}
+                    </span>
+                  </div>
 
-                <div className="py-1">
-                  {onSelectTab && (
+                  <div className="py-1">
+                    {onSelectTab && (
+                      <button
+                        onClick={() => {
+                          setProfileDropdownOpen(false);
+                          onSelectTab('overview');
+                        }}
+                        className="w-full flex items-center space-x-2 px-3 py-1.5 rounded-md text-xs text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer"
+                      >
+                        <span>Organization Overview</span>
+                      </button>
+                    )}
                     <button
                       onClick={() => {
                         setProfileDropdownOpen(false);
-                        onSelectTab('overview');
+                        onSignOut();
                       }}
-                      className="w-full flex items-center space-x-2 px-3 py-1.5 rounded-md text-xs text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer"
+                      className="w-full flex items-center space-x-2 px-3 py-1.5 rounded-md text-xs text-[#DC2626] hover:bg-[#FEF2F2] transition-colors cursor-pointer font-medium"
                     >
-                      <span>Organization Overview</span>
+                      <LogOut className="w-3.5 h-3.5" />
+                      <span>Sign Out</span>
                     </button>
-                  )}
-                  <button
-                    onClick={() => {
-                      setProfileDropdownOpen(false);
-                      onSignOut();
-                    }}
-                    className="w-full flex items-center space-x-2 px-3 py-1.5 rounded-md text-xs text-[#DC2626] hover:bg-[#FEF2F2] transition-colors cursor-pointer font-medium"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                    <span>Sign Out</span>
-                  </button>
-                </div>
-              </div>
-            </>
-          )}
+                  </div>
+                </motion.div>
+              </>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </header>

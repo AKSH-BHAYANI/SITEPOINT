@@ -30,7 +30,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ) => {
     // Base styles: accessible focus ring, transition, flex centering
     const baseStyles =
-      'inline-flex items-center justify-center font-medium transition-colors select-none rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:opacity-50 disabled:pointer-events-none cursor-pointer disabled:cursor-not-allowed';
+      'inline-flex items-center justify-center font-medium transition-all duration-150 active:scale-[0.97] select-none rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:opacity-50 disabled:pointer-events-none cursor-pointer disabled:cursor-not-allowed';
 
     // Variant styles aligned with Executive Slate & Indigo ERP palette
     const variantStyles: Record<ButtonVariant, string> = {

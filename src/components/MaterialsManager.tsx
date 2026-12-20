@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { motion } from 'motion/react';
 import { 
   Boxes, 
   Plus, 
@@ -643,78 +644,79 @@ export const MaterialsManager: React.FC<MaterialsManagerProps> = ({
 
       {/* Sub-Tab Navigation Bar */}
       <div className="flex flex-wrap items-center gap-1.5 bg-white p-1.5 rounded-xl border border-[#EAECEF]">
-        <button
-          onClick={() => handleTabChange('inventory')}
-          className={`flex items-center space-x-2 py-1.5 px-3 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
-            currentTab === 'inventory'
-              ? 'bg-[#F3F4F6] text-[#111827] font-semibold'
-              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F9FAFB]'
-          }`}
-        >
-          <Boxes className={`w-3.5 h-3.5 ${currentTab === 'inventory' ? 'text-[#4F46E5]' : ''}`} />
-          <span>Site Inventory</span>
-          {stock.length > 0 && (
-            <span className="ml-1 px-1.5 py-0.2 rounded-md text-[10px] font-semibold tabular-nums bg-[#EEF2FF] text-[#4F46E5]">
-              {stock.length}
-            </span>
-          )}
-        </button>
-
-        <button
-          onClick={() => handleTabChange('catalog')}
-          className={`flex items-center space-x-2 py-1.5 px-3 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
-            currentTab === 'catalog'
-              ? 'bg-[#F3F4F6] text-[#111827] font-semibold'
-              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F9FAFB]'
-          }`}
-        >
-          <Package className={`w-3.5 h-3.5 ${currentTab === 'catalog' ? 'text-[#4F46E5]' : ''}`} />
-          <span>Material Catalog</span>
-          {materials.length > 0 && (
-            <span className="ml-1 px-1.5 py-0.2 rounded-md text-[10px] font-semibold tabular-nums bg-[#EEF2FF] text-[#4F46E5]">
-              {materials.length}
-            </span>
-          )}
-        </button>
-
-        <button
-          onClick={() => {
-            handleTabChange('ledger');
-            fetchTransactions(selectedSiteId);
-          }}
-          className={`flex items-center space-x-2 py-1.5 px-3 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
-            currentTab === 'ledger'
-              ? 'bg-[#F3F4F6] text-[#111827] font-semibold'
-              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F9FAFB]'
-          }`}
-        >
-          <History className={`w-3.5 h-3.5 ${currentTab === 'ledger' ? 'text-[#4F46E5]' : ''}`} />
-          <span>Stock Movement Ledger</span>
-        </button>
-
-        <button
-          onClick={() => handleTabChange('requests')}
-          className={`flex items-center space-x-2 py-1.5 px-3 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
-            currentTab === 'requests'
-              ? 'bg-[#F3F4F6] text-[#111827] font-semibold'
-              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F9FAFB]'
-          }`}
-        >
-          <FileText className={`w-3.5 h-3.5 ${currentTab === 'requests' ? 'text-[#4F46E5]' : ''}`} />
-          <span>Material Requests</span>
-        </button>
-
-        <button
-          onClick={() => handleTabChange('transfers')}
-          className={`flex items-center space-x-2 py-1.5 px-3 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
-            currentTab === 'transfers'
-              ? 'bg-[#F3F4F6] text-[#111827] font-semibold'
-              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F9FAFB]'
-          }`}
-        >
-          <Truck className={`w-3.5 h-3.5 ${currentTab === 'transfers' ? 'text-[#4F46E5]' : ''}`} />
-          <span>Transfers &amp; Logistics</span>
-        </button>
+        {(
+          [
+            {
+              id: 'inventory' as MaterialsViewTab,
+              label: 'Site Inventory',
+              icon: Boxes,
+              count: stock.length,
+            },
+            {
+              id: 'catalog' as MaterialsViewTab,
+              label: 'Material Catalog',
+              icon: Package,
+              count: materials.length,
+            },
+            {
+              id: 'ledger' as MaterialsViewTab,
+              label: 'Stock Movement Ledger',
+              icon: History,
+            },
+            {
+              id: 'requests' as MaterialsViewTab,
+              label: 'Material Requests',
+              icon: FileText,
+            },
+            {
+              id: 'transfers' as MaterialsViewTab,
+              label: 'Transfers & Logistics',
+              icon: Truck,
+            },
+          ] as Array<{
+            id: MaterialsViewTab;
+            label: string;
+            icon: React.ComponentType<{ className?: string }>;
+            count?: number;
+          }>
+        ).map((tab) => {
+          const isActive = currentTab === tab.id;
+          const Icon = tab.icon;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => {
+                handleTabChange(tab.id);
+                if (tab.id === 'ledger') {
+                  fetchTransactions(selectedSiteId);
+                }
+              }}
+              className={`relative flex items-center space-x-2 py-1.5 px-3 text-xs font-medium rounded-lg transition-colors cursor-pointer active:scale-[0.98] ${
+                isActive
+                  ? 'text-[#111827] font-semibold'
+                  : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F9FAFB]'
+              }`}
+            >
+              {isActive && (
+                <motion.span
+                  layoutId="materials-subtab-pill"
+                  transition={{ type: 'spring', stiffness: 480, damping: 36 }}
+                  className="absolute inset-0 rounded-lg bg-[#F3F4F6]"
+                  aria-hidden="true"
+                />
+              )}
+              <span className="relative z-10 flex items-center space-x-2">
+                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#4F46E5]' : ''}`} />
+                <span>{tab.label}</span>
+                {typeof tab.count === 'number' && tab.count > 0 && (
+                  <span className="ml-1 px-1.5 py-0.2 rounded-md text-[10px] font-semibold tabular-nums bg-[#EEF2FF] text-[#4F46E5]">
+                    {tab.count}
+                  </span>
+                )}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* ========================================================================= */}

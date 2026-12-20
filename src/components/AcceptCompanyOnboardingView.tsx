@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { SitepointWordmark3D } from './SitepointWordmark3D.tsx';
 import {
   Building2,
   Mail,
@@ -126,8 +127,11 @@ export const AcceptCompanyOnboardingView: React.FC<AcceptCompanyOnboardingViewPr
         <img
           src="/assets/logos/sitepoint-circular.png"
           alt="SITEPOINT"
-          className="w-16 h-16 object-contain rounded-full mx-auto mb-4"
+          className="w-14 h-14 object-contain rounded-full mx-auto mb-3"
         />
+        <div className="mb-4 pt-1 flex justify-center">
+          <SitepointWordmark3D size="md" tone="auto" />
+        </div>
         <div className="flex items-center justify-center space-x-2 text-[#111827] text-sm font-bold">
           <Loader2 className="w-4 h-4 animate-spin text-[#6B7280]" />
           <span>Verifying Onboarding Link...</span>

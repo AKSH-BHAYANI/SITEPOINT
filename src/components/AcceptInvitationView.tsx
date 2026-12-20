@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { SitepointWordmark3D } from './SitepointWordmark3D.tsx';
 import { 
   Building2, 
   ShieldCheck, 
@@ -155,11 +156,9 @@ export const AcceptInvitationView: React.FC<AcceptInvitationViewProps> = ({
           alt="SITEPOINT"
           className="w-16 h-16 object-contain rounded-full shadow-xs mx-auto mb-2"
         />
-        <img
-          src="/assets/logos/sitepoint-horizontal.png"
-          alt="SITEPOINT"
-          className="h-8 w-auto max-w-[160px] object-contain mx-auto"
-        />
+        <div className="flex justify-center py-1">
+          <SitepointWordmark3D size="lg" tone="auto" />
+        </div>
         <h2 className="text-lg font-extrabold text-[#111827]">Welcome to SITEPOINT</h2>
         <p className="text-xs text-[#6B7280] leading-relaxed">
           Your account has been activated and enrolled in your company organization.

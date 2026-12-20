@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { 
   Building2, 
   CheckCircle2, 
@@ -269,37 +270,52 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           <div className="relative">
             <button
               onClick={() => setPeriodMenuOpen(!periodMenuOpen)}
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-[#EAECEF] bg-white text-[#111827] text-xs font-medium hover:bg-[#F9FAFB] cursor-pointer"
+              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-[#EAECEF] bg-white text-[#111827] text-xs font-medium hover:bg-[#F9FAFB] cursor-pointer transition-all active:scale-[0.97]"
             >
               <span>{period === '30d' ? 'Monthly' : period === '7d' ? 'Weekly' : 'Quarterly'}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-[#6B7280]" />
+              <ChevronDown className={`w-3.5 h-3.5 text-[#6B7280] transition-transform duration-150 ${periodMenuOpen ? 'rotate-180' : ''}`} />
             </button>
 
-            {periodMenuOpen && (
-              <>
-                <div className="fixed inset-0 z-30" onClick={() => setPeriodMenuOpen(false)} />
-                <div className="absolute right-0 mt-1 w-36 bg-white border border-[#EAECEF] rounded-lg shadow-lg py-1 z-40 text-xs">
-                  <button
-                    onClick={() => { setPeriod('7d'); setPeriodMenuOpen(false); }}
-                    className={`w-full text-left px-3 py-1.5 hover:bg-[#F9FAFB] text-[#111827] cursor-pointer ${period === '7d' ? 'font-semibold bg-[#F3F4F6]' : ''}`}
+            <AnimatePresence>
+              {periodMenuOpen && (
+                <>
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.12 }}
+                    className="fixed inset-0 z-30"
+                    onClick={() => setPeriodMenuOpen(false)}
+                  />
+                  <motion.div
+                    initial={{ opacity: 0, y: -6, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -4, scale: 0.97 }}
+                    transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                    className="absolute right-0 mt-1 w-36 bg-white border border-[#EAECEF] rounded-lg shadow-lg py-1 z-40 text-xs origin-top-right"
                   >
-                    Weekly (7d)
-                  </button>
-                  <button
-                    onClick={() => { setPeriod('30d'); setPeriodMenuOpen(false); }}
-                    className={`w-full text-left px-3 py-1.5 hover:bg-[#F9FAFB] text-[#111827] cursor-pointer ${period === '30d' ? 'font-semibold bg-[#F3F4F6]' : ''}`}
-                  >
-                    Monthly (30d)
-                  </button>
-                  <button
-                    onClick={() => { setPeriod('90d'); setPeriodMenuOpen(false); }}
-                    className={`w-full text-left px-3 py-1.5 hover:bg-[#F9FAFB] text-[#111827] cursor-pointer ${period === '90d' ? 'font-semibold bg-[#F3F4F6]' : ''}`}
-                  >
-                    Quarterly (90d)
-                  </button>
-                </div>
-              </>
-            )}
+                    <button
+                      onClick={() => { setPeriod('7d'); setPeriodMenuOpen(false); }}
+                      className={`w-full text-left px-3 py-1.5 hover:bg-[#F9FAFB] text-[#111827] cursor-pointer transition-colors ${period === '7d' ? 'font-semibold bg-[#F3F4F6]' : ''}`}
+                    >
+                      Weekly (7d)
+                    </button>
+                    <button
+                      onClick={() => { setPeriod('30d'); setPeriodMenuOpen(false); }}
+                      className={`w-full text-left px-3 py-1.5 hover:bg-[#F9FAFB] text-[#111827] cursor-pointer transition-colors ${period === '30d' ? 'font-semibold bg-[#F3F4F6]' : ''}`}
+                    >
+                      Monthly (30d)
+                    </button>
+                    <button
+                      onClick={() => { setPeriod('90d'); setPeriodMenuOpen(false); }}
+                      className={`w-full text-left px-3 py-1.5 hover:bg-[#F9FAFB] text-[#111827] cursor-pointer transition-colors ${period === '90d' ? 'font-semibold bg-[#F3F4F6]' : ''}`}
+                    >
+                      Quarterly (90d)
+                    </button>
+                  </motion.div>
+                </>
+              )}
+            </AnimatePresence>
           </div>
 
           <button
@@ -323,12 +339,15 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
       {/* 2. TOP 4 KPI SUMMARY CARDS (Orlando ERP Style) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: Workforce */}
-        <div
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28, delay: 0.03, ease: [0.16, 1, 0.3, 1] }}
           onClick={() => onNavigateTab('resources')}
-          className="bg-white border border-[#EAECEF] rounded-xl p-4 hover:border-[#D1D5DB] transition-colors cursor-pointer"
+          className="bg-white border border-[#EAECEF] rounded-xl p-4 hover:border-[#D1D5DB] hover:shadow-xs cursor-pointer animate-hover-lift group"
         >
           <div className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#FFF7ED] border border-[#FFEDD5] flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#FFF7ED] border border-[#FFEDD5] flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
               <Users className="w-4 h-4 text-[#EA580C]" />
             </div>
             <span className="text-2xl font-semibold tabular-nums text-[#111827] leading-none">
@@ -340,15 +359,18 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             <ArrowUpRight className="w-3 h-3" />
             <span>{avgAttendanceRate > 0 ? `${avgAttendanceRate.toFixed(1)}% attendance rate` : 'Ready for attendance'}</span>
           </p>
-        </div>
+        </motion.div>
 
         {/* Card 2: Total Tasks */}
-        <div
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28, delay: 0.07, ease: [0.16, 1, 0.3, 1] }}
           onClick={() => onNavigateTab('tasks')}
-          className="bg-white border border-[#EAECEF] rounded-xl p-4 hover:border-[#D1D5DB] transition-colors cursor-pointer"
+          className="bg-white border border-[#EAECEF] rounded-xl p-4 hover:border-[#D1D5DB] hover:shadow-xs cursor-pointer animate-hover-lift group"
         >
           <div className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#FEF2F2] border border-[#FEE2E2] flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#FEF2F2] border border-[#FEE2E2] flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
               <ClipboardList className="w-4 h-4 text-[#DC2626]" />
             </div>
             <span className="text-2xl font-semibold tabular-nums text-[#111827] leading-none">
@@ -360,15 +382,18 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             <Check className="w-3 h-3" />
             <span>{doneTasks} completed ({donePct.toFixed(0)}%)</span>
           </p>
-        </div>
+        </motion.div>
 
         {/* Card 3: Active Sites */}
-        <div
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28, delay: 0.11, ease: [0.16, 1, 0.3, 1] }}
           onClick={() => onNavigateTab('sites')}
-          className="bg-white border border-[#EAECEF] rounded-xl p-4 hover:border-[#D1D5DB] transition-colors cursor-pointer"
+          className="bg-white border border-[#EAECEF] rounded-xl p-4 hover:border-[#D1D5DB] hover:shadow-xs cursor-pointer animate-hover-lift group"
         >
           <div className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#EEF2FF] border border-[#E0E7FF] flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#EEF2FF] border border-[#E0E7FF] flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
               <Building2 className="w-4 h-4 text-[#4F46E5]" />
             </div>
             <span className="text-2xl font-semibold tabular-nums text-[#111827] leading-none">
@@ -380,15 +405,18 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             <Check className="w-3 h-3 text-[#059669]" />
             <span>{activeSitesCount === 0 ? 'No sites added yet' : `${activeSitesCount} operational sites`}</span>
           </p>
-        </div>
+        </motion.div>
 
         {/* Card 4: Critical Alerts */}
-        <div
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
           onClick={() => onNavigateTab('materials')}
-          className="bg-white border border-[#EAECEF] rounded-xl p-4 hover:border-[#D1D5DB] transition-colors cursor-pointer"
+          className="bg-white border border-[#EAECEF] rounded-xl p-4 hover:border-[#D1D5DB] hover:shadow-xs cursor-pointer animate-hover-lift group"
         >
           <div className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#EEF2FF] border border-[#DBEAFE] flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#EEF2FF] border border-[#DBEAFE] flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
               <AlertTriangle className={`w-4 h-4 ${criticalItemsCount > 0 ? 'text-[#DC2626]' : 'text-[#2563EB]'}`} />
             </div>
             <span className={`text-2xl font-semibold tabular-nums leading-none ${criticalItemsCount > 0 ? 'text-[#DC2626]' : 'text-[#111827]'}`}>
@@ -400,13 +428,18 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             <Check className="w-3 h-3" />
             <span>{criticalItemsCount === 0 ? 'Without issues' : 'Blocked / Low stock'}</span>
           </p>
-        </div>
+        </motion.div>
       </div>
 
       {/* 3. MIDDLE ROW: 3 EQUAL ANALYTICAL CARDS */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Card 1: Concentric Multi-Ring Task Status */}
-        <div className="bg-white border border-[#EAECEF] rounded-xl p-5 flex flex-col justify-between">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.32, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+          className="bg-white border border-[#EAECEF] rounded-xl p-5 flex flex-col justify-between"
+        >
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-[15px] font-semibold text-[#111827]">Task Status Overview</h3>
             <button
@@ -422,19 +455,20 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             <div className="relative w-40 h-40 flex items-center justify-center">
               <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
                 {/* Outer Ring: In Progress */}
-                <circle cx="50" cy="50" r={doneRadius} fill="none" stroke="#F3F4F6" strokeWidth="5.5" />
+                <circle cx="50" cy="50" r={doneRadius} fill="none" stroke="var(--surface-secondary)" strokeWidth="5.5" />
                 <circle
                   cx="50"
                   cy="50"
                   r={doneRadius}
                   fill="none"
-                  stroke="#4F46E5"
+                  stroke="#F97316"
                   strokeWidth="5.5"
                   strokeLinecap="round"
                   strokeDasharray={`${(inProgressPct / 100) * ringCircumference(doneRadius)} ${ringCircumference(doneRadius)}`}
+                  className="transition-[stroke-dasharray] duration-700 ease-out"
                 />
                 {/* Middle Ring: Done */}
-                <circle cx="50" cy="50" r={inProgressRadius} fill="none" stroke="#F3F4F6" strokeWidth="5.5" />
+                <circle cx="50" cy="50" r={inProgressRadius} fill="none" stroke="var(--surface-secondary)" strokeWidth="5.5" />
                 <circle
                   cx="50"
                   cy="50"
@@ -444,9 +478,10 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                   strokeWidth="5.5"
                   strokeLinecap="round"
                   strokeDasharray={`${(donePct / 100) * ringCircumference(inProgressRadius)} ${ringCircumference(inProgressRadius)}`}
+                  className="transition-[stroke-dasharray] duration-700 ease-out"
                 />
                 {/* Inner Ring: Open / Blocked */}
-                <circle cx="50" cy="50" r={openRadius} fill="none" stroke="#F3F4F6" strokeWidth="5.5" />
+                <circle cx="50" cy="50" r={openRadius} fill="none" stroke="var(--surface-secondary)" strokeWidth="5.5" />
                 <circle
                   cx="50"
                   cy="50"
@@ -456,6 +491,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                   strokeWidth="5.5"
                   strokeLinecap="round"
                   strokeDasharray={`${(((todoPct + blockedPct) / 100)) * ringCircumference(openRadius)} ${ringCircumference(openRadius)}`}
+                  className="transition-[stroke-dasharray] duration-700 ease-out"
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
@@ -488,10 +524,15 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* Card 2: Vertical Bar Chart — Site Progress Summary */}
-        <div className="bg-white border border-[#EAECEF] rounded-xl p-5 flex flex-col justify-between">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.32, delay: 0.19, ease: [0.16, 1, 0.3, 1] }}
+          className="bg-white border border-[#EAECEF] rounded-xl p-5 flex flex-col justify-between"
+        >
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-[15px] font-semibold text-[#111827]">Site Progress Summary</h3>
             <button
@@ -528,7 +569,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                     <div key={site.name} className="relative z-10 flex flex-col items-center flex-1 h-full justify-end pl-5">
                       <div className="w-3.5 sm:w-4 bg-[#F3F4F6] rounded-full h-32 flex items-end overflow-hidden">
                         <div
-                          className="w-full rounded-full bg-[#4F46E5] transition-all duration-500"
+                          className="w-full rounded-full bg-[#4F46E5] transition-all duration-700 ease-out animate-bar-grow"
                           style={{ height: `${pct}%` }}
                           title={`${site.name}: ${site.progress.toFixed(0)}%`}
                         />
@@ -553,10 +594,15 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               </div>
             </>
           )}
-        </div>
+        </motion.div>
 
         {/* Card 3: Overall Completion + Smooth Area Trend */}
-        <div className="bg-white border border-[#EAECEF] rounded-xl p-5 flex flex-col justify-between">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.32, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
+          className="bg-white border border-[#EAECEF] rounded-xl p-5 flex flex-col justify-between"
+        >
           <div className="flex items-start justify-between">
             <div>
               <h3 className="text-[15px] font-semibold text-[#111827]">Overall Completion</h3>
@@ -581,12 +627,12 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-32 overflow-visible">
               <defs>
                 <linearGradient id="sitepointAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#4F46E5" stopOpacity="0.28" />
-                  <stop offset="100%" stopColor="#4F46E5" stopOpacity="0.02" />
+                  <stop offset="0%" stopColor="#F97316" stopOpacity="0.32" />
+                  <stop offset="100%" stopColor="#F97316" stopOpacity="0.02" />
                 </linearGradient>
               </defs>
               {areaPath && <path d={areaPath} fill="url(#sitepointAreaGrad)" />}
-              {linePath && <path d={linePath} fill="none" stroke="#4F46E5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />}
+              {linePath && <path d={linePath} fill="none" stroke="#F97316" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />}
               {highlightPoint && (
                 <g>
                   <line
@@ -594,11 +640,12 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                     y1={highlightPoint.y}
                     x2={highlightPoint.x}
                     y2={svgH - padY}
-                    stroke="#DC2626"
+                    stroke="#F97316"
                     strokeWidth="1"
                     strokeDasharray="3 3"
+                    opacity="0.7"
                   />
-                  <circle cx={highlightPoint.x} cy={highlightPoint.y} r="4" fill="#DC2626" stroke="#FFFFFF" strokeWidth="1.5" />
+                  <circle cx={highlightPoint.x} cy={highlightPoint.y} r="4" fill="#F97316" stroke="var(--surface-primary)" strokeWidth="1.5" />
                 </g>
               )}
             </svg>
@@ -608,13 +655,18 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               ))}
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
 
       {/* 4. BOTTOM ROW: 2 CLEAN DATA TABLE CARDS */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Left: Recent Tasks */}
-        <div className="bg-white border border-[#EAECEF] rounded-xl p-5">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.32, delay: 0.26, ease: [0.16, 1, 0.3, 1] }}
+          className="bg-white border border-[#EAECEF] rounded-xl p-5"
+        >
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-[15px] font-semibold text-[#111827]">Recent Tasks</h3>
             <button
@@ -675,10 +727,15 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               </tbody>
             </table>
           </div>
-        </div>
+        </motion.div>
 
         {/* Right: Site Alerts & Activity */}
-        <div className="bg-white border border-[#EAECEF] rounded-xl p-5">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.32, delay: 0.31, ease: [0.16, 1, 0.3, 1] }}
+          className="bg-white border border-[#EAECEF] rounded-xl p-5"
+        >
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-[15px] font-semibold text-[#111827]">Operational Alerts &amp; Activity</h3>
             <button
@@ -732,7 +789,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               </tbody>
             </table>
           </div>
-        </div>
+        </motion.div>
       </div>
     </div>
   );

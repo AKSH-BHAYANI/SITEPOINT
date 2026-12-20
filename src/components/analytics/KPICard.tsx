@@ -62,7 +62,7 @@ export const KPICard: React.FC<KPICardProps> = ({
       cardBg: 'bg-[#F0F8F8]',
       border: 'border-[#C7D2FE] hover:border-[#4F46E5]',
       iconBg: 'bg-white',
-      iconColor: 'text-[#4F46E5] dark:text-indigo-400',
+      iconColor: 'text-[#4F46E5] dark:text-orange-400',
       valueColor: 'text-[#111827]',
       dotColor: 'bg-[#4F46E5]',
     },
@@ -87,7 +87,7 @@ export const KPICard: React.FC<KPICardProps> = ({
   const currentStyle = variantStyles[variant] || variantStyles.default;
 
   return (
-    <div className={`p-4 sm:p-5 rounded-lg ${currentStyle.cardBg} border ${currentStyle.border} shadow-xs flex flex-col justify-between transition-all group`}>
+    <div className={`p-4 sm:p-5 rounded-lg ${currentStyle.cardBg} border ${currentStyle.border} shadow-xs flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm group`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center space-x-1.5">
@@ -109,7 +109,7 @@ export const KPICard: React.FC<KPICardProps> = ({
         </div>
 
         {icon && (
-          <div className={`w-9 h-9 rounded-lg ${currentStyle.iconBg} border border-[#EAECEF] flex items-center justify-center ${currentStyle.iconColor} shrink-0 shadow-2xs`}>
+          <div className={`w-9 h-9 rounded-lg ${currentStyle.iconBg} border border-[#EAECEF] flex items-center justify-center ${currentStyle.iconColor} shrink-0 shadow-2xs transition-transform duration-200 group-hover:scale-105`}>
             {icon}
           </div>
         )}

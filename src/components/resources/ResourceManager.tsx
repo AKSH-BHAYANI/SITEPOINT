@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { 
   Users, 
   Truck, 
@@ -145,138 +146,111 @@ export const ResourceManager: React.FC<ResourceManagerProps> = ({
 
       {/* Tabs Navigation in Strict Pastel Palette */}
       <div className="flex flex-wrap items-center gap-1.5 bg-white p-2 rounded-lg border border-[#EAECEF] shadow-2xs">
-        <button
-          onClick={() => handleTabChange('workforce')}
-          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-            activeTab === 'workforce'
-              ? 'bg-[#4F46E5] text-white font-semibold shadow-2xs'
-              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
-          }`}
-        >
-          <Users className="w-3.5 h-3.5" />
-          <span>Workforce</span>
-        </button>
-
-        <button
-          onClick={() => handleTabChange('attendance')}
-          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-            activeTab === 'attendance'
-              ? 'bg-[#4F46E5] text-white font-semibold shadow-2xs'
-              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
-          }`}
-        >
-          <Calendar className="w-3.5 h-3.5" />
-          <span>Attendance</span>
-        </button>
-
-        <button
-          onClick={() => handleTabChange('equipment')}
-          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-            activeTab === 'equipment'
-              ? 'bg-[#4F46E5] text-white font-semibold shadow-2xs'
-              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
-          }`}
-        >
-          <Truck className="w-3.5 h-3.5" />
-          <span>Equipment</span>
-        </button>
-
-        <button
-          onClick={() => handleTabChange('movements')}
-          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-            activeTab === 'movements'
-              ? 'bg-[#4F46E5] text-white font-semibold shadow-2xs'
-              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
-          }`}
-        >
-          <ArrowRightLeft className="w-3.5 h-3.5" />
-          <span>Equipment Movements</span>
-        </button>
-
-        <button
-          onClick={() => handleTabChange('maintenance')}
-          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-            activeTab === 'maintenance'
-              ? 'bg-[#4F46E5] text-white font-semibold shadow-2xs'
-              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
-          }`}
-        >
-          <Wrench className="w-3.5 h-3.5" />
-          <span>Maintenance History</span>
-        </button>
-
-        <button
-          onClick={() => handleTabChange('overview')}
-          className={`flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-            activeTab === 'overview'
-              ? 'bg-[#4F46E5] text-white font-semibold shadow-2xs'
-              : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
-          }`}
-        >
-          <LayoutDashboard className="w-3.5 h-3.5" />
-          <span>Resource Overview</span>
-        </button>
+        {(
+          [
+            { id: 'workforce', label: 'Workforce', icon: <Users className="w-3.5 h-3.5" /> },
+            { id: 'attendance', label: 'Attendance', icon: <Calendar className="w-3.5 h-3.5" /> },
+            { id: 'equipment', label: 'Equipment', icon: <Truck className="w-3.5 h-3.5" /> },
+            { id: 'movements', label: 'Equipment Movements', icon: <ArrowRightLeft className="w-3.5 h-3.5" /> },
+            { id: 'maintenance', label: 'Maintenance History', icon: <Wrench className="w-3.5 h-3.5" /> },
+            { id: 'overview', label: 'Resource Overview', icon: <LayoutDashboard className="w-3.5 h-3.5" /> },
+          ] as Array<{ id: ResourceSubTab; label: string; icon: React.ReactNode }>
+        ).map((tab) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => handleTabChange(tab.id)}
+              className={`relative flex items-center space-x-2 py-2 px-3.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer active:scale-[0.98] ${
+                isActive
+                  ? 'text-white font-semibold'
+                  : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
+              }`}
+            >
+              {isActive && (
+                <motion.span
+                  layoutId="resource-subtab-pill"
+                  transition={{ type: 'spring', stiffness: 480, damping: 36 }}
+                  className="absolute inset-0 rounded-lg bg-[#4F46E5] shadow-2xs"
+                  aria-hidden="true"
+                />
+              )}
+              <span className="relative z-10 flex items-center space-x-2">
+                {tab.icon}
+                <span>{tab.label}</span>
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Tab Panels */}
-      <div>
-        {activeTab === 'workforce' && (
-          <WorkforceRosterTab
-            userRole={userRole}
-            sites={sites}
-            selectedSiteId={selectedSiteId}
-            onSelectSiteId={setSelectedSiteId}
-          />
-        )}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={activeTab}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -5 }}
+          transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+        >
+          {activeTab === 'workforce' && (
+            <WorkforceRosterTab
+              userRole={userRole}
+              sites={sites}
+              selectedSiteId={selectedSiteId}
+              onSelectSiteId={setSelectedSiteId}
+            />
+          )}
 
-        {activeTab === 'attendance' && (
-          <WorkersAttendanceTab
-            userRole={userRole}
-            currentUserId={currentUserId}
-            sites={sites}
-            selectedSiteId={selectedSiteId}
-            onSelectSiteId={setSelectedSiteId}
-          />
-        )}
+          {activeTab === 'attendance' && (
+            <WorkersAttendanceTab
+              userRole={userRole}
+              currentUserId={currentUserId}
+              sites={sites}
+              selectedSiteId={selectedSiteId}
+              onSelectSiteId={setSelectedSiteId}
+            />
+          )}
 
-        {activeTab === 'equipment' && (
-          <EquipmentRegisterTab
-            userRole={userRole}
-            sites={sites}
-            selectedSiteId={selectedSiteId}
-            onSelectSiteId={setSelectedSiteId}
-          />
-        )}
+          {activeTab === 'equipment' && (
+            <EquipmentRegisterTab
+              userRole={userRole}
+              sites={sites}
+              selectedSiteId={selectedSiteId}
+              onSelectSiteId={setSelectedSiteId}
+            />
+          )}
 
-        {activeTab === 'movements' && (
-          <EquipmentMovementsTab
-            userRole={userRole}
-            sites={sites}
-            selectedSiteId={selectedSiteId}
-            onSelectSiteId={setSelectedSiteId}
-          />
-        )}
+          {activeTab === 'movements' && (
+            <EquipmentMovementsTab
+              userRole={userRole}
+              sites={sites}
+              selectedSiteId={selectedSiteId}
+              onSelectSiteId={setSelectedSiteId}
+            />
+          )}
 
-        {activeTab === 'maintenance' && (
-          <EquipmentMaintenanceTab
-            userRole={userRole}
-            sites={sites}
-            selectedSiteId={selectedSiteId}
-            onSelectSiteId={setSelectedSiteId}
-          />
-        )}
+          {activeTab === 'maintenance' && (
+            <EquipmentMaintenanceTab
+              userRole={userRole}
+              sites={sites}
+              selectedSiteId={selectedSiteId}
+              onSelectSiteId={setSelectedSiteId}
+            />
+          )}
 
-        {activeTab === 'overview' && (
-          <ResourceOverviewTab
-            onSelectSite={(siteId, subTab) => {
-              setSelectedSiteId(siteId);
-              if (subTab === 'attendance') handleTabChange('attendance');
-              else if (subTab === 'equipment') handleTabChange('equipment');
-            }}
-            onNavigateMaterials={onNavigateMaterials}
-          />
-        )}
-      </div>
+          {activeTab === 'overview' && (
+            <ResourceOverviewTab
+              onSelectSite={(siteId, subTab) => {
+                setSelectedSiteId(siteId);
+                if (subTab === 'attendance') handleTabChange('attendance');
+                else if (subTab === 'equipment') handleTabChange('equipment');
+              }}
+              onNavigateMaterials={onNavigateMaterials}
+            />
+          )}
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 };

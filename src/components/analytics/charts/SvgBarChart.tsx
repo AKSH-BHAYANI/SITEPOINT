@@ -109,7 +109,7 @@ export const SvgBarChart: React.FC<SvgBarChartProps> = ({
                   y1={y}
                   x2={width - padding.right}
                   y2={y}
-                  stroke="#EAECEF"
+                  stroke="var(--border-subtle)"
                   strokeOpacity="0.8"
                   strokeDasharray="2 2"
                 />
@@ -155,7 +155,8 @@ export const SvgBarChart: React.FC<SvgBarChartProps> = ({
                         height={Math.max(2, barH)}
                         fill={s.color}
                         rx="2"
-                        className="transition-opacity hover:opacity-85"
+                        className="animate-bar-grow transition-opacity hover:opacity-85"
+                        style={{ animationDelay: `${Math.min(groupIdx * 35, 280)}ms` }}
                       />
                     );
                   })}
@@ -187,7 +188,8 @@ export const SvgBarChart: React.FC<SvgBarChartProps> = ({
                       height={Math.max(val > 0 ? 3 : 0, barH)}
                       fill={s.color}
                       rx="3"
-                      className="transition-opacity hover:opacity-85"
+                      className="animate-bar-grow transition-opacity hover:opacity-85"
+                      style={{ animationDelay: `${Math.min(groupIdx * 35 + seriesIdx * 20, 320)}ms` }}
                     />
                   );
                 })}
@@ -231,7 +233,7 @@ export const SvgBarChart: React.FC<SvgBarChartProps> = ({
       {/* Floating Tooltip */}
       {hoveredIndex !== null && data[hoveredIndex] && (
         <div 
-          className="absolute z-10 pointer-events-none bg-white border border-[#EAECEF] rounded-lg p-3 shadow-xl text-xs"
+          className="absolute z-10 pointer-events-none bg-white border border-[#EAECEF] rounded-lg p-3 shadow-xl text-xs animate-pop-in"
           style={{
             top: 10,
             left: `${Math.min(85, Math.max(15, ((hoveredIndex + 0.5) / data.length) * 100))}%`,

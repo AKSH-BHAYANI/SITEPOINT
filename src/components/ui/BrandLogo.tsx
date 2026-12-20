@@ -1,4 +1,5 @@
 import React from 'react';
+import { SitepointWordmark3D } from '../SitepointWordmark3D.tsx';
 
 export type BrandLogoVariant = 'horizontal' | 'circular' | 'badge';
 
@@ -35,41 +36,21 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     );
   }
 
+  const wordmarkSize = size === 'lg' || size === 'xl' ? 'lg' : size === 'xs' || size === 'sm' ? 'sm' : 'md';
+
   if (variant === 'badge') {
     return (
-      <div className={`inline-flex items-center space-x-2 select-none ${className}`}>
+      <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
         <img
           src="/assets/logos/sitepoint-circular.png"
           alt={alt}
           className="w-7 h-7 object-contain rounded-full shrink-0 shadow-2xs"
           loading="eager"
         />
-        <img
-          src="/assets/logos/sitepoint-horizontal.png"
-          alt={alt}
-          className="h-6 w-auto max-w-[130px] object-contain shrink-0"
-          loading="eager"
-        />
+        <SitepointWordmark3D size={wordmarkSize} tone="auto" />
       </div>
     );
   }
 
-  // Default: 'horizontal' wordmark
-  const sizeClasses = {
-    xs: 'h-5 max-w-[100px]',
-    sm: 'h-7 max-w-[130px]',
-    md: 'h-8 max-w-[160px]',
-    lg: 'h-10 max-w-[200px]',
-    xl: 'h-14 max-w-[260px]',
-    custom: '',
-  }[size];
-
-  return (
-    <img
-      src="/assets/logos/sitepoint-horizontal.png"
-      alt={alt}
-      className={`w-auto object-contain select-none shrink-0 ${sizeClasses} ${className}`}
-      loading="eager"
-    />
-  );
+  return <SitepointWordmark3D size={wordmarkSize} tone="auto" className={className} />;
 };

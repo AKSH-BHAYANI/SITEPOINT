@@ -1,4 +1,6 @@
 import React from 'react';
+import { motion } from 'motion/react';
+import { SitepointWordmark3D } from '../SitepointWordmark3D.tsx';
 import { 
   LayoutDashboard,
   Building2, 
@@ -131,23 +133,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
       }`}
     >
       {/* Brand Header */}
-      <div className="h-16 px-4 flex items-center justify-between shrink-0 bg-white">
+      <div className="h-16 px-4 flex items-center justify-between shrink-0 bg-white border-b border-[#F1F3F5]">
         <div className="flex items-center min-w-0 overflow-hidden">
           {collapsed ? (
             <div className="w-full flex justify-center py-1">
               <img
                 src="/assets/logos/sitepoint-circular.png"
                 alt="SITEPOINT"
-                className="w-9 h-9 object-contain rounded-full shadow-2xs shrink-0"
+                className="w-8 h-8 object-contain rounded-full shrink-0"
               />
             </div>
           ) : (
-            <div className="flex items-center space-x-2 overflow-hidden py-1">
+            <div className="flex items-center space-x-2.5 overflow-hidden py-1">
               <img
-                src="/assets/logos/sitepoint-horizontal.png"
+                src="/assets/logos/sitepoint-circular.png"
                 alt="SITEPOINT"
-                className="h-8 w-auto max-w-[145px] object-contain shrink-0"
+                className="w-7 h-7 object-contain rounded-full shrink-0"
               />
+              <SitepointWordmark3D size="sm" tone="auto" />
             </div>
           )}
         </div>
@@ -190,29 +193,38 @@ export const Sidebar: React.FC<SidebarProps> = ({
           };
 
           return (
-            <button
+            <motion.button
               key={`${item.id}-${item.label}`}
+              whileTap={{ scale: 0.98 }}
               onClick={handleClick}
-              className={`w-full flex items-center rounded-lg text-[13px] transition-colors cursor-pointer ${
+              className={`relative w-full flex items-center rounded-lg text-[13px] transition-colors cursor-pointer group ${
                 collapsed
                   ? 'justify-center p-2 my-0.5'
                   : 'space-x-2.5 px-3 py-2 my-0.5'
               } ${
                 isActive
-                  ? 'bg-[#F3F4F6] text-[#111827] font-semibold'
+                  ? 'text-[#111827] font-semibold'
                   : 'text-[#6B7280] font-medium hover:text-[#111827] hover:bg-[#F9FAFB]'
               }`}
               title={collapsed ? item.label : undefined}
               aria-current={isActive ? 'page' : undefined}
             >
-              <span className={isActive ? 'text-[#4F46E5]' : 'text-[#6B7280]'}>
+              {isActive && (
+                <motion.span
+                  layoutId="sidebar-active-pill"
+                  transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                  className="absolute inset-0 rounded-lg bg-[#F3F4F6]"
+                  aria-hidden="true"
+                />
+              )}
+              <span className={`relative z-10 transition-transform duration-150 group-hover:translate-x-[1px] ${isActive ? 'text-[#4F46E5]' : 'text-[#6B7280]'}`}>
                 {item.icon}
               </span>
               {!collapsed && (
                 <>
-                  <span className="truncate flex-1 text-left">{item.label}</span>
+                  <span className="relative z-10 truncate flex-1 text-left">{item.label}</span>
                   {item.badge && (
-                    <span className={`ml-auto px-1.5 py-0.2 rounded-md font-semibold text-[10px] tabular-nums ${
+                    <span className={`relative z-10 ml-auto px-1.5 py-0.2 rounded-md font-semibold text-[10px] tabular-nums ${
                       isActive ? 'bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE]' : 'bg-[#F3F4F6] text-[#6B7280]'
                     }`}>
                       {item.badge}
@@ -220,7 +232,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   )}
                 </>
               )}
-            </button>
+            </motion.button>
           );
         })}
       </nav>

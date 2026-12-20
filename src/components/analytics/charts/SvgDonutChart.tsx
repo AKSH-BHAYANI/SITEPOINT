@@ -57,7 +57,7 @@ export const SvgDonutChart: React.FC<SvgDonutChartProps> = ({
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="#F6F7F9"
+            stroke="var(--surface-secondary)"
             strokeWidth={strokeWidth}
           />
 

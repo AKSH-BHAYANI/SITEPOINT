@@ -10,10 +10,10 @@
     <link rel="apple-touch-icon" href="/assets/logos/sitepoint-circular.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <meta name="description" content="SITEPOINT — Enterprise Multi-Site Construction Operations & Project Management Platform" />
-    <meta property="og:title" content="SITEPOINT — Construction Management Platform" />
-    <meta property="og:description" content="Enterprise Multi-Site Construction Operations & Project Management Platform" />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <meta name="description" content="SITEPOINT — One platform to manage your construction projects, people, materials, and daily site operations." />
+    <meta property="og:title" content="SITEPOINT — Construction Operations Platform" />
+    <meta property="og:description" content="One platform to manage your construction projects, people, materials, and daily site operations." />
     <meta property="og:image" content="/assets/logos/sitepoint-horizontal.png" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -21,11 +21,18 @@
     <script>
       (function () {
         try {
-          if (localStorage.getItem('sitepoint_theme') === 'dark') {
+          var saved = localStorage.getItem('sitepoint_theme');
+          if (saved === 'light') {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.setAttribute('data-theme', 'light');
+          } else {
             document.documentElement.classList.add('dark');
             document.documentElement.setAttribute('data-theme', 'dark');
           }
-        } catch (e) {}
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
       })();
     </script>
   </head>

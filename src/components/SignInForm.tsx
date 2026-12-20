@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SitepointWordmark3D } from './SitepointWordmark3D.tsx';
 import { Lock, Mail, ArrowRight, AlertCircle, Loader2, CheckCircle2, Eye, EyeOff, ShieldCheck, LogIn, Building2, CheckSquare } from 'lucide-react';
 import { getSupabaseClient, isSupabaseConfigured, ensureSupabaseConfigured } from '../lib/supabase.ts';
 
@@ -120,59 +121,71 @@ export const SignInForm: React.FC<SignInFormProps> = ({
   };
 
   return (
-    <div className="bg-[#1B1918] rounded-2xl shadow-[0_20px_50px_rgba(17,24,39,0.12)] max-w-4xl mx-auto w-full overflow-hidden grid grid-cols-1 md:grid-cols-12 border border-[#2C2826]">
-      {/* Left: Dark Showcase Panel (Payoneer-inspired split visual) */}
-      <div className="hidden md:flex md:col-span-6 relative bg-[#1B1918] text-white p-8 pb-0 flex-col justify-between overflow-hidden select-none">
+    <div className="bg-[#0F0F14] rounded-2xl shadow-[0_28px_80px_-24px_rgba(0,0,0,0.85)] max-w-4xl mx-auto w-full overflow-hidden grid grid-cols-1 md:grid-cols-12 border border-[#232329]">
+      {/* Left: Obsidian Showcase Panel */}
+      <div className="hidden md:flex md:col-span-6 relative bg-[#0B0B0F] text-white p-8 pb-0 flex-col justify-between overflow-hidden select-none border-r border-[#1F1F25]">
+        {/* Subtle warm amber radial glow behind preview */}
+        <div
+          className="pointer-events-none absolute left-1/2 bottom-0 -translate-x-1/2 w-[380px] h-[220px] rounded-full opacity-35 blur-3xl"
+          style={{
+            background: 'radial-gradient(circle, rgba(249,115,22,0.55) 0%, rgba(234,88,12,0.12) 52%, transparent 75%)',
+          }}
+          aria-hidden="true"
+        />
         {/* Subtle concentric ring backdrop */}
         <div
-          className="absolute left-1/2 top-[34%] -translate-x-1/2 -translate-y-1/2 w-56 h-56 rounded-full border border-white/[0.06] pointer-events-none"
+          className="absolute left-1/2 top-[34%] -translate-x-1/2 -translate-y-1/2 w-56 h-56 rounded-full border border-white/[0.05] pointer-events-none"
           aria-hidden="true"
         />
         <div
-          className="absolute left-1/2 top-[34%] -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full border border-white/[0.04] pointer-events-none"
+          className="absolute left-1/2 top-[34%] -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full border border-white/[0.03] pointer-events-none"
           aria-hidden="true"
         />
 
         {/* Top subtle tagline */}
-        <p className="relative z-10 text-[11px] text-[#A8A29E] text-center tracking-wide">
-          Construction operations made simple — field &amp; office in sync.
+        <p className="relative z-10 text-[11px] text-[#A1A1AA] text-center tracking-wide">
+          Field &amp; office operations unified in real time.
         </p>
 
         {/* Center two-line headline */}
         <div className="relative z-10 text-center my-6">
-          <h2 className="text-3xl lg:text-[34px] font-semibold tracking-tight leading-[1.12] text-white">
-            Run every
+          <h2 className="text-3xl lg:text-[34px] font-semibold tracking-tight leading-[1.12] text-[#F4F4F5] [text-wrap:balance]">
+            Control every
             <br />
-            jobsite
+            construction site
           </h2>
         </div>
 
         {/* Bottom angled mobile/field preview card */}
-        <div className="relative z-10 mx-auto w-[230px] translate-y-2 -rotate-6 rounded-t-[28px] border-[5px] border-[#2E2A27] bg-[#111827] shadow-2xl overflow-hidden">
+        <div className="relative z-10 mx-auto w-[232px] translate-y-2 -rotate-4 rounded-t-[28px] border-[4px] border-[#27272E] bg-[#111116] shadow-2xl overflow-hidden">
           {/* Dynamic Island */}
-          <div className="mx-auto mt-2 w-16 h-3.5 rounded-full bg-black" />
+          <div className="mx-auto mt-2 w-16 h-3 rounded-full bg-black" />
 
-          {/* Mini White Field Card inside phone */}
-          <div className="m-2.5 rounded-xl bg-white p-3 text-[#111827]">
-            <div className="flex items-center justify-between text-[9px] text-[#6B7280] mb-1">
+          {/* Mini Obsidian Field Card inside phone */}
+          <div className="m-2.5 rounded-xl bg-[#18181F] border border-[#2A2A32] p-3 text-[#F4F4F5]">
+            <div className="flex items-center justify-between text-[9px] text-[#A1A1AA] mb-1">
               <span>Active Portfolio</span>
-              <Building2 className="w-3 h-3 text-[#4F46E5]" />
+              <Building2 className="w-3 h-3 text-[#F97316]" />
             </div>
-            <div className="text-lg font-semibold tabular-nums text-[#111827] leading-tight">
+            <div className="text-lg font-semibold tabular-nums text-white leading-tight">
               94.2%
             </div>
-            {/* Mini bar chart */}
-            <div className="mt-2.5 flex items-end justify-between gap-1.5 h-12 pt-1 border-b border-[#F1F3F5]">
+            {/* Mini amber bar chart */}
+            <div className="mt-2.5 flex items-end justify-between gap-1.5 h-12 pt-1 border-b border-white/[0.08]">
               {[42, 68, 55, 84, 72, 94].map((h, i) => (
-                <div key={i} className="flex-1 bg-[#F3F4F6] rounded-t h-full flex items-end overflow-hidden">
+                <div key={i} className="flex-1 bg-white/[0.06] rounded-t h-full flex items-end overflow-hidden">
                   <div
-                    className={`w-full rounded-t ${i === 5 ? 'bg-[#4F46E5]' : 'bg-[#6366F1]/80'}`}
+                    className={`w-full rounded-t ${
+                      i === 5
+                        ? 'bg-gradient-to-t from-[#EA580C] to-[#FB923C]'
+                        : 'bg-[#F97316]/75'
+                    }`}
                     style={{ height: `${h}%` }}
                   />
                 </div>
               ))}
             </div>
-            <div className="flex items-center justify-between text-[8px] text-[#9CA3AF] mt-1">
+            <div className="flex items-center justify-between text-[8px] text-[#71717A] mt-1">
               <span>Mon</span>
               <span>Tue</span>
               <span>Wed</span>
@@ -184,20 +197,20 @@ export const SignInForm: React.FC<SignInFormProps> = ({
 
           {/* Mini Dark Footer Modules inside phone */}
           <div className="px-3 pb-4 pt-1 space-y-2 text-[10px]">
-            <div className="flex items-center justify-between text-[#D1D5DB]">
+            <div className="flex items-center justify-between text-[#D4D4D8]">
               <span className="flex items-center gap-1.5">
                 <CheckSquare className="w-3 h-3 text-[#10B981]" />
                 <span>Site Tasks</span>
               </span>
-              <span className="font-semibold tabular-nums text-white">Live</span>
+              <span className="font-semibold tabular-nums text-[#F4F4F5]">Active</span>
             </div>
             <div className="grid grid-cols-2 gap-1.5">
-              <div className="rounded-lg bg-white/[0.06] border border-white/[0.08] p-2">
-                <span className="block text-[8px] text-[#9CA3AF]">Attendance</span>
+              <div className="rounded-lg bg-white/[0.04] border border-white/[0.07] p-2">
+                <span className="block text-[8px] text-[#A1A1AA]">Attendance</span>
                 <span className="block text-xs font-semibold text-white tabular-nums mt-0.5">Synced</span>
               </div>
-              <div className="rounded-lg bg-white/[0.06] border border-white/[0.08] p-2">
-                <span className="block text-[8px] text-[#9CA3AF]">Materials</span>
+              <div className="rounded-lg bg-white/[0.04] border border-white/[0.07] p-2">
+                <span className="block text-[8px] text-[#A1A1AA]">Materials</span>
                 <span className="block text-xs font-semibold text-white tabular-nums mt-0.5">Verified</span>
               </div>
             </div>
@@ -205,105 +218,115 @@ export const SignInForm: React.FC<SignInFormProps> = ({
         </div>
       </div>
 
-      {/* Right: Crisp White Sign In Panel */}
-      <div className="md:col-span-6 bg-white md:rounded-l-2xl p-6 sm:p-8 lg:p-10 flex flex-col justify-between text-[#111827] min-h-[500px]">
+      {/* Right: Obsidian Form Panel */}
+      <div className="md:col-span-6 bg-[#111115] p-6 sm:p-8 lg:p-10 flex flex-col justify-between text-[#F4F4F5] min-h-[520px]">
         {/* Top Bar: Brand + Request Access */}
         <div className="flex items-center justify-between gap-2">
-          <img
-            src="/assets/logos/sitepoint-horizontal.png"
-            alt="SITEPOINT"
-            className="h-6 w-auto max-w-[135px] object-contain"
-          />
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/assets/logos/sitepoint-circular.png"
+              alt="SITEPOINT"
+              className="w-7 h-7 object-contain rounded-full shrink-0"
+            />
+            <SitepointWordmark3D size="sm" />
+          </div>
           <button
             type="button"
             onClick={onSwitchToRegister}
-            className="inline-flex items-center space-x-1 text-xs font-medium text-[#4B5563] hover:text-[#111827] transition-colors cursor-pointer"
+            className="inline-flex items-center text-xs font-medium text-[#A1A1AA] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
           >
-            <span>Request Access</span>
+            Request Access
           </button>
         </div>
 
         {/* Center Form */}
-        <div className="my-auto py-6 max-w-xs w-full mx-auto">
-          <h1 className="text-2xl font-semibold text-[#111827] tracking-tight mb-6">
-            Sign In
+        <div className="my-auto py-8 max-w-xs w-full mx-auto">
+          <h1 className="text-2xl font-semibold text-white tracking-tight mb-1.5">
+            Sign in
           </h1>
+          <p className="text-xs text-[#A1A1AA] mb-6">
+            Access your company workspace and active jobsites.
+          </p>
 
           {notice && !error && (
-            <div className="mb-4 p-3 rounded-xl bg-[#EEF2FF] border border-[#C7D2FE] text-[#3730A3] text-xs flex items-start space-x-2">
-              <CheckCircle2 className="w-4 h-4 text-[#4F46E5] shrink-0 mt-0.5" />
+            <div className="mb-4 p-3 rounded-lg bg-[#1A1412] border border-[#F97316]/30 text-[#FDBA74] text-xs flex items-start space-x-2">
+              <CheckCircle2 className="w-4 h-4 text-[#F97316] shrink-0 mt-0.5" />
               <span>{notice}</span>
             </div>
           )}
 
           {error && (
-            <div className="mb-4 p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] text-xs flex items-start space-x-2">
-              <AlertCircle className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
+            <div className="mb-4 p-3 rounded-lg bg-[#1C1113] border border-[#7F1D1D]/60 text-[#FCA5A5] text-xs flex items-start space-x-2">
+              <AlertCircle className="w-4 h-4 text-[#F87171] shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-3.5">
             <div>
-              <div className="relative">
-                <input
-                  type="text"
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="Email or Login Identifier"
-                  aria-label="Email or Login Identifier"
-                  autoComplete="username"
-                  className="w-full px-4 py-2.5 text-xs rounded-full border border-[#E5E7EB] bg-white text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/15 focus:border-[#4F46E5] transition-colors"
-                  required
-                />
-              </div>
-              <span className="block text-[10px] text-[#9CA3AF] mt-1 px-2">
-                Business email or handle (e.g. aksh-boss, alex-pm)
+              <label className="block text-[11px] font-medium text-[#A1A1AA] mb-1.5">
+                Email or Login Identifier
+              </label>
+              <input
+                type="text"
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                placeholder="name@company.com or handle"
+                aria-label="Email or Login Identifier"
+                autoComplete="username"
+                className="w-full px-3.5 py-2.5 text-xs rounded-lg border border-[#27272E] bg-[#0B0B0F] text-white placeholder:text-[#52525B] focus:outline-none focus:ring-2 focus:ring-[#F97316]/25 focus:border-[#F97316] transition-colors"
+                required
+              />
+              <span className="block text-[10px] text-[#71717A] mt-1.5">
+                Business email or assigned handle (e.g. aksh-boss, alex-pm)
               </span>
             </div>
 
             <div>
+              <label className="block text-[11px] font-medium text-[#A1A1AA] mb-1.5">
+                Password
+              </label>
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Password"
+                  placeholder="Enter your password"
                   aria-label="Password"
                   autoComplete="current-password"
-                  className="w-full pl-4 pr-10 py-2.5 text-xs rounded-full border border-[#E5E7EB] bg-white text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/15 focus:border-[#4F46E5] transition-colors"
+                  className="w-full pl-3.5 pr-10 py-2.5 text-xs rounded-lg border border-[#27272E] bg-[#0B0B0F] text-white placeholder:text-[#52525B] focus:outline-none focus:ring-2 focus:ring-[#F97316]/25 focus:border-[#F97316] transition-colors"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#9CA3AF] hover:text-[#111827] cursor-pointer"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#71717A] hover:text-white cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
 
-            <div className="flex items-center justify-between px-1 pt-0.5">
+            <div className="flex items-center justify-between pt-0.5">
               {onOpenSuperAdminLogin ? (
                 <button
                   type="button"
                   onClick={onOpenSuperAdminLogin}
-                  className="text-[11px] font-medium text-[#4F46E5] hover:text-[#4338CA] hover:underline cursor-pointer"
+                  className="text-[11px] font-medium text-[#FB923C] hover:text-[#FDBA74] transition-colors cursor-pointer"
                 >
                   Platform Admin?
                 </button>
               ) : (
                 <span />
               )}
-              <span className="text-[11px] text-[#9CA3AF]">Boss · PM · Site Engineer</span>
+              <span className="text-[11px] text-[#71717A]">Boss · PM · Site Engineer</span>
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full mt-2 inline-flex items-center justify-center space-x-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#4F46E5] to-[#6366F1] hover:from-[#4338CA] hover:to-[#4F46E5] text-white font-medium text-xs shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              className="w-full mt-2 inline-flex items-center justify-center space-x-2 px-5 py-2.5 rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-white font-semibold text-xs shadow-[0_8px_24px_-8px_rgba(249,115,22,0.55)] transition-all active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {loading ? (
                 <>
@@ -321,12 +344,12 @@ export const SignInForm: React.FC<SignInFormProps> = ({
         </div>
 
         {/* Bottom Footer Row */}
-        <div className="flex items-center justify-between text-[11px] text-[#9CA3AF] pt-4 border-t border-[#F3F4F6]">
+        <div className="flex items-center justify-between text-[11px] text-[#71717A] pt-4 border-t border-[#1F1F25]">
           <span>© {new Date().getFullYear()} SITEPOINT</span>
           <button
             type="button"
             onClick={onSwitchToRegister}
-            className="hover:text-[#111827] transition-colors cursor-pointer"
+            className="hover:text-white transition-colors cursor-pointer"
           >
             Request Company Access
           </button>

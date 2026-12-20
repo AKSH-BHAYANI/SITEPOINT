@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SitepointWordmark3D } from '../SitepointWordmark3D.tsx';
 import {
   ShieldCheck,
   User,
@@ -130,16 +131,12 @@ export const SuperAdminLoginPage: React.FC<SuperAdminLoginPageProps> = ({
           <img
             src="/assets/logos/sitepoint-circular.png"
             alt="SITEPOINT"
-            className="w-8 h-8 object-contain rounded-full shrink-0"
+            className="w-7 h-7 object-contain rounded-full shrink-0"
           />
-          <img
-            src="/assets/logos/sitepoint-horizontal.png"
-            alt="SITEPOINT"
-            className="h-6 w-auto max-w-[130px] object-contain shrink-0"
-          />
-          <span className="text-[#EAECEF]">|</span>
-          <span className="inline-flex items-center space-x-1.5 text-xs font-bold text-[#111827]">
-            <ShieldCheck className="w-4 h-4 text-[#6B7280]" />
+          <SitepointWordmark3D size="sm" tone="auto" />
+          <span className="text-[#D1D5DB]">·</span>
+          <span className="inline-flex items-center space-x-1.5 text-xs font-medium text-[#6B7280]">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#4F46E5]" />
             <span>Platform Administration</span>
           </span>
         </div>
@@ -149,7 +146,7 @@ export const SuperAdminLoginPage: React.FC<SuperAdminLoginPageProps> = ({
           <button
             type="button"
             onClick={onBackToSitepoint}
-            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#F6F7F9] hover:bg-[#EEF2FF] border border-[#EAECEF] text-[#111827] text-xs font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#F6F7F9] hover:bg-[#EEF2FF] border border-[#EAECEF] text-[#111827] text-xs font-medium transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to SITEPOINT</span>

@@ -58,14 +58,14 @@ export const SiteAnalyticsDashboard: React.FC<SiteAnalyticsDashboardProps> = ({
 
   // Status donut data
   const statusSegments = [
-    { label: 'Done', value: progressAnalytics.statusBreakdown.done, color: '#6B7280' },
-    { label: 'In Progress', value: progressAnalytics.statusBreakdown.inProgress, color: '#4F46E5' },
-    { label: 'Todo', value: progressAnalytics.statusBreakdown.todo, color: '#E5E7EB' },
-    { label: 'Blocked', value: progressAnalytics.statusBreakdown.blocked, color: '#FECACA' },
+    { label: 'Done', value: progressAnalytics.statusBreakdown.done, color: '#10B981' },
+    { label: 'In Progress', value: progressAnalytics.statusBreakdown.inProgress, color: '#F97316' },
+    { label: 'Todo', value: progressAnalytics.statusBreakdown.todo, color: '#52525B' },
+    { label: 'Blocked', value: progressAnalytics.statusBreakdown.blocked, color: '#EF4444' },
   ];
 
   // Workforce trade donut data
-  const tradePalette = ['#6B7280', '#4F46E5', '#FECACA', '#E5E7EB', '#EAECEF', '#4A5757'];
+  const tradePalette = ['#F97316', '#10B981', '#F59E0B', '#71717A', '#FB923C', '#3F3F46'];
   const tradeSegments = workforceAnalytics.tradeDistribution.map((t, i) => ({
     label: t.trade,
     value: t.count,
@@ -195,7 +195,7 @@ export const SiteAnalyticsDashboard: React.FC<SiteAnalyticsDashboardProps> = ({
               data={progressAnalytics.dailyCompletionTrend}
               series={[
                 { key: 'cumulativeDone', label: 'Cumulative Completed Tasks', color: '#6B7280' },
-                { key: 'completed', label: 'Daily Completed', color: '#4F46E5' },
+                { key: 'completed', label: 'Daily Completed', color: '#F97316' },
                 { key: 'created', label: 'New Tasks Created', color: '#E5E7EB' },
               ]}
               yAxisLabel="Tasks"
@@ -431,7 +431,7 @@ export const SiteAnalyticsDashboard: React.FC<SiteAnalyticsDashboardProps> = ({
               data={workforceAnalytics.attendanceTrends}
               series={[
                 { key: 'present', label: 'Present Workers', color: '#6B7280' },
-                { key: 'halfDay', label: 'Half-Day Shift', color: '#4F46E5' },
+                { key: 'halfDay', label: 'Half-Day Shift', color: '#F97316' },
                 { key: 'absent', label: 'Absent', color: '#FECACA' },
               ]}
               yAxisLabel="Workers"

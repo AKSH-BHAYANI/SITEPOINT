@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { SitepointWordmark3D } from '../SitepointWordmark3D.tsx';
 import {
   ShieldCheck,
   RefreshCw,
@@ -259,19 +260,15 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
       {/* Isolated Platform Super Admin Header */}
       <header className="bg-white border-b border-[#EAECEF] sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-2.5">
             <img
               src="/assets/logos/sitepoint-circular.png"
               alt="SITEPOINT"
-              className="w-8 h-8 object-contain rounded-full shrink-0"
+              className="w-7 h-7 object-contain rounded-full shrink-0"
             />
-            <img
-              src="/assets/logos/sitepoint-horizontal.png"
-              alt="SITEPOINT"
-              className="h-6 w-auto object-contain shrink-0"
-            />
+            <SitepointWordmark3D size="sm" tone="auto" />
             <span className="text-[#EAECEF] hidden sm:inline">|</span>
-            <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-[#EEF2FF] border border-[#E0E7FF] text-[#4F46E5] text-xs font-semibold">
+            <span className="hidden sm:inline-flex items-center space-x-1.5 text-xs font-medium text-[#4F46E5]">
               <ShieldCheck className="w-3.5 h-3.5 text-[#4F46E5]" />
               <span>Platform Super Admin</span>
             </span>

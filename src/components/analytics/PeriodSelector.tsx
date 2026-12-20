@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { AnalyticsPeriodKey } from '../../types/analytics.ts';
 import { Calendar, Check, X } from 'lucide-react';
 
@@ -57,22 +58,43 @@ export const PeriodSelector: React.FC<PeriodSelectorProps> = ({
               type="button"
               disabled={disabled}
               onClick={() => handlePeriodClick(p.key)}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer whitespace-nowrap text-xs ${
+              className={`relative px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer whitespace-nowrap text-xs active:scale-[0.97] ${
                 isActive
-                  ? 'bg-[#4F46E5] text-white font-semibold shadow-2xs'
+                  ? 'text-white font-semibold'
                   : 'text-[#6B7280] hover:text-[#111827] hover:bg-white'
               } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
-              {p.label}
+              {isActive && (
+                <motion.span
+                  layoutId="period-active-pill"
+                  transition={{ type: 'spring', stiffness: 500, damping: 38 }}
+                  className="absolute inset-0 rounded-lg bg-[#4F46E5] shadow-2xs"
+                  aria-hidden="true"
+                />
+              )}
+              <span className="relative z-10">{p.label}</span>
             </button>
           );
         })}
       </div>
 
       {/* Custom Date Range Modal */}
-      {showCustomModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/40 backdrop-blur-xs p-4">
-          <div className="bg-white border border-[#EAECEF] rounded-3xl p-5 w-full max-w-sm shadow-2xl space-y-4">
+      <AnimatePresence>
+        {showCustomModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/40 backdrop-blur-xs p-4"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 6 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="bg-white border border-[#EAECEF] rounded-3xl p-5 w-full max-w-sm shadow-2xl space-y-4"
+            >
             <div className="flex items-center justify-between border-b border-[#EAECEF] pb-3">
               <div className="flex items-center gap-2">
                 <div className="w-7 h-7 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] flex items-center justify-center text-[#6B7280]">
@@ -132,9 +154,10 @@ export const PeriodSelector: React.FC<PeriodSelectorProps> = ({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

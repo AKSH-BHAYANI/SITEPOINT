@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SitepointWordmark3D } from './SitepointWordmark3D.tsx';
 import {
   Building2,
   User,
@@ -110,7 +111,7 @@ export const CompanyAccessRequestForm: React.FC<CompanyAccessRequestFormProps> =
 
   if (submitted) {
     return (
-      <div className="bg-white border border-[#EAECEF] rounded-lg p-6 sm:p-8 shadow-xs max-w-lg mx-auto w-full text-[#111827] space-y-5">
+      <div className="bg-white border border-[#EAECEF] rounded-2xl p-6 sm:p-8 shadow-xs max-w-lg mx-auto w-full text-[#111827] space-y-5">
         <div className="flex flex-col items-center text-center">
           <div className="w-12 h-12 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE] flex items-center justify-center text-[#6B7280] mb-3">
             <CheckCircle2 className="w-6 h-6" />
@@ -160,7 +161,7 @@ export const CompanyAccessRequestForm: React.FC<CompanyAccessRequestFormProps> =
           <button
             type="button"
             onClick={onSwitchToSignIn}
-            className="flex-1 inline-flex items-center justify-center space-x-1.5 px-4 py-2.5 rounded-lg bg-[#111827] hover:bg-[#4338CA] text-white font-bold text-xs transition-colors cursor-pointer"
+            className="flex-1 inline-flex items-center justify-center space-x-1.5 px-4 py-2.5 rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-white font-semibold text-xs transition-colors cursor-pointer"
           >
             <span>Sign In Instead</span>
             <ArrowRight className="w-4 h-4" />
@@ -171,13 +172,16 @@ export const CompanyAccessRequestForm: React.FC<CompanyAccessRequestFormProps> =
   }
 
   return (
-    <div className="bg-white border border-[#EAECEF] rounded-lg p-6 sm:p-8 shadow-xs max-w-lg mx-auto w-full text-[#111827]">
+    <div className="bg-white border border-[#EAECEF] rounded-2xl p-6 sm:p-8 shadow-xs max-w-lg mx-auto w-full text-[#111827]">
       <div className="flex flex-col items-center text-center mb-6">
         <img
           src="/assets/logos/sitepoint-circular.png"
           alt="SITEPOINT Logo"
-          className="w-16 h-16 object-contain rounded-full shadow-sm border border-[#EAECEF] mb-3"
+          className="w-14 h-14 object-contain rounded-full shadow-sm border border-[#27272E] mb-3"
         />
+        <div className="mb-3 pt-1">
+          <SitepointWordmark3D size="md" tone="auto" />
+        </div>
         <h2 className="text-base font-extrabold text-[#111827] tracking-tight">
           Request Company Access
         </h2>
@@ -317,7 +321,7 @@ export const CompanyAccessRequestForm: React.FC<CompanyAccessRequestFormProps> =
         <button
           type="submit"
           disabled={submitting}
-          className="w-full mt-2 inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#111827] hover:bg-[#4338CA] text-white font-bold text-xs shadow-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          className="w-full mt-2 inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-white font-semibold text-xs shadow-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
           {submitting ? (
             <>

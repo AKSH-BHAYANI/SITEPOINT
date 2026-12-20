@@ -1,7 +1,8 @@
 import React from 'react';
-import { Building, LogOut, Building2, ShieldCheck, KeyRound } from 'lucide-react';
+import { LogOut, Building2, ShieldCheck } from 'lucide-react';
 import { AuthSessionState } from '../types/auth.ts';
 import { ThemeToggle } from '../contexts/ThemeContext.tsx';
+import { SitepointWordmark3D } from './SitepointWordmark3D.tsx';
 
 interface HeaderProps {
   authSession: AuthSessionState | null;
@@ -11,109 +12,122 @@ interface HeaderProps {
   isConfigured: boolean;
 }
 
+const NAV_LINKS = [
+  { id: 'features', label: 'Features' },
+  { id: 'solutions', label: 'Solutions' },
+  { id: 'about', label: 'About' },
+  { id: 'contact', label: 'Contact' },
+] as const;
+
 export const Header: React.FC<HeaderProps> = ({
   authSession,
   authMode,
   onSelectMode,
   onSignOut,
 }) => {
+  const scrollToSection = (id: string) => {
+    if (authMode !== 'overview') {
+      onSelectMode('overview');
+      setTimeout(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+      }, 120);
+      return;
+    }
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
-    <header className="bg-white border-b border-[#EAECEF] sticky top-0 z-50 shadow-2xs font-sans">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        {/* Brand identity with official SITEPOINT logo */}
-        <div 
-          className="flex items-center space-x-2.5 cursor-pointer group py-1"
+    <header className="bg-[#09090B]/92 backdrop-blur-md border-b border-[#1D1D24] sticky top-0 z-50 font-sans">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
+        {/* Zone 1: Brand mark & 3D hanging wordmark */}
+        <button
+          type="button"
+          className="flex items-center gap-2.5 cursor-pointer group whitespace-nowrap shrink-0 pt-1"
           onClick={() => onSelectMode('overview')}
+          aria-label="SITEPOINT Home"
         >
           <img
             src="/assets/logos/sitepoint-circular.png"
-            alt="SITEPOINT"
-            className="w-8 h-8 object-contain rounded-full shadow-2xs group-hover:scale-105 transition-transform shrink-0"
+            alt="SITEPOINT emblem"
+            className="w-7 h-7 object-contain rounded-full shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:rotate-6 shadow-[0_0_16px_rgba(249,115,22,0.25)]"
+            referrerPolicy="no-referrer"
           />
-          <img
-            src="/assets/logos/sitepoint-horizontal.png"
-            alt="SITEPOINT"
-            className="h-7 w-auto max-w-[140px] object-contain shrink-0"
-          />
-          <span className="text-[#EAECEF] hidden md:inline">|</span>
-          <span className="text-xs text-[#6B7280] font-semibold hidden md:inline">
-            Enterprise Construction SaaS
-          </span>
-        </div>
+          <SitepointWordmark3D size="md" />
+        </button>
 
-        {/* Right side navigation / session state */}
-        <div className="flex items-center space-x-2 sm:space-x-3">
-          <ThemeToggle />
+        {/* Zone 2: Concise single-line navigation links with warm orange hover */}
+        {!authSession?.authenticated && (
+          <nav
+            aria-label="Primary"
+            className="hidden md:flex items-center gap-7 text-[13px] font-medium text-[#A1A1AA]"
+          >
+            {NAV_LINKS.map((link) => (
+              <button
+                key={link.id}
+                type="button"
+                onClick={() => scrollToSection(link.id)}
+                className="relative py-1 group/nav transition-colors duration-200 hover:text-[#FB923C] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <span className="transition-all duration-200 group-hover/nav:drop-shadow-[0_0_8px_rgba(249,115,22,0.5)]">
+                  {link.label}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 right-0 -bottom-0.5 h-[2px] rounded-full bg-gradient-to-r from-[#EA580C] via-[#F97316] to-[#FDBA74] origin-center scale-x-0 transition-transform duration-250 ease-out group-hover/nav:scale-x-100"
+                />
+              </button>
+            ))}
+          </nav>
+        )}
+
+        {/* Zone 3: Session / Primary action */}
+        <div className="flex items-center gap-2.5 shrink-0">
           {authSession?.authenticated && authSession.user ? (
-            <div className="flex items-center space-x-3">
-              {/* Company & Role indicator */}
-              <div className="hidden sm:flex items-center space-x-2 text-xs">
-                <div className="flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-[#F6F7F9] border border-[#EAECEF] text-[#111827]">
-                  <Building2 className="w-3.5 h-3.5 text-[#6B7280]" />
-                  <span className="font-bold text-[#111827]">
+            <div className="flex items-center gap-3">
+              <ThemeToggle />
+              <div className="hidden sm:flex items-center gap-2 text-xs">
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#141418] border border-[#232329] text-[#F4F4F5]">
+                  <Building2 className="w-3.5 h-3.5 text-[#A1A1AA]" />
+                  <span className="font-semibold">
                     {authSession.membership?.company?.name || 'Company'}
                   </span>
                 </div>
-                <div className="flex items-center space-x-1 px-2 py-0.5 rounded-full bg-[#EEF2FF] border border-[#C7D2FE] text-[#6B7280] font-bold uppercase text-[10px]">
-                  <ShieldCheck className="w-3 h-3 text-[#6B7280]" />
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#FB923C]">
+                  <ShieldCheck className="w-3 h-3" />
                   <span>{authSession.membership?.role || 'Member'}</span>
-                </div>
+                </span>
               </div>
 
-              {/* User Name */}
-              <div className="text-right hidden md:block">
-                <p className="text-xs font-bold text-[#111827] leading-tight">
-                  {authSession.user.fullName}
-                </p>
-                <p className="text-[10px] text-[#6B7280] font-mono">
-                  {authSession.user.loginIdentifier}
-                </p>
-              </div>
-
-              {/* Sign Out Button */}
               <button
+                type="button"
                 onClick={onSignOut}
-                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-[#FEF2F2] border border-[#EAECEF] text-[#B91C1C] text-xs font-semibold transition-colors cursor-pointer"
-                title="Sign out of SITEPOINT"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141418] hover:bg-[#1F1616] border border-[#232329] text-[#F87171] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Sign Out</span>
               </button>
             </div>
           ) : (
-            <div className="flex items-center space-x-2">
+            <>
               <button
-                onClick={() => onSelectMode('overview')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                  authMode === 'overview'
-                    ? 'bg-[#F3F4F6] text-[#111827] font-semibold'
-                    : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
-                }`}
-              >
-                Overview
-              </button>
-              <button
+                type="button"
                 onClick={() => onSelectMode('signin')}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                className={`relative px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap group/login ${
                   authMode === 'signin'
-                    ? 'bg-[#F3F4F6] text-[#111827] font-semibold'
-                    : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F6F7F9]'
+                    ? 'text-[#FB923C]'
+                    : 'text-[#A1A1AA] hover:text-[#FB923C]'
                 }`}
               >
-                Sign In
+                Login
               </button>
               <button
+                type="button"
                 onClick={() => onSelectMode('request-access')}
-                className={`inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                  authMode === 'request-access'
-                    ? 'bg-[#4338CA] text-white'
-                    : 'bg-[#4F46E5] hover:bg-[#4338CA] text-white'
-                }`}
+                className="px-4 py-2 rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-white text-[13px] font-semibold transition-all duration-150 hover:shadow-[0_6px_22px_-6px_rgba(249,115,22,0.7)] active:scale-[0.98] cursor-pointer whitespace-nowrap"
               >
-                <KeyRound className="w-3.5 h-3.5 text-white" />
-                <span>Request Access</span>
+                Request Access
               </button>
-            </div>
+            </>
           )}
         </div>
       </div>

@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useRef, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { Building2, ChevronDown, Check, Globe, AlertCircle } from 'lucide-react';
 import { useSiteContext } from '../../contexts/SiteContext.tsx';
 import { UserRole } from '../../types/auth.ts';
@@ -49,7 +50,7 @@ export const SiteSelector: React.FC<SiteSelectorProps> = ({ userRole }) => {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center space-x-2 px-2.5 py-1.5 rounded-lg border border-[#EAECEF] bg-white hover:bg-[#F6F7F9] text-[#111827] text-xs font-medium transition-colors hover:border-[#E5E7EB] cursor-pointer max-w-[200px] sm:max-w-[280px]"
+        className="flex items-center space-x-2 px-2.5 py-1.5 rounded-lg border border-[#EAECEF] bg-white hover:bg-[#F6F7F9] text-[#111827] text-xs font-medium transition-all active:scale-[0.98] hover:border-[#E5E7EB] cursor-pointer max-w-[200px] sm:max-w-[280px]"
         title="Switch construction site context"
       >
         <div className="w-5 h-5 rounded-md bg-[#F3F4F6] border border-[#EAECEF] text-[#6B7280] flex items-center justify-center shrink-0">
@@ -74,8 +75,15 @@ export const SiteSelector: React.FC<SiteSelectorProps> = ({ userRole }) => {
         <ChevronDown className={`w-3.5 h-3.5 text-[#6B7280] shrink-0 transition-transform duration-150 ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
-      {isOpen && (
-        <div className="absolute left-0 mt-1.5 w-72 max-w-[90vw] bg-white border border-[#EAECEF] rounded-lg shadow-lg z-50 py-1 overflow-hidden text-[#111827]">
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -6, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -4, scale: 0.97 }}
+            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            className="absolute left-0 mt-1.5 w-72 max-w-[90vw] bg-white border border-[#EAECEF] rounded-lg shadow-lg z-50 py-1 overflow-hidden text-[#111827] origin-top-left"
+          >
           <div className="px-3 py-1.5 border-b border-[#EAECEF] text-[10px] font-semibold tracking-wider text-[#6B7280] uppercase">
             Active Site Context
           </div>
@@ -135,8 +143,9 @@ export const SiteSelector: React.FC<SiteSelectorProps> = ({ userRole }) => {
               );
             })}
           </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { 
   X, 
   CheckCheck, 
@@ -39,8 +40,6 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
   const [accessWarning, setAccessWarning] = useState<string | null>(null);
   const { setSelectedSiteId, hasSiteAccess } = useSiteContext();
-
-  if (!isOpen) return null;
 
   const displayedNotifications = filter === 'unread' 
     ? notifications.filter((n) => !n.isRead) 
@@ -114,15 +113,27 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
   };
 
   return (
-    <>
-      {/* Backdrop */}
-      <div 
-        className="fixed inset-0 bg-slate-900/30 backdrop-blur-xs z-40 transition-opacity"
-        onClick={onClose}
-      />
+    <AnimatePresence>
+      {isOpen && (
+        <>
+          {/* Backdrop */}
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 bg-slate-900/30 backdrop-blur-xs z-40"
+            onClick={onClose}
+          />
 
-      {/* Slide-out Drawer */}
-      <div className="fixed inset-y-0 right-0 w-full max-w-md bg-white text-[#111827] shadow-2xl z-50 flex flex-col border-l border-[#EAECEF] animate-in slide-in-from-right duration-200 font-sans">
+          {/* Slide-out Drawer */}
+          <motion.div
+            initial={{ x: '100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '100%' }}
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed inset-y-0 right-0 w-full max-w-md bg-white text-[#111827] shadow-2xl z-50 flex flex-col border-l border-[#EAECEF] font-sans"
+          >
         {/* Header */}
         <div className="p-4 border-b border-[#EAECEF] flex items-center justify-between bg-white">
           <div className="flex items-center space-x-2.5">
@@ -296,7 +307,9 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
         <div className="p-3 border-t border-[#EAECEF] text-center text-[11px] text-[#6B7280] bg-[#F6F7F9]">
           Notifications are retained securely for your active company.
         </div>
-      </div>
-    </>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
   );
 };

@@ -1,4 +1,6 @@
 import React, { useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { SitepointWordmark3D } from '../SitepointWordmark3D.tsx';
 import { 
   X, 
   Building, 
@@ -66,8 +68,6 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
       };
     }
   }, [isOpen]);
-
-  if (!isOpen) return null;
 
   const roleLabel =
     userRole === 'boss'
@@ -155,28 +155,41 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 lg:hidden flex"
-      role="dialog"
-      aria-modal="true"
-    >
-      {/* Dimmed backdrop */}
-      <div
-        className="fixed inset-0 bg-[#111827]/40 backdrop-blur-xs transition-opacity duration-200"
-        onClick={onClose}
-        aria-hidden="true"
-      />
+    <AnimatePresence>
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-50 lg:hidden flex"
+          role="dialog"
+          aria-modal="true"
+        >
+          {/* Dimmed backdrop */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 bg-[#111827]/40 backdrop-blur-xs"
+            onClick={onClose}
+            aria-hidden="true"
+          />
 
-      {/* Slide-over panel */}
-      <div className="relative w-72 max-w-[80vw] bg-white border-r border-[#EAECEF] text-[#111827] flex flex-col h-full shadow-2xl z-10 animate-in slide-in-from-left duration-200 font-sans">
+          {/* Slide-over panel */}
+          <motion.div
+            initial={{ x: '-100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '-100%' }}
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            className="relative w-72 max-w-[80vw] bg-white border-r border-[#EAECEF] text-[#111827] flex flex-col h-full shadow-2xl z-10 font-sans"
+          >
         {/* Header */}
         <div className="h-16 border-b border-[#EAECEF] px-4 flex items-center justify-between shrink-0 bg-white">
-          <div className="flex items-center space-x-2 py-1">
+          <div className="flex items-center space-x-2.5 py-1">
             <img
-              src="/assets/logos/sitepoint-horizontal.png"
+              src="/assets/logos/sitepoint-circular.png"
               alt="SITEPOINT"
-              className="h-7 w-auto max-w-[140px] object-contain shrink-0"
+              className="w-7 h-7 object-contain rounded-full shrink-0"
             />
+            <SitepointWordmark3D size="sm" tone="auto" />
           </div>
 
           <button
@@ -267,7 +280,9 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
             <span>Sign Out</span>
           </button>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
   );
 };

@@ -175,7 +175,7 @@ export const CompanyAnalyticsDashboard: React.FC<CompanyAnalyticsDashboardProps>
               data={taskStatusChartData}
               series={[
                 { key: 'done', label: 'Done', color: '#6B7280' },
-                { key: 'pending', label: 'Pending', color: '#4F46E5' },
+                { key: 'pending', label: 'Pending', color: '#F97316' },
                 { key: 'blocked', label: 'Blocked', color: '#FECACA' },
               ]}
               stacked={true}

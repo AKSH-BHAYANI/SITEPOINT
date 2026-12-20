@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { ExecutiveDashboard } from './dashboard/ExecutiveDashboard.tsx';
 import { 
   Building2, 
@@ -226,6 +227,14 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
         refreshing={refreshing}
         onSignOut={onSignOut}
       >
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          >
         {/* 1. Overview / Executive Dashboard View */}
         {activeTab === 'dashboard' && (
           <ExecutiveDashboard
@@ -651,6 +660,8 @@ export const AuthenticatedWorkspace: React.FC<AuthenticatedWorkspaceProps> = ({
             }}
           />
         )}
+          </motion.div>
+        </AnimatePresence>
       </AppShell>
     </SiteProvider>
   );

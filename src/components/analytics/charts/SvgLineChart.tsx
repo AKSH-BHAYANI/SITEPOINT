@@ -109,7 +109,7 @@ export const SvgLineChart: React.FC<SvgLineChartProps> = ({
                   y1={y}
                   x2={width - padding.right}
                   y2={y}
-                  stroke="#EAECEF"
+                  stroke="var(--border-subtle)"
                   strokeOpacity="0.8"
                   strokeDasharray="2 2"
                 />
@@ -181,7 +181,7 @@ export const SvgLineChart: React.FC<SvgLineChartProps> = ({
                     cy={getY(val)}
                     r="4.5"
                     fill={s.color}
-                    stroke="#FFFFFF"
+                    stroke="var(--surface-primary)"
                     strokeWidth="2"
                   />
                 );
